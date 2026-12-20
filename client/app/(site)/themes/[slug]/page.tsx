@@ -1,0 +1,92 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { PackageCard } from '@/components/PackageCard';
+import { CategoryIcon, EmptyState, SafeNextImage, SectionTitle } from '@/components/ui';
+import { apiGet } from '@/lib/api';
+import type { Theme } from '@/lib/types';
+
+export const revalidate = 60;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const theme = await apiGet<Theme>(`/api/public/themes/${encodeURIComponent(slug)}`, 60);
+  if (!theme) return { title: 'Theme Not Found' };
+  return {
+    title: `${theme.name} Tours`,
+    description: theme.description?.slice(0, 150) || `Explore ${theme.name} tour packages.`,
+  };
+}
+
+export default async function ThemeDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const theme = await apiGet<Theme>(`/api/public/themes/${encodeURIComponent(slug)}`, 60);
+  if (!theme) notFound();
+
+  const packages = theme.packages || [];
+
+  return (
+    <div className="bg-[#F5F8FC] min-h-screen pb-16">
+      <div className="relative h-[280px] md:h-[340px] bg-[#12306B]">
+        {theme.image?.url && (
+          <SafeNextImage
+            src={theme.image.url}
+            alt={theme.name}
+            className="w-full h-full"
+            sizes="100vw"
+            priority
+          />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0C2250]/90 via-[#12306B]/55 to-transparent" />
+        <div className="absolute inset-0 flex items-end">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pb-10 text-white">
+            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#FBF3E0] mb-2">
+              <CategoryIcon name={theme.iconName} className="w-4 h-4" />
+              <span>Tour Theme</span>
+            </div>
+            <h1 className="font-display text-3xl md:text-4xl font-bold">{theme.name}</h1>
+            {theme.description && (
+              <p className="mt-2 text-sm text-slate-200 max-w-2xl leading-relaxed">
+                {theme.description}
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10">
+        {packages.length === 0 ? (
+          <EmptyState
+            title={`No ${theme.name} packages yet`}
+            description="Packages for this theme will show up once they are published. You can also ask us to design a custom trip."
+            action={
+              <Link
+                href={`/plan-trip?destination=${encodeURIComponent(theme.name)}`}
+                className="inline-block px-5 py-2.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px]"
+              >
+                Request Custom Trip
+              </Link>
+            }
+          />
+        ) : (
+          <section>
+            <SectionTitle eyebrow="Packages" title={`${theme.name} Tours`} />
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {packages.map((pkg) => (
+                <PackageCard key={pkg._id} pkg={pkg} />
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+    </div>
+  );
+}

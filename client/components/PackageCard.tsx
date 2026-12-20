@@ -1,0 +1,82 @@
+'use client';
+
+import Link from 'next/link';
+import { Heart, MapPin, Star } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
+import type { TourPackage } from '@/lib/types';
+import { SafeNextImage } from './ui';
+
+export function PackageCard({ pkg }: { pkg: TourPackage }) {
+  const { profile, toggleSavedPackage } = useAuth();
+  const isSaved = Boolean(profile?.savedPackages?.includes(pkg.slug));
+
+  return (
+    <article className="group card-surface overflow-hidden flex flex-col h-full">
+      <div className="relative">
+        <Link href={`/packages/${pkg.slug}`} className="block aspect-[4/3] bg-[#F5F8FC]">
+          <SafeNextImage
+            src={pkg.coverImage?.url}
+            alt={pkg.title}
+            className="w-full h-full"
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+          />
+        </Link>
+        <span className="absolute top-3 left-3 bg-[#12306B] text-white text-xs font-semibold px-3 py-1.5 rounded-[8px] shadow-sm tabular-nums">
+          {pkg.days} Days / {pkg.nights} Nights
+        </span>
+        <button
+          type="button"
+          onClick={() => void toggleSavedPackage(pkg.slug)}
+          aria-label={isSaved ? 'Remove from saved packages' : 'Save package'}
+          className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/95 flex items-center justify-center shadow-sm hover:scale-105 transition-transform"
+        >
+          <Heart
+            className={`w-4 h-4 ${isSaved ? 'fill-[#D81B60] text-[#D81B60]' : 'text-[#12306B]'}`}
+          />
+        </button>
+      </div>
+
+      <div className="p-5 flex flex-col flex-1">
+        <div className="flex items-center justify-between gap-2 text-xs text-[#64748B] mb-2">
+          <span className="truncate">
+            {[pkg.destinationName, pkg.categoryName].filter(Boolean).join(' · ')}
+          </span>
+          {pkg.rating > 0 && (
+            <span className="inline-flex items-center gap-1 font-semibold text-[#0F172A] tabular-nums shrink-0">
+              <Star className="w-3.5 h-3.5 fill-[#C8921F] text-[#C8921F]" />
+              {pkg.rating.toFixed(1)}
+            </span>
+          )}
+        </div>
+
+        <Link href={`/packages/${pkg.slug}`}>
+          <h3 className="font-display text-[19px] font-semibold text-[#12306B] group-hover:text-[#D81B60] transition-colors leading-snug line-clamp-2">
+            {pkg.title}
+          </h3>
+        </Link>
+
+        {pkg.route && (
+          <p className="mt-2 text-xs text-[#64748B] flex items-center gap-1.5 truncate">
+            <MapPin className="w-3.5 h-3.5 text-[#2B6CB0] shrink-0" />
+            <span className="truncate">{pkg.route}</span>
+          </p>
+        )}
+
+        <div className="mt-auto pt-4 border-t border-slate-100 flex items-end justify-between gap-3">
+          <div>
+            <p className="text-[11px] text-[#64748B]">Starting from</p>
+            <p className="font-display text-xl font-bold text-[#12306B] tabular-nums leading-tight">
+              ৳{Math.round(pkg.priceFrom).toLocaleString('en-IN')}
+            </p>
+          </div>
+          <Link
+            href={`/plan-trip?package=${encodeURIComponent(pkg.slug)}&destination=${encodeURIComponent(pkg.destinationName || '')}`}
+            className="px-4 py-2.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-xs font-semibold rounded-[10px] transition-colors whitespace-nowrap"
+          >
+            Get Quote
+          </Link>
+        </div>
+      </div>
+    </article>
+  );
+}

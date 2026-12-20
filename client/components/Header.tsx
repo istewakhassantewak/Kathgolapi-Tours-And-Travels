@@ -1,0 +1,137 @@
+'use client';
+
+import { useState } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { Menu, User, X } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
+import { isSafeUrl } from '@/lib/api';
+import type { SiteSettings } from '@/lib/types';
+
+export function Header({ settings }: { settings: SiteSettings }) {
+  const pathname = usePathname();
+  const { user, isAdmin } = useAuth();
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const navItems = [
+    { label: 'Packages', href: '/packages' },
+    { label: 'Destinations', href: '/destinations' },
+    { label: 'Themes', href: '/themes' },
+    { label: 'Operators', href: '/operators' },
+    { label: 'Blog', href: '/blogs' },
+  ];
+
+  const logoSrc = settings.logo?.url && isSafeUrl(settings.logo.url) ? settings.logo.url : '/logo-header.png';
+
+  return (
+    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-slate-100">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-6">
+        <Link
+          href="/"
+          onClick={() => setMobileOpen(false)}
+          className="flex items-center shrink-0 whitespace-nowrap"
+          aria-label={settings.brandName || 'Kathgolapi Tours and Travels'}
+        >
+          <Image
+            src={logoSrc}
+            alt={settings.brandName || 'Kathgolapi Tours and Travels'}
+            width={160}
+            height={56}
+            className="h-12 sm:h-14 w-auto object-contain"
+            priority
+          />
+        </Link>
+
+        <nav className="hidden lg:flex items-center gap-7" aria-label="Main navigation">
+          {navItems.map((item) => {
+            const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`py-2 text-sm font-medium whitespace-nowrap shrink-0 border-b-2 transition-colors ${
+                  active
+                    ? 'text-[#12306B] border-[#D81B60]'
+                    : 'text-[#12306B] border-transparent hover:border-[#D81B60]'
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="flex items-center gap-3 shrink-0">
+          <Link
+            href={isAdmin ? '/admin' : user ? '/account' : '/login'}
+            className="hidden sm:inline-flex items-center gap-1.5 text-sm font-medium text-[#12306B] hover:text-[#D81B60] px-2.5 py-2 whitespace-nowrap"
+          >
+            <User className="w-4 h-4" />
+            <span>{isAdmin ? 'Admin' : user ? 'Account' : 'Sign In'}</span>
+          </Link>
+          <Link
+            href="/plan-trip"
+            className="hidden sm:inline-flex items-center justify-center px-5 py-2.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px] transition-colors whitespace-nowrap"
+          >
+            Plan My Trip
+          </Link>
+          <button
+            type="button"
+            onClick={() => setMobileOpen((v) => !v)}
+            className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-[10px] text-[#12306B] hover:bg-[#F5F8FC]"
+            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={mobileOpen}
+          >
+            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
+      </div>
+
+      {mobileOpen && (
+        <div className="lg:hidden border-t border-slate-100 bg-white px-4 py-4 shadow-lg">
+          <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
+            {navItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileOpen(false)}
+                className="px-3 py-2.5 rounded-[10px] text-sm font-medium text-[#12306B] hover:bg-[#F5F8FC]"
+              >
+                {item.label}
+              </Link>
+            ))}
+            <Link
+              href="/about"
+              onClick={() => setMobileOpen(false)}
+              className="px-3 py-2.5 rounded-[10px] text-sm font-medium text-[#12306B] hover:bg-[#F5F8FC]"
+            >
+              About
+            </Link>
+            <Link
+              href="/contact"
+              onClick={() => setMobileOpen(false)}
+              className="px-3 py-2.5 rounded-[10px] text-sm font-medium text-[#12306B] hover:bg-[#F5F8FC]"
+            >
+              Contact
+            </Link>
+            <Link
+              href={isAdmin ? '/admin' : user ? '/account' : '/login'}
+              onClick={() => setMobileOpen(false)}
+              className="px-3 py-2.5 rounded-[10px] text-sm font-medium text-[#2B6CB0] hover:bg-[#F5F8FC]"
+            >
+              {isAdmin ? 'Admin Panel' : user ? 'My Account' : 'Sign In'}
+            </Link>
+            <Link
+              href="/plan-trip"
+              onClick={() => setMobileOpen(false)}
+              className="mt-2 px-4 py-3 text-center bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px]"
+            >
+              Plan My Trip
+            </Link>
+          </nav>
+        </div>
+      )}
+    </header>
+  );
+}
