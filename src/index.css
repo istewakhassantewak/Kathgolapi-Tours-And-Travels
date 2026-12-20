@@ -1,0 +1,158 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #12306b;
+  --color-navy-dark: #0c2250;
+  --color-globe: #2b6cb0;
+  --color-globe-tint: #e8f1fb;
+  --color-pink: #d81b60;
+  --color-pink-dark: #b0124d;
+  --color-gold: #c8921f;
+  --color-gold-tint: #fbf3e0;
+  --color-ink: #0f172a;
+  --color-muted: #64748b;
+  --color-surface-alt: #f5f8fc;
+  --color-footer: #0c2250;
+  --color-success: #16a34a;
+  --color-warning: #f59e0b;
+  --color-danger: #dc2626;
+  --font-display: "Poppins", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --shadow-card: 0 4px 20px rgba(18, 48, 107, 0.1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    color: #0f172a;
+    background-color: #ffffff;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  h1,
+  h2 {
+    text-wrap: balance;
+  }
+}
+
+.card-surface {
+  background-color: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(18, 48, 107, 0.08);
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card-surface:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(18, 48, 107, 0.14);
+}
+
+.card-image-zoom {
+  transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.group:hover .card-image-zoom {
+  transform: scale(1.05);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes textShine {
+  0% {
+    background-position: 200% center;
+  }
+  100% {
+    background-position: -200% center;
+  }
+}
+
+.text-shine {
+  background-image: linear-gradient(
+    110deg,
+    #e0f2fe 0%,
+    #bae6fd 28%,
+    #ffffff 46%,
+    #38bdf8 54%,
+    #7dd3fc 70%,
+    #e0f2fe 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: textShine 4.5s linear infinite;
+}
+
+.text-shine-dark {
+  background-image: linear-gradient(
+    110deg,
+    #0c2250 0%,
+    #12306b 30%,
+    #2b6cb0 44%,
+    #0ea5e9 52%,
+    #38bdf8 58%,
+    #12306b 72%,
+    #0c2250 100%
+  );
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: textShine 5s linear infinite;
+}
+
+.text-shine-pink {
+  background-image: linear-gradient(
+    110deg,
+    #12306b 0%,
+    #2b6cb0 35%,
+    #0ea5e9 50%,
+    #38bdf8 58%,
+    #1d4ed8 74%,
+    #12306b 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: textShine 4.2s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-surface,
+  .card-image-zoom {
+    transition: none;
+  }
+  .card-surface:hover,
+  .group:hover .card-image-zoom {
+    transform: none;
+  }
+  .text-shine,
+  .text-shine-dark,
+  .text-shine-pink {
+    animation: none;
+    background-image: none;
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+  }
+  .text-shine {
+    color: #e0f2fe;
+  }
+  .text-shine-dark {
+    color: #12306b;
+  }
+  .text-shine-pink {
+    color: #2b6cb0;
+  }
+}

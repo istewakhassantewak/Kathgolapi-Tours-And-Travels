@@ -1,0 +1,471 @@
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import {
+  ArrowRight,
+  BadgeCheck,
+  Calendar,
+  ChevronDown,
+  Clock,
+  Headphones,
+  MapPin,
+  Search,
+  ShieldCheck,
+  Star,
+} from 'lucide-react';
+import { PackageCard } from '@/components/PackageCard';
+import { AnimatedNumber, CategoryIcon, EmptyState, SafeNextImage, SectionTitle } from '@/components/ui';
+import type { HomePayload, TravelScope } from '@/lib/types';
+
+export function HomeClient({ data }: { data: HomePayload }) {
+  const router = useRouter();
+  const [searchDestination, setSearchDestination] = useState('');
+  const [searchDuration, setSearchDuration] = useState('');
+  const [pkgTab, setPkgTab] = useState<TravelScope>('domestic');
+  const [destTab, setDestTab] = useState<TravelScope>('domestic');
+  const [activeMonth, setActiveMonth] = useState(data.monthlyGuides[0]?.month || '');
+  const [openFaqId, setOpenFaqId] = useState(data.faqs[0]?._id || '');
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const params = new URLSearchParams();
+    if (searchDestination.trim()) params.set('q', searchDestination.trim());
+    if (searchDuration) params.set('duration', searchDuration);
+    router.push(`/packages${params.toString() ? `?${params.toString()}` : ''}`);
+  };
+
+  const tabPackages =
+    pkgTab === 'domestic' ? data.domesticPackages : data.internationalPackages;
+  const tabDestinations =
+    destTab === 'domestic' ? data.domesticDestinations : data.internationalDestinations;
+  const selectedGuide = data.monthlyGuides.find((g) => g.month === activeMonth);
+
+  const trustItems = [
+    { icon: ShieldCheck, title: 'Verified Operators', desc: 'Checked before listing on our platform.' },
+    { icon: BadgeCheck, title: 'Clear Pricing', desc: 'Transparent inclusions and exclusions.' },
+    { icon: Clock, title: 'Fast Quotes', desc: 'Custom trip plans tailored to your dates.' },
+    { icon: Headphones, title: 'Travel Support', desc: 'Friendly help from planning to return.' },
+  ];
+
+  return (
+    <>
+      {/* Hero */}
+      <section className="relative bg-[#0C2250] pb-20">
+        <div className="relative h-[440px] md:h-[500px] w-full overflow-hidden">
+          {data.settings.heroImage?.url ? (
+            <SafeNextImage
+              src={data.settings.heroImage.url}
+              alt={data.settings.heroTitle || data.settings.brandName}
+              className="w-full h-full"
+              sizes="100vw"
+              priority
+            />
+          ) : (
+            <div className="w-full h-full bg-gradient-to-br from-[#0C2250] via-[#12306B] to-[#2B6CB0]" />
+          )}
+          <div
+            className="absolute inset-0 bg-gradient-to-r from-[#0C2250]/90 via-[#12306B]/70 to-[#0C2250]/30"
+            aria-hidden="true"
+          />
+          <div className="absolute inset-0 flex items-center">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+              <div className="max-w-2xl">
+                <p className="inline-block text-xs font-semibold uppercase tracking-[0.16em] text-shine mb-3">
+                  {data.settings.brandName || 'Kathgolapi Tours and Travels'}
+                </p>
+                <h1 className="font-display text-[34px] sm:text-[42px] lg:text-[48px] font-bold leading-[1.15] text-shine">
+                  {data.settings.heroTitle || 'Plan Your Next Journey With Confidence'}
+                </h1>
+                {data.settings.heroSubtitle && (
+                  <p className="mt-4 text-base md:text-lg text-slate-200 leading-relaxed max-w-xl">
+                    {data.settings.heroSubtitle}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Floating Search Bar */}
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 relative z-10">
+          <form
+            onSubmit={handleSearch}
+            className="bg-white rounded-[16px] shadow-[0_12px_36px_rgba(18,48,107,0.18)] p-3 sm:p-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-center"
+          >
+            <div className="md:col-span-6">
+              <label htmlFor="home-search-dest" className="block text-[11px] font-semibold text-[#64748B] px-3 mb-0.5">
+                Destination
+              </label>
+              <div className="flex items-center px-3">
+                <MapPin className="w-4 h-4 text-[#2B6CB0] shrink-0 mr-2" />
+                <input
+                  id="home-search-dest"
+                  type="text"
+                  value={searchDestination}
+                  onChange={(e) => setSearchDestination(e.target.value)}
+                  placeholder="Search destination or package"
+                  className="w-full py-1.5 text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="md:col-span-4 md:border-l md:border-slate-200 md:pl-3">
+              <label htmlFor="home-search-dur" className="block text-[11px] font-semibold text-[#64748B] px-3 md:px-0 mb-0.5">
+                Duration
+              </label>
+              <div className="flex items-center px-3 md:px-0">
+                <Calendar className="w-4 h-4 text-[#2B6CB0] shrink-0 mr-2" />
+                <select
+                  id="home-search-dur"
+                  value={searchDuration}
+                  onChange={(e) => setSearchDuration(e.target.value)}
+                  className="w-full py-1.5 text-sm text-[#0F172A] bg-transparent focus:outline-none"
+                >
+                  <option value="">Any duration</option>
+                  <option value="1-3">1–3 nights</option>
+                  <option value="4-6">4–6 nights</option>
+                  <option value="7-9">7–9 nights</option>
+                  <option value="10+">10+ nights</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="md:col-span-2">
+              <button
+                type="submit"
+                className="w-full h-12 inline-flex items-center justify-center gap-2 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px] transition-colors"
+              >
+                <Search className="w-4 h-4" />
+                Search
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      {/* Trust Badges */}
+      <section className="bg-white border-b border-slate-100 py-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {trustItems.map((item) => {
+            const Icon = item.icon;
+            return (
+              <div key={item.title} className="flex items-start gap-3.5">
+                <div className="w-10 h-10 rounded-[10px] bg-[#E8F1FB] text-[#2B6CB0] flex items-center justify-center shrink-0">
+                  <Icon className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-display text-sm font-semibold text-[#12306B]">{item.title}</h3>
+                  <p className="mt-1 text-xs text-[#64748B]">{item.desc}</p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Stats (hidden when empty) */}
+      {data.stats.length > 0 && (
+        <section className="bg-[#F5F8FC] py-12">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 lg:grid-cols-4 gap-6">
+            {data.stats.map((stat, idx) => (
+              <div key={stat._id} className="bg-white rounded-[16px] p-6 text-center shadow-[0_4px_20px_rgba(18,48,107,0.06)]">
+                <p className="font-display text-3xl font-bold text-shine-dark tabular-nums">
+                  <AnimatedNumber value={stat.value} delayMs={idx * 180} />
+                </p>
+                <p className="mt-1 text-sm font-semibold text-[#0F172A]">{stat.label}</p>
+                {stat.detail && <p className="mt-0.5 text-xs text-[#64748B]">{stat.detail}</p>}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Popular Packages */}
+      <section className="py-16 md:py-20 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+            <SectionTitle
+              eyebrow="Tour Packages"
+              title="Popular Packages"
+              subtitle="Browse published domestic and international tours managed by our team."
+            />
+            <div className="inline-flex p-1 bg-[#F5F8FC] rounded-[10px] self-start md:mb-10">
+              {(['domestic', 'international'] as const).map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => setPkgTab(tab)}
+                  className={`px-5 py-2 text-sm font-semibold rounded-[8px] capitalize ${
+                    pkgTab === tab ? 'bg-[#12306B] text-white' : 'text-[#64748B]'
+                  }`}
+                >
+                  {tab}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {tabPackages.length > 0 ? (
+            <>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {tabPackages.map((pkg) => (
+                  <PackageCard key={pkg._id} pkg={pkg} />
+                ))}
+              </div>
+              <div className="mt-10 text-center">
+                <Link
+                  href={`/packages?scope=${pkgTab}`}
+                  className="inline-flex items-center gap-2 px-6 py-3 border border-[#12306B] text-[#12306B] hover:bg-[#12306B] hover:text-white text-sm font-semibold rounded-[10px] transition-colors"
+                >
+                  View All Packages
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+            </>
+          ) : (
+            <EmptyState
+              title={`No ${pkgTab} packages published yet`}
+              description="Once packages are added and published from the admin panel, they will appear here automatically."
+              action={
+                <Link
+                  href="/plan-trip"
+                  className="inline-block px-5 py-2.5 bg-[#D81B60] text-white text-sm font-semibold rounded-[10px]"
+                >
+                  Request a Custom Quote
+                </Link>
+              }
+            />
+          )}
+        </div>
+      </section>
+
+      {/* Featured Tour Operators (hidden when empty) */}
+      {data.operators.length > 0 && (
+        <section className="py-16 bg-[#F5F8FC]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <SectionTitle eyebrow="Trusted Partners" title="Featured Tour Operators" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {data.operators.map((op) => (
+                <Link key={op._id} href={`/operators/${op.slug}`} className="group card-surface p-6 flex flex-col">
+                  <div className="flex items-center gap-3 mb-3">
+                    <SafeNextImage src={op.logo?.url} alt={op.name} className="w-12 h-12 rounded-[10px] shrink-0" sizes="48px" />
+                    <div className="min-w-0">
+                      <h3 className="font-display text-sm font-bold text-[#12306B] group-hover:text-[#D81B60] truncate">
+                        {op.name}
+                      </h3>
+                      <p className="text-xs text-[#64748B] truncate">{op.location}</p>
+                    </div>
+                  </div>
+                  <p className="text-xs font-semibold text-[#2B6CB0] mb-1.5">{op.specialty}</p>
+                  <p className="text-xs text-[#64748B] line-clamp-3 flex-1">{op.bio}</p>
+                  {op.rating > 0 && (
+                    <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs tabular-nums">
+                      <span className="inline-flex items-center gap-1 font-semibold text-[#0F172A]">
+                        <Star className="w-3.5 h-3.5 fill-[#C8921F] text-[#C8921F]" />
+                        {op.rating.toFixed(1)}
+                      </span>
+                      <span className="text-[#64748B]">{op.toursCompleted} tours</span>
+                    </div>
+                  )}
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Top Destinations (hidden when both empty) */}
+      {(data.domesticDestinations.length > 0 || data.internationalDestinations.length > 0) && (
+        <section className="py-16 bg-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+              <SectionTitle eyebrow="Explore" title="Top Destinations" />
+              <div className="inline-flex p-1 bg-[#F5F8FC] rounded-[10px] self-start md:mb-10">
+                {(['domestic', 'international'] as const).map((tab) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    onClick={() => setDestTab(tab)}
+                    className={`px-5 py-2 text-sm font-semibold rounded-[8px] capitalize ${
+                      destTab === tab ? 'bg-[#12306B] text-white' : 'text-[#64748B]'
+                    }`}
+                  >
+                    {tab}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {tabDestinations.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {tabDestinations.map((dest) => (
+                  <Link
+                    key={dest._id}
+                    href={`/destinations/${dest.slug}`}
+                    className="group relative rounded-[16px] overflow-hidden aspect-[3/4] block shadow-[0_4px_20px_rgba(18,48,107,0.1)]"
+                  >
+                    <SafeNextImage src={dest.image?.url} alt={dest.name} className="w-full h-full" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0C2250]/90 via-[#0C2250]/20 to-transparent" />
+                    <div className="absolute inset-x-0 bottom-0 p-5 text-white">
+                      <p className="text-xs text-[#FBF3E0]">{dest.country}</p>
+                      <h3 className="font-display text-xl font-bold">{dest.name}</h3>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <EmptyState title={`No ${destTab} destinations yet`} description="Destinations published in admin will appear here." />
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* Holidays by Travel Theme (hidden when empty) */}
+      {data.themes.length > 0 && (
+        <section className="py-16 bg-[#F5F8FC]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <SectionTitle eyebrow="Travel Styles" title="Holidays by Travel Theme" align="center" />
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+              {data.themes.map((cat) => (
+                <Link key={cat._id} href={`/themes/${cat.slug}`} className="group card-surface p-5 text-center flex flex-col items-center">
+                  <div className="w-14 h-14 rounded-full bg-[#E8F1FB] group-hover:bg-[#D81B60] text-[#2B6CB0] group-hover:text-white flex items-center justify-center transition-colors mb-3">
+                    <CategoryIcon name={cat.iconName} className="w-6 h-6" />
+                  </div>
+                  <h3 className="font-display text-sm font-semibold text-[#12306B] group-hover:text-[#D81B60]">
+                    {cat.name}
+                  </h3>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Places to Visit by Month (hidden when empty) */}
+      {data.monthlyGuides.length > 0 && (
+        <section className="py-16 bg-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <SectionTitle eyebrow="Best Season" title="Places to Visit by Month" />
+            <div className="flex flex-wrap gap-2 mb-6">
+              {data.monthlyGuides.map((g) => (
+                <button
+                  key={g._id}
+                  type="button"
+                  onClick={() => setActiveMonth(g.month)}
+                  className={`px-3.5 py-2 text-xs font-semibold rounded-[8px] ${
+                    activeMonth === g.month ? 'bg-[#D81B60] text-white' : 'bg-[#F5F8FC] text-[#12306B]'
+                  }`}
+                >
+                  {g.month}
+                </button>
+              ))}
+            </div>
+            {selectedGuide && (
+              <div className="bg-[#F5F8FC] rounded-[16px] p-6">
+                <h3 className="font-display text-lg font-bold text-[#12306B]">{selectedGuide.month}</h3>
+                <p className="mt-2 text-sm text-[#0F172A] leading-relaxed">{selectedGuide.summary}</p>
+                {selectedGuide.tips && <p className="mt-2 text-xs text-[#64748B]">{selectedGuide.tips}</p>}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* Promo Banners (hidden when empty) */}
+      {data.banners.length > 0 && (
+        <section className="py-12 bg-[#F5F8FC]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {data.banners.map((ban) => (
+              <div key={ban._id} className="group relative rounded-[16px] overflow-hidden min-h-[240px] flex items-end bg-[#12306B]">
+                {ban.image?.url && <SafeNextImage src={ban.image.url} alt={ban.title} className="absolute inset-0 w-full h-full" sizes="(max-width: 1024px) 100vw, 50vw" />}
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0C2250]/90 via-[#12306B]/60 to-transparent" />
+                <div className="relative z-10 p-7 text-white">
+                  {ban.badge && <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#FBF3E0] mb-1">{ban.badge}</p>}
+                  <h3 className="font-display text-2xl font-bold">{ban.title}</h3>
+                  {ban.subtitle && <p className="mt-2 text-sm text-slate-200">{ban.subtitle}</p>}
+                  {ban.ctaHref && (
+                    <Link href={ban.ctaHref} className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-xs font-semibold rounded-[10px]">
+                      {ban.ctaLabel || 'Learn More'}
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Travel Leads CTA */}
+      <section className="py-14 bg-[#12306B] text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="max-w-2xl">
+            <h2 className="font-display text-2xl md:text-3xl font-bold text-shine">Need a custom trip quote?</h2>
+            <p className="mt-2 text-sm text-slate-200">
+              Tell us where you want to go, your dates, and group size. Our travel team will prepare a tailored plan for you.
+            </p>
+          </div>
+          <Link href="/plan-trip" className="px-7 py-3.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px] whitespace-nowrap">
+            Plan My Trip
+          </Link>
+        </div>
+      </section>
+
+      {/* Latest Blogs (hidden when empty) */}
+      {data.blogs.length > 0 && (
+        <section className="py-16 bg-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <SectionTitle eyebrow="Journal" title="Latest Blog Posts" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {data.blogs.map((post) => (
+                <Link key={post._id} href={`/blogs/${post.slug}`} className="group card-surface overflow-hidden flex flex-col">
+                  <div className="aspect-[16/10] bg-[#F5F8FC]">
+                    <SafeNextImage src={post.coverImage?.url} alt={post.title} className="w-full h-full" />
+                  </div>
+                  <div className="p-5 flex-1 flex flex-col">
+                    <p className="text-xs text-[#64748B] mb-2">{post.category} · {post.readMinutes} min read</p>
+                    <h3 className="font-display text-base font-bold text-[#12306B] group-hover:text-[#D81B60] line-clamp-2">{post.title}</h3>
+                    <p className="mt-2 text-xs text-[#64748B] line-clamp-3 flex-1">{post.excerpt}</p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* FAQ Accordion (hidden when empty) */}
+      {data.faqs.length > 0 && (
+        <section className="py-16 bg-[#F5F8FC]">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <SectionTitle eyebrow="FAQ" title="Frequently Asked Questions" align="center" />
+            <div className="space-y-3">
+              {data.faqs.map((faq) => {
+                const isOpen = openFaqId === faq._id;
+                return (
+                  <div key={faq._id} className="bg-white rounded-[14px] shadow-[0_4px_16px_rgba(18,48,107,0.06)] overflow-hidden">
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaqId(isOpen ? '' : faq._id)}
+                      aria-expanded={isOpen}
+                      className="w-full px-6 py-4 text-left flex items-center justify-between gap-4"
+                    >
+                      <span className="font-display text-[15px] font-semibold text-[#12306B]">{faq.question}</span>
+                      <ChevronDown className={`w-5 h-5 text-[#2B6CB0] shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                    </button>
+                    {isOpen && (
+                      <div className="px-6 pb-5 pt-3 border-t border-slate-100 text-sm text-[#64748B] leading-relaxed">
+                        {faq.answer}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+    </>
+  );
+}

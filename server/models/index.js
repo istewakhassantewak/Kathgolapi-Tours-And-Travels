@@ -1,0 +1,275 @@
+import mongoose, { Schema } from 'mongoose';
+import { DEFAULT_OFFICE_ADDRESS } from '../config/env.js';
+
+const ImageAssetSchema = new Schema(
+  {
+    url: { type: String, default: '', trim: true, maxlength: 600 },
+    publicId: { type: String, default: '', trim: true, maxlength: 240 },
+  },
+  { _id: false }
+);
+
+const ItineraryDaySchema = new Schema(
+  {
+    day: { type: Number, required: true, min: 1, max: 60 },
+    title: { type: String, required: true, trim: true, maxlength: 160 },
+    description: { type: String, default: '', trim: true, maxlength: 2000 },
+  },
+  { _id: false }
+);
+
+const packageSchema = new Schema(
+  {
+    title: { type: String, required: true, trim: true, maxlength: 140 },
+    slug: { type: String, required: true, unique: true, lowercase: true, trim: true, index: true },
+    route: { type: String, default: '', trim: true, maxlength: 220 },
+    scope: { type: String, enum: ['domestic', 'international'], required: true, index: true },
+    destinationSlug: { type: String, default: '', lowercase: true, trim: true, index: true },
+    destinationName: { type: String, default: '', trim: true, maxlength: 120 },
+    categorySlug: { type: String, default: '', lowercase: true, trim: true, index: true },
+    categoryName: { type: String, default: '', trim: true, maxlength: 120 },
+    operatorSlug: { type: String, default: '', lowercase: true, trim: true, index: true },
+    operatorName: { type: String, default: '', trim: true, maxlength: 120 },
+    days: { type: Number, required: true, min: 1, max: 60 },
+    nights: { type: Number, required: true, min: 0, max: 60 },
+    priceFrom: { type: Number, required: true, min: 0, max: 10000000 },
+    currency: { type: String, default: 'BDT', trim: true, maxlength: 8 },
+    rating: { type: Number, default: 0, min: 0, max: 5 },
+    reviewCount: { type: Number, default: 0, min: 0 },
+    coverImage: { type: ImageAssetSchema, default: () => ({}) },
+    gallery: { type: [ImageAssetSchema], default: [] },
+    summary: { type: String, default: '', trim: true, maxlength: 800 },
+    overviewHtml: { type: String, default: '', maxlength: 15000 },
+    itinerary: { type: [ItineraryDaySchema], default: [] },
+    inclusions: { type: [String], default: [] },
+    exclusions: { type: [String], default: [] },
+    published: { type: Boolean, default: false, index: true },
+    featured: { type: Boolean, default: false, index: true },
+  },
+  { timestamps: true }
+);
+packageSchema.index({ published: 1, scope: 1, featured: -1, createdAt: -1 });
+packageSchema.index({ title: 'text', route: 'text', destinationName: 'text' });
+
+const destinationSchema = new Schema(
+  {
+    name: { type: String, required: true, trim: true, maxlength: 120 },
+    slug: { type: String, required: true, unique: true, lowercase: true, trim: true, index: true },
+    country: { type: String, default: '', trim: true, maxlength: 100 },
+    scope: { type: String, enum: ['domestic', 'international'], required: true, index: true },
+    tagline: { type: String, default: '', trim: true, maxlength: 220 },
+    description: { type: String, default: '', trim: true, maxlength: 4000 },
+    image: { type: ImageAssetSchema, default: () => ({}) },
+    bestMonths: { type: [String], default: [] },
+    highlights: { type: [String], default: [] },
+    startingPrice: { type: Number, default: 0, min: 0 },
+    published: { type: Boolean, default: false, index: true },
+    featured: { type: Boolean, default: false, index: true },
+  },
+  { timestamps: true }
+);
+
+const themeSchema = new Schema(
+  {
+    name: { type: String, required: true, trim: true, maxlength: 80 },
+    slug: { type: String, required: true, unique: true, lowercase: true, trim: true, index: true },
+    description: { type: String, default: '', trim: true, maxlength: 600 },
+    iconName: { type: String, default: 'Compass', trim: true, maxlength: 40 },
+    image: { type: ImageAssetSchema, default: () => ({}) },
+    sortOrder: { type: Number, default: 0, index: true },
+    published: { type: Boolean, default: false, index: true },
+    featured: { type: Boolean, default: false },
+  },
+  { timestamps: true }
+);
+
+const operatorSchema = new Schema(
+  {
+    name: { type: String, required: true, trim: true, maxlength: 120 },
+    slug: { type: String, required: true, unique: true, lowercase: true, trim: true, index: true },
+    location: { type: String, default: '', trim: true, maxlength: 140 },
+    specialty: { type: String, default: '', trim: true, maxlength: 180 },
+    bio: { type: String, default: '', trim: true, maxlength: 2500 },
+    logo: { type: ImageAssetSchema, default: () => ({}) },
+    rating: { type: Number, default: 0, min: 0, max: 5 },
+    yearsActive: { type: Number, default: 0, min: 0 },
+    toursCompleted: { type: Number, default: 0, min: 0 },
+    responseTime: { type: String, default: '', trim: true, maxlength: 80 },
+    verified: { type: Boolean, default: false },
+    published: { type: Boolean, default: false, index: true },
+    featured: { type: Boolean, default: false, index: true },
+  },
+  { timestamps: true }
+);
+
+const blogSchema = new Schema(
+  {
+    title: { type: String, required: true, trim: true, maxlength: 180 },
+    slug: { type: String, required: true, unique: true, lowercase: true, trim: true, index: true },
+    excerpt: { type: String, default: '', trim: true, maxlength: 600 },
+    contentHtml: { type: String, default: '', maxlength: 50000 },
+    category: { type: String, default: '', trim: true, maxlength: 80 },
+    author: { type: String, default: '', trim: true, maxlength: 100 },
+    readMinutes: { type: Number, default: 3, min: 1, max: 120 },
+    coverImage: { type: ImageAssetSchema, default: () => ({}) },
+    publishedAt: { type: Date, default: null },
+    published: { type: Boolean, default: false, index: true },
+    featured: { type: Boolean, default: false },
+  },
+  { timestamps: true }
+);
+
+const bannerSchema = new Schema(
+  {
+    title: { type: String, required: true, trim: true, maxlength: 140 },
+    slug: { type: String, required: true, unique: true, lowercase: true, trim: true, index: true },
+    subtitle: { type: String, default: '', trim: true, maxlength: 360 },
+    badge: { type: String, default: '', trim: true, maxlength: 60 },
+    ctaLabel: { type: String, default: '', trim: true, maxlength: 60 },
+    ctaHref: { type: String, default: '', trim: true, maxlength: 240 },
+    image: { type: ImageAssetSchema, default: () => ({}) },
+    sortOrder: { type: Number, default: 0, index: true },
+    published: { type: Boolean, default: false, index: true },
+    featured: { type: Boolean, default: false },
+  },
+  { timestamps: true }
+);
+
+const faqSchema = new Schema(
+  {
+    question: { type: String, required: true, trim: true, maxlength: 260 },
+    slug: { type: String, required: true, unique: true, lowercase: true, trim: true, index: true },
+    answer: { type: String, required: true, trim: true, maxlength: 2000 },
+    sortOrder: { type: Number, default: 0, index: true },
+    published: { type: Boolean, default: false, index: true },
+  },
+  { timestamps: true }
+);
+
+const monthlyGuideSchema = new Schema(
+  {
+    month: {
+      type: String,
+      required: true,
+      enum: [
+        'January',
+        'February',
+        'March',
+        'April',
+        'May',
+        'June',
+        'July',
+        'August',
+        'September',
+        'October',
+        'November',
+        'December',
+      ],
+    },
+    slug: { type: String, required: true, unique: true, lowercase: true, trim: true, index: true },
+    summary: { type: String, default: '', trim: true, maxlength: 600 },
+    tips: { type: String, default: '', trim: true, maxlength: 1200 },
+    recommendedDestinationSlugs: { type: [String], default: [] },
+    sortOrder: { type: Number, default: 0, index: true },
+    published: { type: Boolean, default: false, index: true },
+  },
+  { timestamps: true }
+);
+
+const statSchema = new Schema(
+  {
+    label: { type: String, required: true, trim: true, maxlength: 80 },
+    slug: { type: String, required: true, unique: true, lowercase: true, trim: true, index: true },
+    value: { type: String, required: true, trim: true, maxlength: 40 },
+    detail: { type: String, default: '', trim: true, maxlength: 100 },
+    sortOrder: { type: Number, default: 0, index: true },
+    published: { type: Boolean, default: false, index: true },
+  },
+  { timestamps: true }
+);
+
+const leadSchema = new Schema(
+  {
+    userId: { type: String, default: null, index: true },
+    fullName: { type: String, required: true, trim: true, maxlength: 120 },
+    email: { type: String, required: true, lowercase: true, trim: true, maxlength: 180, index: true },
+    phone: { type: String, required: true, trim: true, maxlength: 40 },
+    destination: { type: String, default: '', trim: true, maxlength: 160 },
+    packageTitle: { type: String, default: '', trim: true, maxlength: 160 },
+    packageSlug: { type: String, default: '', trim: true, maxlength: 160 },
+    travelDate: { type: String, default: '', trim: true, maxlength: 40 },
+    duration: { type: String, default: '', trim: true, maxlength: 40 },
+    travelers: { type: Number, default: 1, min: 1, max: 200 },
+    budget: { type: String, default: '', trim: true, maxlength: 80 },
+    message: { type: String, default: '', trim: true, maxlength: 2000 },
+    source: { type: String, default: 'website', trim: true, maxlength: 60 },
+    status: { type: String, enum: ['new', 'contacted', 'closed'], default: 'new', index: true },
+  },
+  { timestamps: true }
+);
+leadSchema.index({ createdAt: -1 });
+
+const userSchema = new Schema(
+  {
+    firebaseUid: { type: String, required: true, unique: true, index: true },
+    email: { type: String, required: true, unique: true, lowercase: true, trim: true, index: true },
+    displayName: { type: String, default: '', trim: true, maxlength: 120 },
+    phone: { type: String, default: '', trim: true, maxlength: 40 },
+    role: { type: String, enum: ['user', 'admin'], default: 'user', index: true },
+    emailVerified: { type: Boolean, default: false },
+    savedPackages: { type: [String], default: [] },
+    disabled: { type: Boolean, default: false },
+    lastLoginAt: { type: Date, default: null },
+  },
+  { timestamps: true }
+);
+
+const siteSettingsSchema = new Schema(
+  {
+    key: { type: String, default: 'main', unique: true, immutable: true },
+    brandName: { type: String, default: 'Kathgolapi Tours and Travels', trim: true, maxlength: 120 },
+    logo: { type: ImageAssetSchema, default: () => ({}) },
+    heroTitle: { type: String, default: '', trim: true, maxlength: 140 },
+    heroSubtitle: { type: String, default: '', trim: true, maxlength: 360 },
+    heroImage: { type: ImageAssetSchema, default: () => ({}) },
+    contactEmail: { type: String, default: '', trim: true, maxlength: 160 },
+    contactPhone: { type: String, default: '', trim: true, maxlength: 60 },
+    contactAddress: { type: String, default: DEFAULT_OFFICE_ADDRESS, trim: true, maxlength: 300 },
+    officeHours: { type: String, default: '', trim: true, maxlength: 140 },
+    whatsappNumber: { type: String, default: '', trim: true, maxlength: 40 },
+    facebookUrl: { type: String, default: '', trim: true, maxlength: 240 },
+    instagramUrl: { type: String, default: '', trim: true, maxlength: 240 },
+    youtubeUrl: { type: String, default: '', trim: true, maxlength: 240 },
+    aboutText: { type: String, default: '', maxlength: 10000 },
+    termsText: { type: String, default: '', maxlength: 20000 },
+  },
+  { timestamps: true }
+);
+
+const auditLogSchema = new Schema(
+  {
+    adminUid: { type: String, required: true, index: true },
+    adminEmail: { type: String, required: true },
+    action: { type: String, required: true, trim: true, maxlength: 40 },
+    resource: { type: String, required: true, trim: true, maxlength: 60, index: true },
+    resourceId: { type: String, default: '', trim: true, maxlength: 120 },
+    summary: { type: String, default: '', trim: true, maxlength: 300 },
+    ip: { type: String, default: '', trim: true, maxlength: 80 },
+  },
+  { timestamps: true }
+);
+auditLogSchema.index({ createdAt: -1 });
+
+export const Package = mongoose.models.Package || mongoose.model('Package', packageSchema);
+export const Destination = mongoose.models.Destination || mongoose.model('Destination', destinationSchema);
+export const Theme = mongoose.models.Theme || mongoose.model('Theme', themeSchema);
+export const Operator = mongoose.models.Operator || mongoose.model('Operator', operatorSchema);
+export const Blog = mongoose.models.Blog || mongoose.model('Blog', blogSchema);
+export const Banner = mongoose.models.Banner || mongoose.model('Banner', bannerSchema);
+export const Faq = mongoose.models.Faq || mongoose.model('Faq', faqSchema);
+export const MonthlyGuide = mongoose.models.MonthlyGuide || mongoose.model('MonthlyGuide', monthlyGuideSchema);
+export const Stat = mongoose.models.Stat || mongoose.model('Stat', statSchema);
+export const Lead = mongoose.models.Lead || mongoose.model('Lead', leadSchema);
+export const User = mongoose.models.User || mongoose.model('User', userSchema);
+export const SiteSettings = mongoose.models.SiteSettings || mongoose.model('SiteSettings', siteSettingsSchema);
+export const AuditLog = mongoose.models.AuditLog || mongoose.model('AuditLog', auditLogSchema);

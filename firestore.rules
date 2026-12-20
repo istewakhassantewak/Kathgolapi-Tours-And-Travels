@@ -1,0 +1,342 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email.lower() == 'istewakhassantewak121@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function optStr(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function reqStr(data, field, minLen, maxLen) {
+      return field in data && data[field] is string && data[field].size() >= minLen && data[field].size() <= maxLen;
+    }
+
+    function optNum(data, field, minVal, maxVal) {
+      return !(field in data) || ((data[field] is int || data[field] is float) && data[field] >= minVal && data[field] <= maxVal);
+    }
+
+    function optBool(data, field) {
+      return !(field in data) || (data[field] is bool);
+    }
+
+    function optList(data, field, maxLen) {
+      return !(field in data) || (data[field] is list && data[field].size() <= maxLen);
+    }
+
+    function isValidPackage(data) {
+      return reqStr(data, 'title', 2, 140)
+        && reqStr(data, 'slug', 2, 160)
+        && data.slug.matches('^[a-z0-9-]+$')
+        && optStr(data, 'route', 200)
+        && ('scope' in data && data.scope in ['domestic', 'international'])
+        && optStr(data, 'destinationSlug', 160)
+        && optStr(data, 'destinationName', 120)
+        && optStr(data, 'categorySlug', 160)
+        && optStr(data, 'categoryName', 120)
+        && optStr(data, 'operatorSlug', 160)
+        && optStr(data, 'operatorName', 120)
+        && ('days' in data && (data.days is int || data.days is float) && data.days >= 1 && data.days <= 60)
+        && ('nights' in data && (data.nights is int || data.nights is float) && data.nights >= 0 && data.nights <= 60)
+        && ('priceFrom' in data && (data.priceFrom is int || data.priceFrom is float) && data.priceFrom >= 0 && data.priceFrom <= 10000000)
+        && optStr(data, 'currency', 8)
+        && optNum(data, 'rating', 0, 5)
+        && optNum(data, 'reviewCount', 0, 1000000)
+        && optStr(data, 'coverImage', 500)
+        && optList(data, 'gallery', 12)
+        && optStr(data, 'summary', 600)
+        && optList(data, 'itinerary', 30)
+        && optList(data, 'inclusions', 30)
+        && optList(data, 'exclusions', 30)
+        && ('published' in data && data.published is bool)
+        && ('featured' in data && data.featured is bool);
+    }
+
+    function isValidDestination(data) {
+      return reqStr(data, 'name', 2, 120)
+        && reqStr(data, 'slug', 2, 160)
+        && data.slug.matches('^[a-z0-9-]+$')
+        && optStr(data, 'country', 100)
+        && ('scope' in data && data.scope in ['domestic', 'international'])
+        && optStr(data, 'tagline', 220)
+        && optStr(data, 'description', 2000)
+        && optStr(data, 'image', 500)
+        && optList(data, 'bestMonths', 12)
+        && optList(data, 'highlights', 20)
+        && optNum(data, 'startingPrice', 0, 10000000)
+        && ('published' in data && data.published is bool)
+        && ('featured' in data && data.featured is bool);
+    }
+
+    function isValidCategory(data) {
+      return reqStr(data, 'name', 2, 80)
+        && reqStr(data, 'slug', 2, 100)
+        && data.slug.matches('^[a-z0-9-]+$')
+        && optStr(data, 'description', 500)
+        && optStr(data, 'iconName', 60)
+        && optStr(data, 'image', 500)
+        && optNum(data, 'sortOrder', 0, 1000)
+        && ('published' in data && data.published is bool)
+        && ('featured' in data && data.featured is bool);
+    }
+
+    function isValidOperator(data) {
+      return reqStr(data, 'name', 2, 120)
+        && reqStr(data, 'slug', 2, 160)
+        && data.slug.matches('^[a-z0-9-]+$')
+        && optStr(data, 'location', 120)
+        && optStr(data, 'specialty', 160)
+        && optStr(data, 'bio', 1500)
+        && optStr(data, 'logo', 500)
+        && optNum(data, 'rating', 0, 5)
+        && optNum(data, 'yearsActive', 0, 150)
+        && optNum(data, 'toursCompleted', 0, 1000000)
+        && optStr(data, 'responseTime', 60)
+        && optBool(data, 'verified')
+        && ('published' in data && data.published is bool)
+        && ('featured' in data && data.featured is bool);
+    }
+
+    function isValidBlog(data) {
+      return reqStr(data, 'title', 2, 180)
+        && reqStr(data, 'slug', 2, 200)
+        && data.slug.matches('^[a-z0-9-]+$')
+        && optStr(data, 'excerpt', 500)
+        && optList(data, 'contentParagraphs', 60)
+        && optStr(data, 'category', 80)
+        && optStr(data, 'author', 100)
+        && optNum(data, 'readMinutes', 1, 120)
+        && optStr(data, 'coverImage', 500)
+        && optStr(data, 'publishedAt', 40)
+        && ('published' in data && data.published is bool)
+        && ('featured' in data && data.featured is bool);
+    }
+
+    function isValidBanner(data) {
+      return reqStr(data, 'title', 2, 140)
+        && reqStr(data, 'slug', 2, 160)
+        && data.slug.matches('^[a-z0-9-]+$')
+        && optStr(data, 'subtitle', 300)
+        && optStr(data, 'ctaLabel', 60)
+        && optStr(data, 'ctaHref', 200)
+        && optStr(data, 'image', 500)
+        && optStr(data, 'badge', 60)
+        && optNum(data, 'sortOrder', 0, 1000)
+        && ('published' in data && data.published is bool)
+        && ('featured' in data && data.featured is bool);
+    }
+
+    function isValidFaq(data) {
+      return reqStr(data, 'question', 4, 260)
+        && reqStr(data, 'slug', 2, 160)
+        && data.slug.matches('^[a-z0-9-]+$')
+        && reqStr(data, 'answer', 4, 1500)
+        && optNum(data, 'sortOrder', 0, 1000)
+        && ('published' in data && data.published is bool);
+    }
+
+    function isValidLead(data) {
+      return reqStr(data, 'fullName', 2, 120)
+        && reqStr(data, 'email', 5, 180)
+        && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+        && reqStr(data, 'phone', 6, 40)
+        && optStr(data, 'destination', 140)
+        && optStr(data, 'packageTitle', 160)
+        && optStr(data, 'packageSlug', 160)
+        && optStr(data, 'travelDate', 40)
+        && optStr(data, 'duration', 40)
+        && optNum(data, 'travelers', 1, 200)
+        && optStr(data, 'budget', 60)
+        && optStr(data, 'message', 1500)
+        && optStr(data, 'source', 60)
+        && ('status' in data && data.status in ['new', 'contacted', 'closed']);
+    }
+
+    function isValidSiteSettings(data) {
+      return reqStr(data, 'brandName', 2, 120)
+        && optStr(data, 'logoUrl', 500)
+        && reqStr(data, 'heroTitle', 2, 140)
+        && optStr(data, 'heroSubtitle', 320)
+        && optStr(data, 'heroImage', 500)
+        && optList(data, 'stats', 8)
+        && reqStr(data, 'contactEmail', 5, 160)
+        && optStr(data, 'contactPhone', 60)
+        && optStr(data, 'contactAddress', 240)
+        && optStr(data, 'officeHours', 120)
+        && optStr(data, 'facebookUrl', 240)
+        && optStr(data, 'instagramUrl', 240)
+        && optStr(data, 'youtubeUrl', 240)
+        && optStr(data, 'whatsappNumber', 40);
+    }
+
+    match /packages/{packageId} {
+      allow get: if isValidId(packageId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isAdmin() && isValidId(packageId) && isValidPackage(incoming())
+        && incoming().keys().hasAll(['title', 'slug', 'scope', 'days', 'nights', 'priceFrom', 'published', 'featured', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['title', 'slug', 'route', 'scope', 'destinationSlug', 'destinationName', 'categorySlug', 'categoryName', 'operatorSlug', 'operatorName', 'days', 'nights', 'priceFrom', 'currency', 'rating', 'reviewCount', 'coverImage', 'gallery', 'summary', 'itinerary', 'inclusions', 'exclusions', 'published', 'featured', 'createdAt', 'updatedAt'])
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(packageId) && isValidPackage(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'slug', 'route', 'scope', 'destinationSlug', 'destinationName', 'categorySlug', 'categoryName', 'operatorSlug', 'operatorName', 'days', 'nights', 'priceFrom', 'currency', 'rating', 'reviewCount', 'coverImage', 'gallery', 'summary', 'itinerary', 'inclusions', 'exclusions', 'published', 'featured', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(packageId);
+    }
+
+    match /destinations/{destinationId} {
+      allow get: if isValidId(destinationId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isAdmin() && isValidId(destinationId) && isValidDestination(incoming())
+        && incoming().keys().hasAll(['name', 'slug', 'scope', 'published', 'featured', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['name', 'slug', 'country', 'scope', 'tagline', 'description', 'image', 'bestMonths', 'highlights', 'startingPrice', 'published', 'featured', 'createdAt', 'updatedAt'])
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(destinationId) && isValidDestination(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'slug', 'country', 'scope', 'tagline', 'description', 'image', 'bestMonths', 'highlights', 'startingPrice', 'published', 'featured', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(destinationId);
+    }
+
+    match /categories/{categoryId} {
+      allow get: if isValidId(categoryId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isAdmin() && isValidId(categoryId) && isValidCategory(incoming())
+        && incoming().keys().hasAll(['name', 'slug', 'published', 'featured', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['name', 'slug', 'description', 'iconName', 'image', 'sortOrder', 'published', 'featured', 'createdAt', 'updatedAt'])
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(categoryId) && isValidCategory(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'slug', 'description', 'iconName', 'image', 'sortOrder', 'published', 'featured', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(categoryId);
+    }
+
+    match /operators/{operatorId} {
+      allow get: if isValidId(operatorId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isAdmin() && isValidId(operatorId) && isValidOperator(incoming())
+        && incoming().keys().hasAll(['name', 'slug', 'published', 'featured', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['name', 'slug', 'location', 'specialty', 'bio', 'logo', 'rating', 'yearsActive', 'toursCompleted', 'responseTime', 'verified', 'published', 'featured', 'createdAt', 'updatedAt'])
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(operatorId) && isValidOperator(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'slug', 'location', 'specialty', 'bio', 'logo', 'rating', 'yearsActive', 'toursCompleted', 'responseTime', 'verified', 'published', 'featured', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(operatorId);
+    }
+
+    match /blogs/{blogId} {
+      allow get: if isValidId(blogId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isAdmin() && isValidId(blogId) && isValidBlog(incoming())
+        && incoming().keys().hasAll(['title', 'slug', 'published', 'featured', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['title', 'slug', 'excerpt', 'contentParagraphs', 'category', 'author', 'readMinutes', 'coverImage', 'publishedAt', 'published', 'featured', 'createdAt', 'updatedAt'])
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(blogId) && isValidBlog(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'slug', 'excerpt', 'contentParagraphs', 'category', 'author', 'readMinutes', 'coverImage', 'publishedAt', 'published', 'featured', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(blogId);
+    }
+
+    match /banners/{bannerId} {
+      allow get: if isValidId(bannerId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isAdmin() && isValidId(bannerId) && isValidBanner(incoming())
+        && incoming().keys().hasAll(['title', 'slug', 'published', 'featured', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['title', 'slug', 'subtitle', 'ctaLabel', 'ctaHref', 'image', 'badge', 'sortOrder', 'published', 'featured', 'createdAt', 'updatedAt'])
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(bannerId) && isValidBanner(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'slug', 'subtitle', 'ctaLabel', 'ctaHref', 'image', 'badge', 'sortOrder', 'published', 'featured', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(bannerId);
+    }
+
+    match /faqs/{faqId} {
+      allow get: if isValidId(faqId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isAdmin() && isValidId(faqId) && isValidFaq(incoming())
+        && incoming().keys().hasAll(['question', 'slug', 'answer', 'published', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['question', 'slug', 'answer', 'sortOrder', 'published', 'createdAt', 'updatedAt'])
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(faqId) && isValidFaq(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['question', 'slug', 'answer', 'sortOrder', 'published', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(faqId);
+    }
+
+    // PII Collection: Public can submit new enquiries only; reads/updates/deletes strictly Admin-only
+    match /leads/{leadId} {
+      allow get: if isAdmin() && isValidId(leadId);
+      allow list: if isAdmin();
+      allow create: if isValidId(leadId) && isValidLead(incoming())
+        && incoming().status == 'new'
+        && incoming().keys().hasAll(['fullName', 'email', 'phone', 'status', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['fullName', 'email', 'phone', 'destination', 'packageTitle', 'packageSlug', 'travelDate', 'duration', 'travelers', 'budget', 'message', 'source', 'status', 'createdAt', 'updatedAt'])
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(leadId) && isValidLead(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'message', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(leadId);
+    }
+
+    match /siteSettings/{settingsId} {
+      allow get: if isValidId(settingsId) && settingsId == 'main';
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(settingsId) && settingsId == 'main' && isValidSiteSettings(incoming())
+        && incoming().keys().hasAll(['brandName', 'heroTitle', 'contactEmail', 'updatedAt'])
+        && incoming().keys().hasOnly(['brandName', 'logoUrl', 'heroTitle', 'heroSubtitle', 'heroImage', 'stats', 'contactEmail', 'contactPhone', 'contactAddress', 'officeHours', 'facebookUrl', 'instagramUrl', 'youtubeUrl', 'whatsappNumber', 'updatedAt'])
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(settingsId) && settingsId == 'main' && isValidSiteSettings(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['brandName', 'logoUrl', 'heroTitle', 'heroSubtitle', 'heroImage', 'stats', 'contactEmail', 'contactPhone', 'contactAddress', 'officeHours', 'facebookUrl', 'instagramUrl', 'youtubeUrl', 'whatsappNumber', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && (request.auth.uid == adminId || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin() && isValidId(adminId);
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Kathgolapi Tours and Travels",
+  "description": "Curated domestic and international tour packages, verified travel operators, and custom trip planning by Kathgolapi Tours and Travels.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

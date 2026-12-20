@@ -1,0 +1,256 @@
+{
+  "entities": {
+    "Package": {
+      "title": "Package",
+      "description": "Tour and holiday package offered by Kathgolapi Tours and Travels.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 160, "pattern": "^[a-z0-9-]+$" },
+        "route": { "type": "string", "maxLength": 200 },
+        "scope": { "type": "string", "enum": ["domestic", "international"] },
+        "destinationSlug": { "type": "string", "maxLength": 160 },
+        "destinationName": { "type": "string", "maxLength": 120 },
+        "categorySlug": { "type": "string", "maxLength": 160 },
+        "categoryName": { "type": "string", "maxLength": 120 },
+        "operatorSlug": { "type": "string", "maxLength": 160 },
+        "operatorName": { "type": "string", "maxLength": 120 },
+        "days": { "type": "number" },
+        "nights": { "type": "number" },
+        "priceFrom": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 8 },
+        "rating": { "type": "number" },
+        "reviewCount": { "type": "number" },
+        "coverImage": { "type": "string", "maxLength": 500 },
+        "gallery": { "type": "array" },
+        "summary": { "type": "string", "maxLength": 600 },
+        "itinerary": { "type": "array" },
+        "inclusions": { "type": "array" },
+        "exclusions": { "type": "array" },
+        "published": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "slug", "scope", "days", "nights", "priceFrom", "published", "featured"]
+    },
+    "Destination": {
+      "title": "Destination",
+      "description": "Travel destination featured on Kathgolapi Tours and Travels.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 160, "pattern": "^[a-z0-9-]+$" },
+        "country": { "type": "string", "maxLength": 100 },
+        "scope": { "type": "string", "enum": ["domestic", "international"] },
+        "tagline": { "type": "string", "maxLength": 220 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "image": { "type": "string", "maxLength": 500 },
+        "bestMonths": { "type": "array" },
+        "highlights": { "type": "array" },
+        "startingPrice": { "type": "number" },
+        "published": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "slug", "scope", "published", "featured"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Holiday travel theme category such as Wildlife, Beach, or Heritage.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 100, "pattern": "^[a-z0-9-]+$" },
+        "description": { "type": "string", "maxLength": 500 },
+        "iconName": { "type": "string", "maxLength": 60 },
+        "image": { "type": "string", "maxLength": 500 },
+        "published": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "slug", "published", "featured"]
+    },
+    "Operator": {
+      "title": "Operator",
+      "description": "Verified partner tour operator profile.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 160, "pattern": "^[a-z0-9-]+$" },
+        "location": { "type": "string", "maxLength": 120 },
+        "specialty": { "type": "string", "maxLength": 160 },
+        "bio": { "type": "string", "maxLength": 1500 },
+        "logo": { "type": "string", "maxLength": 500 },
+        "rating": { "type": "number" },
+        "yearsActive": { "type": "number" },
+        "toursCompleted": { "type": "number" },
+        "responseTime": { "type": "string", "maxLength": 60 },
+        "verified": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "slug", "published", "featured"]
+    },
+    "Blog": {
+      "title": "Blog",
+      "description": "Editorial travel journal post.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 200, "pattern": "^[a-z0-9-]+$" },
+        "excerpt": { "type": "string", "maxLength": 500 },
+        "contentParagraphs": { "type": "array" },
+        "category": { "type": "string", "maxLength": 80 },
+        "author": { "type": "string", "maxLength": 100 },
+        "readMinutes": { "type": "number" },
+        "coverImage": { "type": "string", "maxLength": 500 },
+        "publishedAt": { "type": "string", "maxLength": 40 },
+        "published": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "slug", "published", "featured"]
+    },
+    "Banner": {
+      "title": "Banner",
+      "description": "Promotional travel banner displayed on the homepage.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 160, "pattern": "^[a-z0-9-]+$" },
+        "subtitle": { "type": "string", "maxLength": 300 },
+        "ctaLabel": { "type": "string", "maxLength": 60 },
+        "ctaHref": { "type": "string", "maxLength": 200 },
+        "image": { "type": "string", "maxLength": 500 },
+        "badge": { "type": "string", "maxLength": 60 },
+        "published": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "slug", "published", "featured"]
+    },
+    "Faq": {
+      "title": "Faq",
+      "description": "Frequently asked question displayed on the homepage.",
+      "type": "object",
+      "properties": {
+        "question": { "type": "string", "minLength": 4, "maxLength": 260 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 160, "pattern": "^[a-z0-9-]+$" },
+        "answer": { "type": "string", "minLength": 4, "maxLength": 1500 },
+        "sortOrder": { "type": "number" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["question", "slug", "answer", "published"]
+    },
+    "Lead": {
+      "title": "Lead",
+      "description": "Private customer trip enquiry or quote request containing PII.",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 180 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "destination": { "type": "string", "maxLength": 140 },
+        "packageTitle": { "type": "string", "maxLength": 160 },
+        "packageSlug": { "type": "string", "maxLength": 160 },
+        "travelDate": { "type": "string", "maxLength": 40 },
+        "duration": { "type": "string", "maxLength": 40 },
+        "travelers": { "type": "number" },
+        "budget": { "type": "string", "maxLength": 60 },
+        "message": { "type": "string", "maxLength": 1500 },
+        "source": { "type": "string", "maxLength": 60 },
+        "status": { "type": "string", "enum": ["new", "contacted", "closed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fullName", "email", "phone", "status"]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Global site configuration managed in the admin panel.",
+      "type": "object",
+      "properties": {
+        "brandName": { "type": "string", "maxLength": 120 },
+        "logoUrl": { "type": "string", "maxLength": 500 },
+        "heroTitle": { "type": "string", "maxLength": 140 },
+        "heroSubtitle": { "type": "string", "maxLength": 320 },
+        "heroImage": { "type": "string", "maxLength": 500 },
+        "stats": { "type": "array" },
+        "contactEmail": { "type": "string", "maxLength": 160 },
+        "contactPhone": { "type": "string", "maxLength": 60 },
+        "contactAddress": { "type": "string", "maxLength": 240 },
+        "officeHours": { "type": "string", "maxLength": 120 },
+        "facebookUrl": { "type": "string", "maxLength": 240 },
+        "instagramUrl": { "type": "string", "maxLength": 240 },
+        "youtubeUrl": { "type": "string", "maxLength": 240 },
+        "whatsappNumber": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["brandName", "heroTitle", "contactEmail"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized admin UID entry for RBAC checks.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 180 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role"]
+    }
+  },
+  "firestore": {
+    "/packages/{packageId}": {
+      "schema": { "$ref": "#/entities/Package" },
+      "description": "Tour packages catalog (public read when published, admin write)."
+    },
+    "/destinations/{destinationId}": {
+      "schema": { "$ref": "#/entities/Destination" },
+      "description": "Destinations directory (public read when published, admin write)."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Travel theme categories (public read when published, admin write)."
+    },
+    "/operators/{operatorId}": {
+      "schema": { "$ref": "#/entities/Operator" },
+      "description": "Partner tour operators (public read when published, admin write)."
+    },
+    "/blogs/{blogId}": {
+      "schema": { "$ref": "#/entities/Blog" },
+      "description": "Travel journal articles (public read when published, admin write)."
+    },
+    "/banners/{bannerId}": {
+      "schema": { "$ref": "#/entities/Banner" },
+      "description": "Promotional banners (public read when published, admin write)."
+    },
+    "/faqs/{faqId}": {
+      "schema": { "$ref": "#/entities/Faq" },
+      "description": "Frequently asked questions (public read when published, admin write)."
+    },
+    "/leads/{leadId}": {
+      "schema": { "$ref": "#/entities/Lead" },
+      "description": "Private customer enquiries (public create-only, admin-only read/update/delete)."
+    },
+    "/siteSettings/{settingsId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Global site configuration document (public get on main, admin write)."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin role allowlist records."
+    }
+  }
+}
