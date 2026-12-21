@@ -90,7 +90,7 @@ export function FloatingContactButtons({ settings }: { settings: SiteSettings })
         <div
           role="dialog"
           aria-label="Choose a phone number"
-          className="mb-1 w-60 bg-white border border-slate-200 rounded-[14px] shadow-[0_12px_32px_rgba(18,48,107,0.2)] p-2"
+          className="mb-1 w-60 max-w-[calc(100vw-2rem)] bg-white border border-slate-200 rounded-[14px] shadow-[0_12px_32px_rgba(18,48,107,0.2)] p-2"
         >
           <div className="flex items-center justify-between px-2.5 py-1.5 border-b border-slate-100 mb-1">
             <span className="text-xs font-bold text-[#12306B]">Call Our Office</span>
@@ -126,7 +126,7 @@ export function FloatingContactButtons({ settings }: { settings: SiteSettings })
         <div
           role="dialog"
           aria-label="Choose a WhatsApp number"
-          className="mb-1 w-60 bg-white border border-slate-200 rounded-[14px] shadow-[0_12px_32px_rgba(18,48,107,0.2)] p-2"
+          className="mb-1 w-60 max-w-[calc(100vw-2rem)] bg-white border border-slate-200 rounded-[14px] shadow-[0_12px_32px_rgba(18,48,107,0.2)] p-2"
         >
           <div className="flex items-center justify-between px-2.5 py-1.5 border-b border-slate-100 mb-1">
             <span className="text-xs font-bold text-[#12306B]">Chat on WhatsApp</span>

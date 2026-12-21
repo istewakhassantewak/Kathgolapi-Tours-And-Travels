@@ -3,15 +3,18 @@ import { Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { EnquiryForm } from '@/components/EnquiryForm';
 import { SectionTitle } from '@/components/ui';
 import { DEFAULT_OFFICE_ADDRESS, EMPTY_SETTINGS } from '@/lib/api';
+import { buildPageMetadata } from '@/lib/seo';
 import { serverApiGet } from '@/lib/server-api';
 import type { SiteSettings } from '@/lib/types';
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'Contact Us',
-  description: 'Contact Kathgolapi Tours and Travels in Bashundhara R/A, Dhaka.',
-};
+  description:
+    'Contact Kathgolapi Tours and Travels at JCX Business Tower, Bashundhara R/A, Dhaka-1229. Call 01600412502 or 01600412503, or email kathgolapitravels@gmail.com.',
+  path: '/contact',
+});
 
 export default async function ContactPage() {
   const settings = (await serverApiGet<SiteSettings>('/api/public/settings', 60)) || EMPTY_SETTINGS;
@@ -60,11 +63,11 @@ export default async function ContactPage() {
             )}
 
             {settings.contactEmail && (
-              <div className="flex items-start gap-3 text-sm">
+              <div className="flex items-start gap-3 text-sm min-w-0">
                 <Mail className="w-4 h-4 text-[#2B6CB0] mt-1 shrink-0" />
-                <div>
+                <div className="min-w-0">
                   <p className="text-xs font-semibold text-[#12306B] mb-0.5">Email</p>
-                  <a href={`mailto:${settings.contactEmail}`} className="text-[#64748B] hover:text-[#12306B]">
+                  <a href={`mailto:${settings.contactEmail}`} className="text-[#64748B] hover:text-[#12306B] break-all">
                     {settings.contactEmail}
                   </a>
                 </div>

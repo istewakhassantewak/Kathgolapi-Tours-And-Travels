@@ -4,7 +4,8 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, Clock, FileCheck2, FileText, Info, Wallet } from 'lucide-react';
 import { EnquiryForm } from '@/components/EnquiryForm';
 import { SafeNextImage } from '@/components/ui';
-import { assetUrl, formatBDT, VISA_TYPE_LABELS } from '@/lib/api';
+import { assetUrl, formatBDT, SITE_URL, VISA_TYPE_LABELS } from '@/lib/api';
+import { buildBreadcrumbJsonLd, buildPageMetadata, safeJsonLd } from '@/lib/seo';
 import { serverApiGet, serverMetadataGet } from '@/lib/server-api';
 import type { VisaService } from '@/lib/types';
 
@@ -26,15 +27,13 @@ export async function generateMetadata({
   const item = await serverMetadataGet<VisaService>(`/api/public/visa/${encodeURIComponent(slug)}`, 60);
   if (!item) return { title: 'Visa Service Not Found' };
   const title = getDisplayTitle(item);
-  return {
+  const description = item.summary || `${title} assistance by Kathgolapi Tours and Travels.`;
+  return buildPageMetadata({
     title,
-    description: item.summary || `${title} assistance by Kathgolapi Tours and Travels.`,
-    openGraph: {
-      title,
-      description: item.summary,
-      images: item.image?.url ? [assetUrl(item.image.url)] : undefined,
-    },
-  };
+    description,
+    path: `/visa/${item.slug}`,
+    image: item.image?.url ? assetUrl(item.image.url) : undefined,
+  });
 }
 
 export default async function VisaDetailPage({
@@ -50,8 +49,30 @@ export default async function VisaDetailPage({
   const hasFee = typeof item.fee === 'number' && item.fee > 0;
   const hasProcessing = Boolean(item.processingTime?.trim());
 
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Service',
+        name: title,
+        serviceType: VISA_TYPE_LABELS[item.visaType] || 'Visa Consultancy',
+        description: item.summary || `${title} assistance by Kathgolapi Tours and Travels.`,
+        url: `${SITE_URL}/visa/${item.slug}`,
+        ...(item.image?.url ? { image: [assetUrl(item.image.url)] } : {}),
+        provider: { '@id': `${SITE_URL}/#organization` },
+        areaServed: { '@type': 'Country', name: 'Bangladesh' },
+      },
+      buildBreadcrumbJsonLd([
+        { name: 'Home', path: '/' },
+        { name: 'Visa Processing', path: '/visa' },
+        { name: title, path: `/visa/${item.slug}` },
+      ]),
+    ],
+  };
+
   return (
     <div className="bg-[#F5F8FC] min-h-screen py-10 md:py-14">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <Link
           href="/visa"
@@ -61,7 +82,7 @@ export default async function VisaDetailPage({
         </Link>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-8 space-y-6">
+          <div className="lg:col-span-8 min-w-0 space-y-6">
             <div className="bg-white rounded-[16px] overflow-hidden shadow-[0_4px_20px_rgba(18,48,107,0.08)]">
               {item.image?.url && (
                 <div className="aspect-[16/9] relative bg-[#E8F1FB]">
@@ -71,6 +92,7 @@ export default async function VisaDetailPage({
                     className="w-full h-full"
                     sizes="(max-width: 1024px) 100vw, 66vw"
                     priority
+                    disableZoom
                   />
                 </div>
               )}
@@ -148,7 +170,7 @@ export default async function VisaDetailPage({
 
           <aside
             id="enquiry-form"
-            className="lg:col-span-4 lg:sticky lg:top-24 scroll-mt-24 bg-white rounded-[16px] shadow-[0_4px_20px_rgba(18,48,107,0.1)] p-6"
+            className="lg:col-span-4 min-w-0 lg:sticky lg:top-24 scroll-mt-24 bg-white rounded-[16px] shadow-[0_4px_20px_rgba(18,48,107,0.1)] p-5 sm:p-6"
           >
             <h2 className="font-display text-lg font-bold text-[#12306B] mb-1">
               Visa Enquiry

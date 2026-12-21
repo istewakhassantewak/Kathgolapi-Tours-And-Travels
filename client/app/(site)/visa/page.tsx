@@ -1,16 +1,18 @@
 import type { Metadata } from 'next';
 import { VisaClient } from '@/components/VisaClient';
 import { SectionTitle } from '@/components/ui';
+import { buildPageMetadata } from '@/lib/seo';
 import { serverApiGet } from '@/lib/server-api';
 import type { VisaService } from '@/lib/types';
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
-  title: 'Visa Processing',
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Visa Processing & Student Visa Consultancy',
   description:
-    'Visa processing support and Student Visa Consultancy from Kathgolapi Tours and Travels.',
-};
+    'Visa processing assistance and student visa consultancy from Kathgolapi Tours and Travels in Bashundhara R/A, Dhaka.',
+  path: '/visa',
+});
 
 export default async function VisaPage() {
   const res = await serverApiGet<{ items: VisaService[]; countries: string[] }>('/api/public/visa', 60);

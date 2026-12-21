@@ -157,7 +157,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="min-h-screen bg-[#F5F8FC] flex">
+    <div className="min-h-screen bg-[#F5F8FC] flex overflow-x-clip">
       {/* Desktop sidebar */}
       <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen">
         {sidebarContent}

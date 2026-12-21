@@ -1,15 +1,18 @@
 import type { Metadata } from 'next';
 import { SectionTitle } from '@/components/ui';
 import { DEFAULT_OFFICE_ADDRESS, EMPTY_SETTINGS } from '@/lib/api';
+import { buildPageMetadata } from '@/lib/seo';
 import { serverApiGet } from '@/lib/server-api';
 import type { SiteSettings } from '@/lib/types';
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'Terms & Conditions',
-  description: 'Terms and conditions for Kathgolapi Tours and Travels.',
-};
+  description:
+    'Booking and service terms and conditions for Kathgolapi Tours and Travels in Dhaka, Bangladesh.',
+  path: '/terms',
+});
 
 export default async function TermsPage() {
   const settings = (await serverApiGet<SiteSettings>('/api/public/settings', 60)) || EMPTY_SETTINGS;

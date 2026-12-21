@@ -3,16 +3,18 @@ import Link from 'next/link';
 import { ArrowRight, Briefcase, GraduationCap, Landmark, Plane } from 'lucide-react';
 import { EmptyState, SafeNextImage, SectionTitle } from '@/components/ui';
 import { formatBDT, SERVICE_TYPE_LABELS } from '@/lib/api';
+import { buildPageMetadata } from '@/lib/seo';
 import { serverApiGet } from '@/lib/server-api';
 import type { ServiceItem, ServiceType } from '@/lib/types';
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'Services',
   description:
-    'Air tickets, Hajj and Umrah assistance, student visa support, and tailored travel services from Kathgolapi Tours and Travels.',
-};
+    'Domestic and international air tickets, Hajj and Umrah packages, tour packages, and travel support from Kathgolapi Tours and Travels in Dhaka.',
+  path: '/services',
+});
 
 function ServiceTypeIcon({ type }: { type: ServiceType }) {
   switch (type) {

@@ -29,7 +29,10 @@ export function publicCacheMiddleware(ttlMs = DEFAULT_TTL_MS) {
 
     if (cached && cached.expiresAt > now) {
       res.setHeader('X-Cache', 'HIT');
-      res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
+      res.setHeader(
+        'Cache-Control',
+        cached.cacheControl || 'public, max-age=30, stale-while-revalidate=60'
+      );
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
       res.status(200).send(cached.body);
       return;
@@ -44,6 +47,11 @@ export function publicCacheMiddleware(ttlMs = DEFAULT_TTL_MS) {
       if (res.statusCode === 200) {
         try {
           const serialized = JSON.stringify(payload);
+          const existingCacheControl = res.getHeader('Cache-Control');
+          const cacheControl =
+            typeof existingCacheControl === 'string' && existingCacheControl.trim()
+              ? existingCacheControl
+              : 'public, max-age=30, stale-while-revalidate=60';
           if (store.size >= MAX_CACHE_ENTRIES) {
             pruneExpired(Date.now());
             if (store.size >= MAX_CACHE_ENTRIES) {
@@ -53,10 +61,11 @@ export function publicCacheMiddleware(ttlMs = DEFAULT_TTL_MS) {
           }
           store.set(key, {
             body: serialized,
+            cacheControl,
             expiresAt: Date.now() + ttlMs,
           });
           res.setHeader('X-Cache', 'MISS');
-          res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
+          res.setHeader('Cache-Control', cacheControl);
           res.setHeader('Content-Type', 'application/json; charset=utf-8');
           return res.send(serialized);
         } catch {

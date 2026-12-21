@@ -3,15 +3,18 @@ import { Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { EnquiryForm } from '@/components/EnquiryForm';
 import { SectionTitle } from '@/components/ui';
 import { DEFAULT_OFFICE_ADDRESS, EMPTY_SETTINGS, getPackageDestinationLabel } from '@/lib/api';
+import { buildPageMetadata } from '@/lib/seo';
 import { serverApiGet } from '@/lib/server-api';
 import type { Airline, LeadServiceType, SiteSettings, TourPackage } from '@/lib/types';
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'Plan My Trip',
-  description: 'Request a custom quote from Kathgolapi Tours and Travels.',
-};
+  description:
+    'Request a custom quote for tour packages, air tickets, Hajj, Umrah, or visa consultancy from Kathgolapi Tours and Travels in Dhaka.',
+  path: '/plan-trip',
+});
 
 const ALLOWED_SERVICE_TYPES: LeadServiceType[] = [
   'tour',
@@ -159,11 +162,11 @@ export default async function PlanTripPage({
                 </div>
               )}
               {settings.contactEmail && (
-                <div className="flex items-start gap-3">
+                <div className="flex items-start gap-3 min-w-0">
                   <Mail className="w-4 h-4 text-[#2B6CB0] mt-0.5 shrink-0" />
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-xs font-semibold text-[#12306B] mb-0.5">Email</p>
-                    <a href={`mailto:${settings.contactEmail}`} className="text-[#64748B] hover:text-[#12306B]">
+                    <a href={`mailto:${settings.contactEmail}`} className="text-[#64748B] hover:text-[#12306B] break-all">
                       {settings.contactEmail}
                     </a>
                   </div>

@@ -124,7 +124,7 @@ export default function AdminSettingsPage() {
         </div>
       )}
 
-      <div className="bg-white rounded-[16px] p-6 shadow-[0_4px_20px_rgba(18,48,107,0.06)] space-y-5">
+      <div className="bg-white rounded-[16px] p-4 sm:p-6 shadow-[0_4px_20px_rgba(18,48,107,0.06)] space-y-5">
         <h2 className="font-display text-base font-bold text-[#12306B]">Branding & Hero</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <ImageUploader
@@ -138,7 +138,7 @@ export default function AdminSettingsPage() {
             label="Homepage Hero Image"
             folder="branding"
             value={form.heroImage}
-            helperText="Wide background photo at the top of the homepage. JPG, PNG, or WebP up to 5 MB."
+            helperText="Wide landscape photo (recommended 1920×800 px or 16:9). Keep main subject centered or slightly right. JPG, PNG, or WebP up to 5 MB."
             onChange={(heroImage) => setForm((p) => ({ ...p, heroImage }))}
           />
           <div className="sm:col-span-2">
@@ -178,7 +178,7 @@ export default function AdminSettingsPage() {
         </div>
       </div>
 
-      <div className="bg-white rounded-[16px] p-6 shadow-[0_4px_20px_rgba(18,48,107,0.06)] space-y-5">
+      <div className="bg-white rounded-[16px] p-4 sm:p-6 shadow-[0_4px_20px_rgba(18,48,107,0.06)] space-y-5">
         <h2 className="font-display text-base font-bold text-[#12306B]">Contact & Social</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="sm:col-span-2">
@@ -296,7 +296,7 @@ export default function AdminSettingsPage() {
         </div>
       </div>
 
-      <div className="bg-white rounded-[16px] p-6 shadow-[0_4px_20px_rgba(18,48,107,0.06)] space-y-5">
+      <div className="bg-white rounded-[16px] p-4 sm:p-6 shadow-[0_4px_20px_rgba(18,48,107,0.06)] space-y-5">
         <h2 className="font-display text-base font-bold text-[#12306B]">About & Terms Pages</h2>
         <div>
           <label className="block text-xs font-semibold text-[#12306B] mb-1.5">About Us Text</label>

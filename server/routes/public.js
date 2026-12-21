@@ -97,6 +97,9 @@ router.get('/public/settings', async (_req, res, next) => {
 
 router.get('/public/navigation', async (_req, res, next) => {
   try {
+    if (!isDatabaseReady()) {
+      return res.status(503).json({ error: 'Database is temporarily unavailable.' });
+    }
     const [settings, services, visaServices, operators, blogs] = await Promise.all([
       getSettingsDoc(),
       Service.countDocuments({ published: true }),
@@ -104,6 +107,7 @@ router.get('/public/navigation', async (_req, res, next) => {
       Operator.countDocuments({ published: true }),
       Blog.countDocuments({ published: true }),
     ]);
+    res.setHeader('Cache-Control', 'public, max-age=15, must-revalidate');
     res.json({
       settings,
       counts: { services, visaServices, operators, blogs },

@@ -314,7 +314,7 @@ export function EnquiryForm({
   }
 
   const inputClass =
-    'w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-sm text-[#0F172A] bg-white border border-slate-200 rounded-[10px] focus:outline-none focus:ring-2 focus:ring-[#2B6CB0]/30 focus:border-[#2B6CB0]';
+    'w-full min-w-0 min-h-[44px] px-3.5 py-2.5 text-base sm:text-sm text-[#0F172A] bg-white border border-slate-200 rounded-[10px] focus:outline-none focus:ring-2 focus:ring-[#2B6CB0]/30 focus:border-[#2B6CB0]';
   const gridClass = compact ? 'space-y-3.5' : 'grid grid-cols-1 sm:grid-cols-2 gap-4';
   const airlineListId = `airlines-list-${source}`;
 

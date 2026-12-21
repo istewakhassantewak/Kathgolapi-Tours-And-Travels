@@ -77,33 +77,41 @@ export function HomeClient({ data }: { data: HomePayload }) {
   return (
     <>
       {/* Hero */}
-      <section className="relative bg-[#0C2250] pb-16 sm:pb-20">
-        <div className="relative min-h-[380px] sm:h-[440px] md:h-[500px] w-full overflow-hidden flex items-center">
+      <section className="relative bg-[#0C2250] pb-10 sm:pb-14">
+        <div className="relative min-h-[400px] sm:min-h-[460px] md:min-h-[520px] lg:min-h-[560px] w-full overflow-hidden flex items-center">
           {data.settings.heroImage?.url ? (
-            <SafeNextImage
-              src={data.settings.heroImage.url}
-              alt={data.settings.heroTitle || data.settings.brandName}
-              className="absolute inset-0 w-full h-full"
-              sizes="100vw"
-              priority
-            />
+            <div className="absolute inset-0 w-full h-full overflow-hidden" aria-hidden="true">
+              <SafeNextImage
+                src={data.settings.heroImage.url}
+                alt={data.settings.heroTitle || data.settings.brandName}
+                className="w-full h-full"
+                imgClassName="object-cover object-center"
+                sizes="100vw"
+                priority
+                disableZoom
+              />
+            </div>
           ) : (
             <div className="absolute inset-0 w-full h-full bg-gradient-to-br from-[#0C2250] via-[#12306B] to-[#2B6CB0]" />
           )}
           <div
-            className="absolute inset-0 bg-gradient-to-r from-[#0C2250]/90 via-[#12306B]/75 to-[#0C2250]/35"
+            className="absolute inset-0 bg-gradient-to-r from-[#0C2250]/90 via-[#12306B]/68 to-[#0C2250]/35 sm:via-[#12306B]/60 sm:to-[#0C2250]/25"
             aria-hidden="true"
           />
-          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-12 pb-20 sm:py-0">
+          <div
+            className="absolute inset-0 bg-gradient-to-t from-[#0C2250]/75 via-transparent to-[#0C2250]/25"
+            aria-hidden="true"
+          />
+          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-12 pb-24 sm:pt-16 sm:pb-28 lg:py-20 lg:pb-28">
             <div className="max-w-2xl">
-              <p className="inline-block text-xs font-semibold uppercase tracking-[0.16em] text-shine mb-3">
+              <p className="inline-block text-[11px] sm:text-xs font-semibold uppercase tracking-[0.16em] text-[#FBF3E0] mb-3 drop-shadow-[0_1px_6px_rgba(12,34,80,0.5)]">
                 {data.settings.brandName || 'Kathgolapi Tours and Travels'}
               </p>
-              <h1 className="font-display text-[28px] sm:text-[42px] lg:text-[48px] font-bold leading-[1.15] text-shine">
+              <h1 className="font-display text-[28px] min-[400px]:text-[32px] sm:text-[42px] lg:text-[50px] font-bold leading-[1.12] tracking-tight text-white drop-shadow-[0_2px_14px_rgba(12,34,80,0.45)] text-balance">
                 {data.settings.heroTitle || 'Plan Your Next Journey With Confidence'}
               </h1>
               {data.settings.heroSubtitle && (
-                <p className="mt-4 text-base md:text-lg text-slate-200 leading-relaxed max-w-xl">
+                <p className="mt-4 text-sm sm:text-base md:text-lg text-slate-100 leading-relaxed max-w-xl drop-shadow-[0_1px_8px_rgba(12,34,80,0.4)]">
                   {data.settings.heroSubtitle}
                 </p>
               )}
@@ -112,21 +120,21 @@ export function HomeClient({ data }: { data: HomePayload }) {
         </div>
 
         {/* Floating Search / Air Ticket Quick Request Box */}
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 relative z-10">
-          <div className="bg-white rounded-[16px] shadow-[0_12px_36px_rgba(18,48,107,0.18)] overflow-hidden">
-            <div className="flex border-b border-slate-100 px-3 pt-2.5 gap-1.5" role="tablist" aria-label="Search options">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 -mt-14 sm:-mt-16 relative z-10">
+          <div className="bg-white rounded-[16px] shadow-[0_12px_36px_rgba(18,48,107,0.2)] overflow-hidden">
+            <div className="flex border-b border-slate-100 px-2.5 sm:px-3 pt-2.5 gap-1.5 overflow-x-auto" role="tablist" aria-label="Search options">
               <button
                 type="button"
                 role="tab"
                 aria-selected={heroTab === 'packages'}
                 onClick={() => setHeroTab('packages')}
-                className={`min-h-[40px] inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-[10px] border-b-2 transition-colors ${
+                className={`min-h-[42px] inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-[10px] border-b-2 transition-colors whitespace-nowrap shrink-0 ${
                   heroTab === 'packages'
                     ? 'border-[#D81B60] text-[#12306B] bg-[#F5F8FC]/60'
                     : 'border-transparent text-[#64748B] hover:text-[#12306B]'
                 }`}
               >
-                <Search className="w-4 h-4" />
+                <Search className="w-4 h-4 shrink-0" />
                 Tour Packages
               </button>
               <button
@@ -134,13 +142,13 @@ export function HomeClient({ data }: { data: HomePayload }) {
                 role="tab"
                 aria-selected={heroTab === 'air-ticket'}
                 onClick={() => setHeroTab('air-ticket')}
-                className={`min-h-[40px] inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-[10px] border-b-2 transition-colors ${
+                className={`min-h-[42px] inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-[10px] border-b-2 transition-colors whitespace-nowrap shrink-0 ${
                   heroTab === 'air-ticket'
                     ? 'border-[#D81B60] text-[#12306B] bg-[#F5F8FC]/60'
                     : 'border-transparent text-[#64748B] hover:text-[#12306B]'
                 }`}
               >
-                <Plane className="w-4 h-4" />
+                <Plane className="w-4 h-4 shrink-0" />
                 Air Ticket
               </button>
             </div>
@@ -150,7 +158,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
                 onSubmit={handleSearch}
                 className="p-3 sm:p-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-center"
               >
-                <div className="md:col-span-6">
+                <div className="md:col-span-6 min-w-0">
                   <label htmlFor="home-search-dest" className="block text-xs font-semibold text-[#64748B] px-3 mb-0.5">
                     Destination
                   </label>
@@ -162,12 +170,12 @@ export function HomeClient({ data }: { data: HomePayload }) {
                       value={searchDestination}
                       onChange={(e) => setSearchDestination(e.target.value)}
                       placeholder="Search destination or package"
-                      className="w-full py-2 text-base sm:text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none"
+                      className="w-full min-w-0 py-2 text-base sm:text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none"
                     />
                   </div>
                 </div>
 
-                <div className="md:col-span-4 border-t border-slate-100 pt-2 md:border-t-0 md:pt-0 md:border-l md:border-slate-200 md:pl-3">
+                <div className="md:col-span-4 min-w-0 border-t border-slate-100 pt-2 md:border-t-0 md:pt-0 md:border-l md:border-slate-200 md:pl-3">
                   <label htmlFor="home-search-dur" className="block text-xs font-semibold text-[#64748B] px-3 md:px-0 mb-0.5">
                     Duration
                   </label>
@@ -177,7 +185,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
                       id="home-search-dur"
                       value={searchDuration}
                       onChange={(e) => setSearchDuration(e.target.value)}
-                      className="w-full py-2 text-base sm:text-sm text-[#0F172A] bg-transparent focus:outline-none"
+                      className="w-full min-w-0 py-2 text-base sm:text-sm text-[#0F172A] bg-transparent focus:outline-none"
                     >
                       <option value="">Any duration</option>
                       <option value="1-3">1–3 nights</option>
@@ -191,9 +199,9 @@ export function HomeClient({ data }: { data: HomePayload }) {
                 <div className="md:col-span-2">
                   <button
                     type="submit"
-                    className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px] transition-colors"
+                    className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px] transition-colors whitespace-nowrap"
                   >
-                    <Search className="w-4 h-4" />
+                    <Search className="w-4 h-4 shrink-0" />
                     Search
                   </button>
                 </div>
@@ -201,8 +209,8 @@ export function HomeClient({ data }: { data: HomePayload }) {
             ) : (
               <form onSubmit={handleAirTicketRequest} className="p-3 sm:p-4 space-y-2.5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
-                  <div className="lg:col-span-3">
-                    <label htmlFor="home-air-from" className="block text-xs font-semibold text-[#64748B] px-2 mb-0.5">
+                  <div className="lg:col-span-3 min-w-0">
+                    <label htmlFor="home-air-from" className="block text-xs font-semibold text-[#64748B] px-1 mb-0.5">
                       From
                     </label>
                     <div className="flex items-center px-2.5 min-h-[44px] border border-slate-200 rounded-[10px]">
@@ -213,13 +221,13 @@ export function HomeClient({ data }: { data: HomePayload }) {
                         value={airFrom}
                         onChange={(e) => setAirFrom(e.target.value)}
                         placeholder="e.g., Dhaka"
-                        className="w-full py-2 text-base sm:text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none"
+                        className="w-full min-w-0 py-2 text-base sm:text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none"
                       />
                     </div>
                   </div>
 
-                  <div className="lg:col-span-3">
-                    <label htmlFor="home-air-to" className="block text-xs font-semibold text-[#64748B] px-2 mb-0.5">
+                  <div className="lg:col-span-3 min-w-0">
+                    <label htmlFor="home-air-to" className="block text-xs font-semibold text-[#64748B] px-1 mb-0.5">
                       To
                     </label>
                     <div className="flex items-center px-2.5 min-h-[44px] border border-slate-200 rounded-[10px]">
@@ -230,13 +238,13 @@ export function HomeClient({ data }: { data: HomePayload }) {
                         value={airTo}
                         onChange={(e) => setAirTo(e.target.value)}
                         placeholder="e.g., Dubai"
-                        className="w-full py-2 text-base sm:text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none"
+                        className="w-full min-w-0 py-2 text-base sm:text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none"
                       />
                     </div>
                   </div>
 
-                  <div className="lg:col-span-2">
-                    <label htmlFor="home-air-date" className="block text-xs font-semibold text-[#64748B] px-2 mb-0.5">
+                  <div className="lg:col-span-2 min-w-0">
+                    <label htmlFor="home-air-date" className="block text-xs font-semibold text-[#64748B] px-1 mb-0.5">
                       Date
                     </label>
                     <input
@@ -244,12 +252,12 @@ export function HomeClient({ data }: { data: HomePayload }) {
                       type="date"
                       value={airDate}
                       onChange={(e) => setAirDate(e.target.value)}
-                      className="w-full min-h-[44px] px-2.5 py-2 text-base sm:text-sm text-[#0F172A] border border-slate-200 rounded-[10px] focus:outline-none focus:border-[#2B6CB0]"
+                      className="w-full min-w-0 min-h-[44px] px-2.5 py-2 text-base sm:text-sm text-[#0F172A] border border-slate-200 rounded-[10px] focus:outline-none focus:border-[#2B6CB0]"
                     />
                   </div>
 
-                  <div className="lg:col-span-2">
-                    <label htmlFor="home-air-pax" className="block text-xs font-semibold text-[#64748B] px-2 mb-0.5">
+                  <div className="lg:col-span-2 min-w-0">
+                    <label htmlFor="home-air-pax" className="block text-xs font-semibold text-[#64748B] px-1 mb-0.5">
                       Passengers
                     </label>
                     <div className="flex items-center px-2.5 min-h-[44px] border border-slate-200 rounded-[10px]">
@@ -261,7 +269,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
                         max={99}
                         value={airPassengers}
                         onChange={(e) => setAirPassengers(Math.max(1, Number(e.target.value) || 1))}
-                        className="w-full py-2 text-base sm:text-sm text-[#0F172A] tabular-nums focus:outline-none"
+                        className="w-full min-w-0 py-2 text-base sm:text-sm text-[#0F172A] tabular-nums focus:outline-none"
                       />
                     </div>
                   </div>
@@ -307,7 +315,17 @@ export function HomeClient({ data }: { data: HomePayload }) {
       {/* Stats (hidden when empty) */}
       {data.stats.length > 0 && (
         <section className="bg-[#F5F8FC] py-12">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+          <div
+            className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid gap-4 sm:gap-6 ${
+              data.stats.length === 1
+                ? 'grid-cols-1 max-w-md'
+                : data.stats.length === 2
+                  ? 'grid-cols-1 sm:grid-cols-2 max-w-3xl'
+                  : data.stats.length === 3
+                    ? 'grid-cols-1 sm:grid-cols-3'
+                    : 'grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4'
+            }`}
+          >
             {data.stats.map((stat, idx) => (
               <div key={stat._id} className="bg-white rounded-[16px] p-5 sm:p-6 text-center shadow-[0_4px_20px_rgba(18,48,107,0.06)]">
                 <p className="font-display text-2xl sm:text-3xl font-bold text-shine-dark tabular-nums">
@@ -325,7 +343,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
       {data.services?.filter((s) => s.type !== 'student-visa' && s.slug !== 'student-visa').length > 0 && (
         <section className="py-14 sm:py-16 bg-white border-b border-slate-100">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-4">
               <SectionTitle
                 eyebrow="Services"
                 title="Our Services"
@@ -333,7 +351,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
               />
               <Link
                 href="/services"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2B6CB0] hover:text-[#D81B60] shrink-0 sm:mb-10"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2B6CB0] hover:text-[#D81B60] shrink-0 mb-6 sm:mb-10"
               >
                 All Services
                 <ArrowRight className="w-4 h-4" />
@@ -390,7 +408,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
       {data.visaServices && data.visaServices.length > 0 && (
         <section className="py-14 sm:py-16 bg-[#F5F8FC] border-b border-slate-100">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-4">
               <SectionTitle
                 eyebrow="Visa Assistance"
                 title="Visa Processing"
@@ -398,13 +416,23 @@ export function HomeClient({ data }: { data: HomePayload }) {
               />
               <Link
                 href="/visa"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2B6CB0] hover:text-[#D81B60] shrink-0 sm:mb-10"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2B6CB0] hover:text-[#D81B60] shrink-0 mb-6 sm:mb-10"
               >
                 All Visa Services
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div
+              className={`grid gap-6 ${
+                data.visaServices.length === 1
+                  ? 'grid-cols-1 max-w-sm'
+                  : data.visaServices.length === 2
+                    ? 'grid-cols-1 sm:grid-cols-2 max-w-3xl'
+                    : data.visaServices.length === 3
+                      ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+                      : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'
+              }`}
+            >
               {data.visaServices.map((visa) => (
                 <Link
                   key={visa._id}
@@ -457,13 +485,13 @@ export function HomeClient({ data }: { data: HomePayload }) {
       {/* Popular Packages */}
       <section className="py-14 sm:py-16 md:py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 md:gap-6 mb-6 md:mb-0">
             <SectionTitle
               eyebrow="Tour Packages"
               title="Popular Packages"
               subtitle="Handpicked trips across Bangladesh and abroad."
             />
-            <div className="inline-flex w-full sm:w-auto p-1 bg-[#F5F8FC] rounded-[10px] self-start md:mb-10">
+            <div className="inline-flex w-full sm:w-auto p-1 bg-[#F5F8FC] rounded-[10px] self-start mb-4 md:mb-10">
               {(['domestic', 'international'] as const).map((tab) => (
                 <button
                   key={tab}
@@ -481,7 +509,17 @@ export function HomeClient({ data }: { data: HomePayload }) {
 
           {tabPackages.length > 0 ? (
             <>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div
+                className={`grid gap-6 ${
+                  tabPackages.length === 1
+                    ? 'grid-cols-1 max-w-sm'
+                    : tabPackages.length === 2
+                      ? 'grid-cols-1 sm:grid-cols-2'
+                      : tabPackages.length === 3
+                        ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+                        : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'
+                }`}
+              >
                 {tabPackages.map((pkg) => (
                   <PackageCard key={pkg._id} pkg={pkg} />
                 ))}
@@ -518,7 +556,17 @@ export function HomeClient({ data }: { data: HomePayload }) {
         <section className="py-16 bg-[#F5F8FC]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <SectionTitle eyebrow="Trusted Partners" title="Featured Tour Operators" />
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div
+              className={`grid gap-6 ${
+                data.operators.length === 1
+                  ? 'grid-cols-1 max-w-lg'
+                  : data.operators.length === 2
+                    ? 'grid-cols-1 sm:grid-cols-2 max-w-3xl'
+                    : data.operators.length === 3
+                      ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+                      : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'
+              }`}
+            >
               {data.operators.map((op) => (
                 <Link key={op._id} href={`/operators/${op.slug}`} className="group card-surface p-6 flex flex-col">
                   <div className="flex items-center gap-3 mb-3">
@@ -552,9 +600,9 @@ export function HomeClient({ data }: { data: HomePayload }) {
       {(data.domesticDestinations.length > 0 || data.internationalDestinations.length > 0) && (
         <section className="py-16 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 md:gap-6 mb-6 md:mb-0">
               <SectionTitle eyebrow="Explore" title="Top Destinations" />
-              <div className="inline-flex w-full sm:w-auto p-1 bg-[#F5F8FC] rounded-[10px] self-start md:mb-10">
+              <div className="inline-flex w-full sm:w-auto p-1 bg-[#F5F8FC] rounded-[10px] self-start mb-4 md:mb-10">
                 {(['domestic', 'international'] as const).map((tab) => (
                   <button
                     key={tab}
@@ -570,14 +618,24 @@ export function HomeClient({ data }: { data: HomePayload }) {
               </div>
             </div>
             {tabDestinations.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div
+                className={`grid gap-5 sm:gap-6 ${
+                  tabDestinations.length === 1
+                    ? 'grid-cols-1 max-w-sm'
+                    : tabDestinations.length === 2
+                      ? 'grid-cols-1 sm:grid-cols-2'
+                      : tabDestinations.length === 3
+                        ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+                        : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'
+                }`}
+              >
                 {tabDestinations.map((dest) => (
                   <Link
                     key={dest._id}
                     href={`/destinations/${dest.slug}`}
-                    className="group relative rounded-[16px] overflow-hidden aspect-[3/4] block shadow-[0_4px_20px_rgba(18,48,107,0.1)]"
+                    className="group relative rounded-[16px] overflow-hidden aspect-[4/3] sm:aspect-[3/4] block shadow-[0_4px_20px_rgba(18,48,107,0.1)]"
                   >
-                    <SafeNextImage src={dest.image?.url} alt={dest.name} className="w-full h-full" />
+                    <SafeNextImage src={dest.image?.url} alt={dest.name} className="w-full h-full" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw" />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#0C2250]/90 via-[#0C2250]/20 to-transparent" />
                     <div className="absolute inset-x-0 bottom-0 p-5 text-white">
                       <p className="text-xs text-[#FBF3E0]">{dest.country}</p>
@@ -601,7 +659,15 @@ export function HomeClient({ data }: { data: HomePayload }) {
         <section className="py-16 bg-[#F5F8FC]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <SectionTitle eyebrow="Travel Styles" title="Holidays by Travel Theme" align="center" />
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+            <div
+              className={`grid gap-4 ${
+                data.themes.length === 5
+                  ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5'
+                  : data.themes.length <= 4
+                    ? 'grid-cols-2 sm:grid-cols-4'
+                    : 'grid-cols-2 md:grid-cols-3 lg:grid-cols-6'
+              }`}
+            >
               {data.themes.map((cat) => (
                 <Link key={cat._id} href={`/themes/${cat.slug}`} className="group card-surface p-5 text-center flex flex-col items-center">
                   <div className="w-14 h-14 rounded-full bg-[#E8F1FB] group-hover:bg-[#D81B60] text-[#2B6CB0] group-hover:text-white flex items-center justify-center transition-colors mb-3">
@@ -622,14 +688,14 @@ export function HomeClient({ data }: { data: HomePayload }) {
         <section className="py-16 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <SectionTitle eyebrow="Best Season" title="Places to Visit by Month" />
-            <div className="flex flex-wrap gap-2 mb-6">
+            <div className="flex gap-2 overflow-x-auto pb-2 sm:flex-wrap sm:overflow-visible sm:pb-0 mb-5 sm:mb-6">
               {data.monthlyGuides.map((g) => (
                 <button
                   key={g._id}
                   type="button"
                   onClick={() => setActiveMonth(g.month)}
-                  className={`min-h-[44px] px-4 py-2 text-xs font-semibold rounded-[8px] ${
-                    activeMonth === g.month ? 'bg-[#D81B60] text-white' : 'bg-[#F5F8FC] text-[#12306B]'
+                  className={`min-h-[44px] px-4 py-2 text-xs font-semibold rounded-[8px] whitespace-nowrap shrink-0 transition-colors ${
+                    activeMonth === g.month ? 'bg-[#D81B60] text-white' : 'bg-[#F5F8FC] text-[#12306B] hover:bg-[#E8F1FB]'
                   }`}
                 >
                   {g.month}
@@ -650,15 +716,29 @@ export function HomeClient({ data }: { data: HomePayload }) {
       {/* Promo Banners (hidden when empty) */}
       {data.banners.length > 0 && (
         <section className="py-12 bg-[#F5F8FC]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div
+            className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 gap-6 ${
+              data.banners.length === 1 ? '' : 'lg:grid-cols-2'
+            }`}
+          >
             {data.banners.map((ban) => (
-              <div key={ban._id} className="group relative rounded-[16px] overflow-hidden min-h-[240px] flex items-end bg-[#12306B]">
-                {ban.image?.url && <SafeNextImage src={ban.image.url} alt={ban.title} className="absolute inset-0 w-full h-full" sizes="(max-width: 1024px) 100vw, 50vw" />}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0C2250]/90 via-[#12306B]/60 to-transparent" />
-                <div className="relative z-10 p-5 sm:p-7 text-white">
+              <div key={ban._id} className="group relative rounded-[16px] overflow-hidden min-h-[260px] sm:min-h-[280px] flex items-end bg-[#12306B]">
+                {ban.image?.url && (
+                  <div className="absolute inset-0 w-full h-full overflow-hidden" aria-hidden="true">
+                    <SafeNextImage
+                      src={ban.image.url}
+                      alt={ban.title}
+                      className="w-full h-full"
+                      sizes={data.banners.length === 1 ? '100vw' : '(max-width: 1024px) 100vw, 50vw'}
+                      disableZoom
+                    />
+                  </div>
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0C2250]/90 via-[#12306B]/55 to-[#0C2250]/15" />
+                <div className="relative z-10 p-5 sm:p-7 text-white max-w-xl">
                   {ban.badge && <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#FBF3E0] mb-1">{ban.badge}</p>}
-                  <h3 className="font-display text-xl sm:text-2xl font-bold">{ban.title}</h3>
-                  {ban.subtitle && <p className="mt-2 text-base sm:text-sm text-slate-200">{ban.subtitle}</p>}
+                  <h3 className="font-display text-xl sm:text-2xl font-bold text-balance">{ban.title}</h3>
+                  {ban.subtitle && <p className="mt-2 text-sm sm:text-base text-slate-100">{ban.subtitle}</p>}
                   {ban.ctaHref && (
                     <Link href={ban.ctaHref} className="mt-4 min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-xs font-semibold rounded-[10px]">
                       {ban.ctaLabel || 'Learn More'}
@@ -692,7 +772,17 @@ export function HomeClient({ data }: { data: HomePayload }) {
         <section className="py-16 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <SectionTitle eyebrow="Travel Blog" title="Travel Guides & Stories" />
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div
+              className={`grid gap-6 ${
+                data.blogs.length === 1
+                  ? 'grid-cols-1 max-w-md'
+                  : data.blogs.length === 2
+                    ? 'grid-cols-1 sm:grid-cols-2 max-w-3xl'
+                    : data.blogs.length === 3
+                      ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+                      : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'
+              }`}
+            >
               {data.blogs.map((post) => (
                 <Link key={post._id} href={`/blogs/${post.slug}`} className="group card-surface overflow-hidden flex flex-col">
                   <div className="aspect-[16/10] bg-[#F5F8FC]">
