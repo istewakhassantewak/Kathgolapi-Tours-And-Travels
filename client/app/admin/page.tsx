@@ -99,29 +99,29 @@ export default function AdminDashboardPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-bold text-[#12306B]">Dashboard</h1>
-          <p className="text-sm text-[#64748B] mt-0.5">
+          <p className="text-base sm:text-sm text-[#64748B] mt-0.5">
             Live overview of your website content, enquiries, and admin activity.
           </p>
         </div>
         <Link
           href="/admin/packages"
-          className="inline-block text-center px-4 py-2.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px]"
+          className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center text-center px-4 py-2.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px] shrink-0"
         >
           Manage Packages
         </Link>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
         {cards.map((card) => {
           const Icon = card.icon;
           return (
             <Link
               key={card.label}
               href={card.href}
-              className="bg-white rounded-[14px] p-5 shadow-[0_4px_20px_rgba(18,48,107,0.06)] hover:shadow-[0_6px_24px_rgba(18,48,107,0.12)] transition-shadow flex items-start justify-between gap-3"
+              className="bg-white rounded-[14px] p-4 sm:p-5 shadow-[0_4px_20px_rgba(18,48,107,0.06)] hover:shadow-[0_6px_24px_rgba(18,48,107,0.12)] transition-shadow flex items-start justify-between gap-3 min-w-0"
             >
-              <div>
-                <p className="text-xs font-medium text-[#64748B]">{card.label}</p>
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-[#64748B] truncate">{card.label}</p>
                 <p
                   className={`mt-1.5 font-display text-2xl font-bold tabular-nums ${
                     card.accent && card.value > 0 ? 'text-[#D81B60]' : 'text-[#12306B]'
@@ -130,7 +130,7 @@ export default function AdminDashboardPage() {
                   {card.value.toLocaleString('en-IN')}
                 </p>
               </div>
-              <div className={`p-2.5 rounded-[10px] ${card.accent ? 'bg-pink-50 text-[#D81B60]' : 'bg-[#E8F1FB] text-[#2B6CB0]'}`}>
+              <div className={`p-2.5 rounded-[10px] shrink-0 ${card.accent ? 'bg-pink-50 text-[#D81B60]' : 'bg-[#E8F1FB] text-[#2B6CB0]'}`}>
                 <Icon className="w-5 h-5" />
               </div>
             </Link>

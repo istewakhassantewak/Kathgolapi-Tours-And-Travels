@@ -83,7 +83,7 @@ export function ImageUploader({
           <button
             type="button"
             onClick={handleRemove}
-            className="inline-flex items-center gap-1 text-xs font-medium text-[#DC2626] hover:underline"
+            className="min-h-[44px] px-2 -my-2 -mr-2 inline-flex items-center gap-1 text-xs font-medium text-[#DC2626] hover:underline"
           >
             <Trash2 className="w-3.5 h-3.5" /> Remove
           </button>
@@ -102,7 +102,7 @@ export function ImageUploader({
             type="button"
             disabled={uploading}
             onClick={() => inputRef.current?.click()}
-            className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#12306B]/90 hover:bg-[#0C2250] text-white text-xs font-semibold rounded-[8px] shadow"
+            className="absolute bottom-2.5 right-2.5 min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#12306B]/90 hover:bg-[#0C2250] text-white text-xs font-semibold rounded-[8px] shadow"
           >
             {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <UploadCloud className="w-3.5 h-3.5" />}
             Replace
@@ -226,7 +226,7 @@ export function GalleryUploader({
             type="button"
             disabled={uploading}
             onClick={() => inputRef.current?.click()}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#E8F1FB] hover:bg-[#d7e7f9] text-[#12306B] text-xs font-semibold rounded-[8px] disabled:opacity-60"
+            className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#E8F1FB] hover:bg-[#d7e7f9] text-[#12306B] text-xs font-semibold rounded-[8px] disabled:opacity-60"
           >
             {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ImagePlus className="w-3.5 h-3.5" />}
             Add Images
@@ -246,9 +246,9 @@ export function GalleryUploader({
                 type="button"
                 onClick={() => handleRemove(idx)}
                 aria-label="Remove gallery image"
-                className="absolute top-1.5 right-1.5 w-7 h-7 rounded-full bg-white/95 text-[#DC2626] flex items-center justify-center shadow hover:bg-red-50"
+                className="absolute top-1.5 right-1.5 w-10 h-10 rounded-full bg-white/95 text-[#DC2626] flex items-center justify-center shadow hover:bg-red-50"
               >
-                <Trash2 className="w-3.5 h-3.5" />
+                <Trash2 className="w-4 h-4" />
               </button>
             </div>
           ))}

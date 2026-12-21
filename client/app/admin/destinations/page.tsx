@@ -4,29 +4,30 @@ import { CrudManager, type FieldConfig } from '@/components/admin/CrudManager';
 import type { Destination } from '@/lib/types';
 
 const FIELDS: FieldConfig[] = [
-  { name: 'name', label: 'Destination Name', type: 'text', required: true, span: 'half' },
-  { name: 'slug', label: 'Slug', type: 'text', required: true, autoSlugFrom: 'name', span: 'half' },
-  { name: 'country', label: 'Country', type: 'text', span: 'half' },
+  { name: 'name', label: 'Destination Name', type: 'text', required: true, span: 'half', helpText: 'Place name shown to visitors (for example, Cox’s Bazar).' },
+  { name: 'slug', label: 'Slug', type: 'text', required: true, autoSlugFrom: 'name', span: 'half', helpText: 'Web address ending, e.g., coxs-bazar.' },
+  { name: 'country', label: 'Country', type: 'text', span: 'half', helpText: 'Country name (for example, Bangladesh or Thailand).' },
   {
     name: 'scope',
-    label: 'Scope',
+    label: 'Trip Type',
     type: 'select',
     required: true,
     defaultValue: 'domestic',
     span: 'half',
+    helpText: 'Choose whether this place is inside Bangladesh or abroad.',
     options: [
-      { label: 'Domestic', value: 'domestic' },
+      { label: 'Domestic (Bangladesh)', value: 'domestic' },
       { label: 'International', value: 'international' },
     ],
   },
-  { name: 'tagline', label: 'Tagline', type: 'text', span: 'full' },
-  { name: 'description', label: 'Description', type: 'textarea', span: 'full' },
-  { name: 'startingPrice', label: 'Starting Price (৳ BDT)', type: 'number', min: 0, defaultValue: 0, span: 'half' },
-  { name: 'bestMonths', label: 'Best Months', type: 'string-list', placeholder: 'November\nDecember\nJanuary', span: 'half' },
-  { name: 'highlights', label: 'Highlights', type: 'string-list', span: 'full' },
-  { name: 'image', label: 'Destination Image', type: 'image', folder: 'destinations', span: 'full' },
-  { name: 'published', label: 'Published', type: 'checkbox', span: 'half' },
-  { name: 'featured', label: 'Featured on Homepage', type: 'checkbox', span: 'half' },
+  { name: 'tagline', label: 'Tagline', type: 'text', span: 'full', helpText: 'A short catchy line shown under the place name.' },
+  { name: 'description', label: 'Description', type: 'textarea', span: 'full', helpText: 'Explain what makes this place special and who will enjoy it.' },
+  { name: 'startingPrice', label: 'Starting Price (৳ BDT)', type: 'number', min: 0, defaultValue: 0, span: 'half', helpText: 'Lowest typical trip price in Bangladeshi Taka (৳). Leave 0 to hide.' },
+  { name: 'bestMonths', label: 'Best Months', type: 'string-list', placeholder: 'November\nDecember\nJanuary', span: 'half', helpText: 'Put one month per line (best weather for visiting).' },
+  { name: 'highlights', label: 'Highlights', type: 'string-list', span: 'full', helpText: 'Top things to see or do, one per line.' },
+  { name: 'image', label: 'Destination Image', type: 'image', folder: 'destinations', span: 'full', helpText: 'Main cover photo for this place. JPG, PNG, or WebP (max 5 MB).' },
+  { name: 'published', label: 'Published', type: 'checkbox', span: 'half', helpText: 'Turn on so visitors can see this destination.' },
+  { name: 'featured', label: 'Featured on Homepage', type: 'checkbox', span: 'half', helpText: 'Show this place in the Top Destinations section.' },
 ];
 
 export default function AdminDestinationsPage() {

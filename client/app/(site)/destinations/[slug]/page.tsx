@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { Calendar, Check } from 'lucide-react';
 import { PackageCard } from '@/components/PackageCard';
 import { SafeNextImage, SectionTitle } from '@/components/ui';
-import { apiGet } from '@/lib/api';
+import { apiGet, formatBDT } from '@/lib/api';
 import type { Destination } from '@/lib/types';
 
 export const revalidate = 60;
@@ -29,7 +29,7 @@ export default async function DestinationDetailPage({ params }: { params: Promis
         <div className="absolute inset-0 flex items-end">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pb-10 text-white">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#FBF3E0] mb-1">
-              {[dest.country, dest.scope].filter(Boolean).join(' · ')}
+              {[dest.country, dest.scope === 'domestic' ? 'Bangladesh' : 'International'].filter(Boolean).join(' · ')}
             </p>
             <h1 className="font-display text-3xl md:text-4xl font-bold">{dest.name}</h1>
             {dest.tagline && <p className="mt-2 text-sm text-slate-200 max-w-2xl">{dest.tagline}</p>}
@@ -39,31 +39,39 @@ export default async function DestinationDetailPage({ params }: { params: Promis
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10 space-y-12">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 bg-white rounded-[16px] p-6 md:p-8 shadow-[0_4px_20px_rgba(18,48,107,0.08)]">
+          <div className="lg:col-span-2 bg-white rounded-[16px] p-5 sm:p-6 md:p-8 shadow-[0_4px_20px_rgba(18,48,107,0.08)]">
             <h2 className="font-display text-xl font-bold text-[#12306B] mb-3">About {dest.name}</h2>
-            <p className="text-sm text-[#0F172A] leading-relaxed">{dest.description}</p>
+            <p className="text-base sm:text-sm text-[#0F172A] leading-relaxed">{dest.description}</p>
             {dest.highlights?.length > 0 && (
               <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {dest.highlights.map((h) => (
-                  <p key={h} className="flex items-center gap-2 text-sm text-[#0F172A]">
-                    <Check className="w-4 h-4 text-[#16A34A] shrink-0" /> {h}
+                  <p key={h} className="flex items-start gap-2 text-base sm:text-sm text-[#0F172A]">
+                    <Check className="w-4 h-4 text-[#16A34A] mt-1 sm:mt-0.5 shrink-0" /> {h}
                   </p>
                 ))}
               </div>
             )}
           </div>
-          <div className="bg-white rounded-[16px] p-6 shadow-[0_4px_20px_rgba(18,48,107,0.08)] flex flex-col justify-between">
-            <div>
+          <div className="bg-white rounded-[16px] p-5 sm:p-6 shadow-[0_4px_20px_rgba(18,48,107,0.08)] flex flex-col justify-between gap-4">
+            <div className="space-y-4">
+              {dest.startingPrice > 0 && (
+                <div>
+                  <p className="text-xs font-medium text-[#64748B]">Typical trip starts from</p>
+                  <p className="font-display text-2xl font-bold text-[#12306B] tabular-nums">
+                    {formatBDT(dest.startingPrice)}
+                  </p>
+                </div>
+              )}
               {dest.bestMonths?.length > 0 && (
-                <>
+                <div>
                   <h3 className="font-display text-base font-bold text-[#12306B] flex items-center gap-2 mb-2">
-                    <Calendar className="w-4 h-4 text-[#2B6CB0]" /> Best Months
+                    <Calendar className="w-4 h-4 text-[#2B6CB0]" /> Best Months to Visit
                   </h3>
-                  <p className="text-sm text-[#64748B]">{dest.bestMonths.join(' · ')}</p>
-                </>
+                  <p className="text-base sm:text-sm text-[#64748B]">{dest.bestMonths.join(' · ')}</p>
+                </div>
               )}
             </div>
-            <Link href={`/plan-trip?destination=${encodeURIComponent(dest.name)}`} className="mt-6 block text-center px-5 py-3 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px]">
+            <Link href={`/plan-trip?destination=${encodeURIComponent(dest.name)}`} className="min-h-[48px] flex items-center justify-center text-center px-5 py-3 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px]">
               Plan My {dest.name} Trip
             </Link>
           </div>

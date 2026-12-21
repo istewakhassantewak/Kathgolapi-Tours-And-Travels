@@ -130,10 +130,10 @@ export default async function BlogDetailPage({
             )}
 
             <div className="mt-10 pt-6 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <p className="text-sm text-[#64748B]">Ready to turn this guide into your next trip?</p>
+              <p className="text-base sm:text-sm text-[#64748B]">Ready to turn this guide into your next trip?</p>
               <Link
                 href="/plan-trip"
-                className="inline-block text-center px-5 py-2.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px]"
+                className="min-h-[44px] inline-flex items-center justify-center text-center px-5 py-2.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px]"
               >
                 Plan My Trip
               </Link>

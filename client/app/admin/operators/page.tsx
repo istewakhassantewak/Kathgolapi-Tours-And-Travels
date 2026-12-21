@@ -4,19 +4,19 @@ import { CrudManager, type FieldConfig } from '@/components/admin/CrudManager';
 import type { Operator } from '@/lib/types';
 
 const FIELDS: FieldConfig[] = [
-  { name: 'name', label: 'Operator Name', type: 'text', required: true, span: 'half' },
-  { name: 'slug', label: 'Slug', type: 'text', required: true, autoSlugFrom: 'name', span: 'half' },
-  { name: 'location', label: 'Location', type: 'text', span: 'half' },
-  { name: 'specialty', label: 'Specialty', type: 'text', span: 'half' },
-  { name: 'bio', label: 'Bio / Description', type: 'textarea', span: 'full' },
-  { name: 'rating', label: 'Rating (0–5)', type: 'number', min: 0, max: 5, step: 0.1, defaultValue: 0, span: 'half' },
-  { name: 'responseTime', label: 'Response Time', type: 'text', placeholder: 'e.g., Within 2 hours', span: 'half' },
-  { name: 'yearsActive', label: 'Years Active', type: 'number', min: 0, defaultValue: 0, span: 'half' },
-  { name: 'toursCompleted', label: 'Tours Completed', type: 'number', min: 0, defaultValue: 0, span: 'half' },
-  { name: 'logo', label: 'Operator Logo', type: 'image', folder: 'operators', span: 'full' },
-  { name: 'verified', label: 'Verified Partner', type: 'checkbox', span: 'half' },
-  { name: 'published', label: 'Published', type: 'checkbox', span: 'half' },
-  { name: 'featured', label: 'Featured on Homepage', type: 'checkbox', span: 'half' },
+  { name: 'name', label: 'Operator Name', type: 'text', required: true, span: 'half', helpText: 'Company or team name shown to travelers.' },
+  { name: 'slug', label: 'Slug', type: 'text', required: true, autoSlugFrom: 'name', span: 'half', helpText: 'Web address ending, e.g., bengal-trails.' },
+  { name: 'location', label: 'Location', type: 'text', span: 'half', helpText: 'Main city or region where they operate.' },
+  { name: 'specialty', label: 'Specialty', type: 'text', span: 'half', helpText: 'What they do best (for example, Sundarbans & Eco Tours).' },
+  { name: 'bio', label: 'Bio / Description', type: 'textarea', span: 'full', helpText: 'Short introduction about their experience and service.' },
+  { name: 'rating', label: 'Rating (0–5)', type: 'number', min: 0, max: 5, step: 0.1, defaultValue: 0, span: 'half', helpText: 'Average rating from 0 to 5. Leave 0 to hide.' },
+  { name: 'responseTime', label: 'Response Time', type: 'text', placeholder: 'e.g., Within 2 hours', span: 'half', helpText: 'How fast they normally reply to requests.' },
+  { name: 'yearsActive', label: 'Years Active', type: 'number', min: 0, defaultValue: 0, span: 'half', helpText: 'How many years this partner has been running tours.' },
+  { name: 'toursCompleted', label: 'Tours Completed', type: 'number', min: 0, defaultValue: 0, span: 'half', helpText: 'Total trips completed (formatted automatically).' },
+  { name: 'logo', label: 'Operator Logo', type: 'image', folder: 'operators', span: 'full', helpText: 'Square logo looks best. JPG, PNG, or WebP (max 5 MB).' },
+  { name: 'verified', label: 'Verified Partner', type: 'checkbox', span: 'half', helpText: 'Shows a verified badge next to their name.' },
+  { name: 'published', label: 'Published', type: 'checkbox', span: 'half', helpText: 'Turn on so visitors can view this partner.' },
+  { name: 'featured', label: 'Featured on Homepage', type: 'checkbox', span: 'half', helpText: 'Show this partner on the homepage.' },
 ];
 
 export default function AdminOperatorsPage() {

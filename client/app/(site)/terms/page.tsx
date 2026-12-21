@@ -23,14 +23,14 @@ export default async function TermsPage() {
           subtitle="Please review our booking and service terms before confirming a trip."
         />
 
-        <div className="bg-white rounded-[16px] p-6 md:p-10 shadow-[0_4px_20px_rgba(18,48,107,0.08)] space-y-6">
+        <div className="bg-white rounded-[16px] p-5 sm:p-6 md:p-10 shadow-[0_4px_20px_rgba(18,48,107,0.08)] space-y-6">
           {settings.termsText ? (
-            <div className="text-[15px] text-[#0F172A] leading-relaxed whitespace-pre-line">
+            <div className="text-base sm:text-[15px] text-[#0F172A] leading-relaxed whitespace-pre-line">
               {settings.termsText}
             </div>
           ) : (
-            <p className="text-sm text-[#64748B] leading-relaxed">
-              Terms and conditions will appear here once published from Site Settings in the admin panel.
+            <p className="text-base sm:text-sm text-[#64748B] leading-relaxed">
+              Our full booking terms are being updated right now. Please contact our office if you have any questions before confirming a trip.
             </p>
           )}
 

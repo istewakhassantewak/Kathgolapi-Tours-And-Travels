@@ -64,7 +64,7 @@ export default function LoginPage() {
     setInfo('');
 
     if (!firebaseReady) {
-      setError('Sign-in is not configured yet. Please add your Firebase settings.');
+      setError('Sign-in is temporarily unavailable. Please try again later or contact our office.');
       return;
     }
 
@@ -108,7 +108,7 @@ export default function LoginPage() {
     setError('');
     setInfo('');
     if (!firebaseReady) {
-      setError('Sign-in is not configured yet. Please add your Firebase settings.');
+      setError('Sign-in is temporarily unavailable. Please try again later or contact our office.');
       return;
     }
     setSubmitting(true);
@@ -124,7 +124,7 @@ export default function LoginPage() {
   };
 
   const inputClass =
-    'w-full px-3.5 py-2.5 text-sm text-[#0F172A] bg-white border border-slate-200 rounded-[10px] focus:outline-none focus:ring-2 focus:ring-[#2B6CB0]/30 focus:border-[#2B6CB0]';
+    'w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-sm text-[#0F172A] bg-white border border-slate-200 rounded-[10px] focus:outline-none focus:ring-2 focus:ring-[#2B6CB0]/30 focus:border-[#2B6CB0]';
 
   return (
     <div className="bg-[#F5F8FC] min-h-[calc(100vh-140px)] flex items-center justify-center py-12 px-4">
@@ -148,7 +148,7 @@ export default function LoginPage() {
         {!firebaseReady && (
           <div className="mb-5 flex items-start gap-2.5 bg-[#FBF3E0] border border-[#C8921F]/30 text-[#0F172A] rounded-[10px] p-3 text-xs">
             <AlertCircle className="w-4 h-4 text-[#C8921F] shrink-0 mt-0.5" />
-            <span>Authentication is not set up yet. Please configure the Firebase client variables in your environment.</span>
+            <span>Account sign-in is temporarily unavailable. You can still browse tours or send us a trip request anytime.</span>
           </div>
         )}
 
@@ -161,7 +161,7 @@ export default function LoginPage() {
                 setError('');
                 setInfo('');
               }}
-              className={`py-2 text-xs font-semibold rounded-[8px] transition-colors ${
+              className={`min-h-[44px] py-2 text-xs font-semibold rounded-[8px] transition-colors ${
                 mode === 'login' ? 'bg-white text-[#12306B] shadow-sm' : 'text-[#64748B] hover:text-[#12306B]'
               }`}
             >
@@ -174,7 +174,7 @@ export default function LoginPage() {
                 setError('');
                 setInfo('');
               }}
-              className={`py-2 text-xs font-semibold rounded-[8px] transition-colors ${
+              className={`min-h-[44px] py-2 text-xs font-semibold rounded-[8px] transition-colors ${
                 mode === 'signup' ? 'bg-white text-[#12306B] shadow-sm' : 'text-[#64748B] hover:text-[#12306B]'
               }`}
             >
@@ -265,7 +265,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={submitting || !firebaseReady}
-            className="w-full inline-flex items-center justify-center gap-2 py-2.5 bg-[#D81B60] hover:bg-[#B0124D] disabled:opacity-60 text-white text-sm font-semibold rounded-[10px] transition-colors"
+            className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 py-2.5 bg-[#D81B60] hover:bg-[#B0124D] disabled:opacity-60 text-white text-sm font-semibold rounded-[10px] transition-colors"
           >
             {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Mail className="w-4 h-4" />}
             {mode === 'login'
@@ -300,7 +300,7 @@ export default function LoginPage() {
               type="button"
               onClick={() => void handleGoogle()}
               disabled={submitting || !firebaseReady}
-              className="w-full py-2.5 px-4 border border-slate-200 hover:bg-[#F5F8FC] disabled:opacity-60 text-sm font-semibold text-[#12306B] rounded-[10px] transition-colors"
+              className="w-full min-h-[48px] py-2.5 px-4 border border-slate-200 hover:bg-[#F5F8FC] disabled:opacity-60 text-sm font-semibold text-[#12306B] rounded-[10px] transition-colors"
             >
               Continue with Google
             </button>

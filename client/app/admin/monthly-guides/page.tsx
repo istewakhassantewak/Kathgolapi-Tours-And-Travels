@@ -26,20 +26,22 @@ const FIELDS: FieldConfig[] = [
     required: true,
     defaultValue: 'January',
     span: 'half',
+    helpText: 'Select the month this travel advice is for.',
     options: MONTHS.map((m) => ({ label: m, value: m })),
   },
-  { name: 'slug', label: 'Slug', type: 'text', required: true, autoSlugFrom: 'month', span: 'half' },
-  { name: 'sortOrder', label: 'Sort Order', type: 'number', min: 0, defaultValue: 0, span: 'half' },
+  { name: 'slug', label: 'Slug', type: 'text', required: true, autoSlugFrom: 'month', span: 'half', helpText: 'Short unique ID, e.g., january.' },
+  { name: 'sortOrder', label: 'Sort Order', type: 'number', min: 0, defaultValue: 0, span: 'half', helpText: 'Use 1–12 to keep months in calendar order.' },
   {
     name: 'recommendedDestinationSlugs',
     label: 'Recommended Destination Slugs',
     type: 'string-list',
     placeholder: 'coxs-bazar\nsylhet',
     span: 'full',
+    helpText: 'Optional destination slugs to suggest for this month (one per line).',
   },
-  { name: 'summary', label: 'Summary', type: 'textarea', span: 'full' },
-  { name: 'tips', label: 'Travel Tips', type: 'textarea', span: 'full' },
-  { name: 'published', label: 'Published', type: 'checkbox', span: 'half' },
+  { name: 'summary', label: 'Summary', type: 'textarea', span: 'full', helpText: 'Short note about weather and best places to go this month.' },
+  { name: 'tips', label: 'Travel Tips', type: 'textarea', span: 'full', helpText: 'Helpful packing or booking advice for travelers.' },
+  { name: 'published', label: 'Published', type: 'checkbox', span: 'half', helpText: 'Turn on to show this month on the homepage.' },
 ];
 
 export default function AdminMonthlyGuidesPage() {

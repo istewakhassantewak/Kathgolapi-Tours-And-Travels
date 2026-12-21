@@ -4,16 +4,16 @@ import { CrudManager, type FieldConfig } from '@/components/admin/CrudManager';
 import type { Banner } from '@/lib/types';
 
 const FIELDS: FieldConfig[] = [
-  { name: 'title', label: 'Banner Title', type: 'text', required: true, span: 'half' },
-  { name: 'slug', label: 'Slug', type: 'text', required: true, autoSlugFrom: 'title', span: 'half' },
-  { name: 'badge', label: 'Badge Text', type: 'text', span: 'half' },
-  { name: 'sortOrder', label: 'Sort Order', type: 'number', min: 0, defaultValue: 0, span: 'half' },
-  { name: 'subtitle', label: 'Subtitle', type: 'textarea', span: 'full' },
-  { name: 'ctaLabel', label: 'Button Label', type: 'text', span: 'half' },
-  { name: 'ctaHref', label: 'Button Link (URL or /path)', type: 'text', span: 'half' },
-  { name: 'image', label: 'Banner Image', type: 'image', folder: 'banners', span: 'full' },
-  { name: 'published', label: 'Published', type: 'checkbox', span: 'half' },
-  { name: 'featured', label: 'Featured', type: 'checkbox', span: 'half' },
+  { name: 'title', label: 'Banner Title', type: 'text', required: true, span: 'half', helpText: 'Main headline shown on the banner.' },
+  { name: 'slug', label: 'Slug', type: 'text', required: true, autoSlugFrom: 'title', span: 'half', helpText: 'Short unique ID made from lowercase letters, numbers, and hyphens.' },
+  { name: 'badge', label: 'Badge Text', type: 'text', span: 'half', helpText: 'Small label above the title (for example, Seasonal Offer).' },
+  { name: 'sortOrder', label: 'Sort Order', type: 'number', min: 0, defaultValue: 0, span: 'half', helpText: 'Smaller numbers show first.' },
+  { name: 'subtitle', label: 'Subtitle', type: 'textarea', span: 'full', helpText: 'One short line explaining the offer or trip.' },
+  { name: 'ctaLabel', label: 'Button Label', type: 'text', span: 'half', helpText: 'Text inside the button (for example, View Tours).' },
+  { name: 'ctaHref', label: 'Button Link (URL or /path)', type: 'text', span: 'half', helpText: 'Where the button goes (for example, /packages or a full https:// link).' },
+  { name: 'image', label: 'Banner Image', type: 'image', folder: 'banners', span: 'full', helpText: 'Wide photo works best. JPG, PNG, or WebP (max 5 MB).' },
+  { name: 'published', label: 'Published', type: 'checkbox', span: 'half', helpText: 'Turn on to show this banner on the homepage.' },
+  { name: 'featured', label: 'Featured', type: 'checkbox', span: 'half', helpText: 'Mark as a top highlight.' },
 ];
 
 export default function AdminBannersPage() {

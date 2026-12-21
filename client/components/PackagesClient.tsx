@@ -23,6 +23,7 @@ export function PackagesClient({ themes }: { themes: Theme[] }) {
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -74,88 +75,105 @@ export function PackagesClient({ themes }: { themes: Theme[] }) {
         <SectionTitle
           eyebrow="Explore"
           title="Tour Packages"
-          subtitle="Filter live tour packages by destination, duration, price, and travel theme."
+          subtitle="Find the right trip by place, length, budget, or travel style."
         />
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <aside className="lg:col-span-3 bg-white rounded-[16px] shadow-[0_4px_20px_rgba(18,48,107,0.08)] p-5 space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="font-display text-sm font-bold text-[#12306B] inline-flex items-center gap-2">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+          <aside className="lg:col-span-3 bg-white rounded-[16px] shadow-[0_4px_20px_rgba(18,48,107,0.08)] p-4 sm:p-5">
+            <div className="flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => setFiltersOpen((v) => !v)}
+                aria-expanded={filtersOpen}
+                className="lg:hidden min-h-[44px] inline-flex items-center gap-2 font-display text-sm font-bold text-[#12306B]"
+              >
+                <SlidersHorizontal className="w-4 h-4 text-[#2B6CB0]" />
+                {filtersOpen ? 'Hide Filters' : 'Show Filters'}
+              </button>
+              <h2 className="hidden lg:inline-flex font-display text-sm font-bold text-[#12306B] items-center gap-2">
                 <SlidersHorizontal className="w-4 h-4 text-[#2B6CB0]" /> Filters
               </h2>
-              <button type="button" onClick={reset} className="text-xs font-semibold text-[#D81B60] hover:underline">
+              <button
+                type="button"
+                onClick={reset}
+                className="min-h-[44px] lg:min-h-0 px-2 text-xs font-semibold text-[#D81B60] hover:underline"
+              >
                 Reset
               </button>
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-[#12306B] mb-1">Search</label>
-              <div className="relative">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <div className={`${filtersOpen ? 'block' : 'hidden'} lg:block space-y-4 mt-4 lg:mt-4 pt-4 lg:pt-0 border-t lg:border-t-0 border-slate-100`}>
+              <div>
+                <label htmlFor="pkg-filter-q" className="block text-xs font-semibold text-[#12306B] mb-1">Search</label>
+                <div className="relative">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    id="pkg-filter-q"
+                    value={q}
+                    onChange={(e) => { setQ(e.target.value); setPage(1); }}
+                    placeholder="Destination or title"
+                    className="w-full min-h-[44px] pl-9 pr-3 py-2 text-base sm:text-sm border border-slate-200 rounded-[10px] focus:outline-none focus:border-[#2B6CB0]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="pkg-filter-scope" className="block text-xs font-semibold text-[#12306B] mb-1">Trip Type</label>
+                <select id="pkg-filter-scope" value={scope} onChange={(e) => { setScope(e.target.value); setPage(1); }} className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm border border-slate-200 rounded-[10px] bg-white">
+                  <option value="">All trips</option>
+                  <option value="domestic">Bangladesh (Domestic)</option>
+                  <option value="international">International</option>
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="pkg-filter-duration" className="block text-xs font-semibold text-[#12306B] mb-1">Duration</label>
+                <select id="pkg-filter-duration" value={duration} onChange={(e) => { setDuration(e.target.value); setPage(1); }} className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm border border-slate-200 rounded-[10px] bg-white">
+                  <option value="">Any duration</option>
+                  <option value="1-3">1–3 nights</option>
+                  <option value="4-6">4–6 nights</option>
+                  <option value="7-9">7–9 nights</option>
+                  <option value="10+">10+ nights</option>
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="pkg-filter-category" className="block text-xs font-semibold text-[#12306B] mb-1">Theme</label>
+                <select id="pkg-filter-category" value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }} className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm border border-slate-200 rounded-[10px] bg-white">
+                  <option value="">All themes</option>
+                  {themes.map((t) => (
+                    <option key={t._id} value={t.slug}>{t.name}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="pkg-filter-maxprice" className="block text-xs font-semibold text-[#12306B] mb-1">Max Price (৳ BDT)</label>
                 <input
-                  value={q}
-                  onChange={(e) => { setQ(e.target.value); setPage(1); }}
-                  placeholder="Destination or title"
-                  className="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-[10px] focus:outline-none focus:border-[#2B6CB0]"
+                  id="pkg-filter-maxprice"
+                  type="number"
+                  min={0}
+                  value={maxPrice}
+                  onChange={(e) => { setMaxPrice(e.target.value); setPage(1); }}
+                  placeholder="Any amount in ৳"
+                  className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm border border-slate-200 rounded-[10px]"
                 />
               </div>
-            </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-[#12306B] mb-1">Scope</label>
-              <select value={scope} onChange={(e) => { setScope(e.target.value); setPage(1); }} className="w-full px-3 py-2 text-sm border border-slate-200 rounded-[10px] bg-white">
-                <option value="">All trips</option>
-                <option value="domestic">Domestic</option>
-                <option value="international">International</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-[#12306B] mb-1">Duration</label>
-              <select value={duration} onChange={(e) => { setDuration(e.target.value); setPage(1); }} className="w-full px-3 py-2 text-sm border border-slate-200 rounded-[10px] bg-white">
-                <option value="">Any duration</option>
-                <option value="1-3">1–3 nights</option>
-                <option value="4-6">4–6 nights</option>
-                <option value="7-9">7–9 nights</option>
-                <option value="10+">10+ nights</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-[#12306B] mb-1">Theme</label>
-              <select value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }} className="w-full px-3 py-2 text-sm border border-slate-200 rounded-[10px] bg-white">
-                <option value="">All themes</option>
-                {themes.map((t) => (
-                  <option key={t._id} value={t.slug}>{t.name}</option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-[#12306B] mb-1">Max Price (৳ BDT)</label>
-              <input
-                type="number"
-                min={0}
-                value={maxPrice}
-                onChange={(e) => { setMaxPrice(e.target.value); setPage(1); }}
-                placeholder="Any amount in ৳"
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-[10px]"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-[#12306B] mb-1">Sort By</label>
-              <select value={sort} onChange={(e) => setSort(e.target.value)} className="w-full px-3 py-2 text-sm border border-slate-200 rounded-[10px] bg-white">
-                <option value="">Featured</option>
-                <option value="price_asc">Price: Low to High</option>
-                <option value="price_desc">Price: High to Low</option>
-                <option value="rating">Top Rated</option>
-              </select>
+              <div>
+                <label htmlFor="pkg-filter-sort" className="block text-xs font-semibold text-[#12306B] mb-1">Sort By</label>
+                <select id="pkg-filter-sort" value={sort} onChange={(e) => setSort(e.target.value)} className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm border border-slate-200 rounded-[10px] bg-white">
+                  <option value="">Featured</option>
+                  <option value="price_asc">Price: Low to High</option>
+                  <option value="price_desc">Price: High to Low</option>
+                  <option value="rating">Top Rated</option>
+                </select>
+              </div>
             </div>
           </aside>
 
           <div className="lg:col-span-9">
-            <p className="text-sm text-[#64748B] mb-5 tabular-nums">
+            <p className="text-base sm:text-sm text-[#64748B] mb-5 tabular-nums">
               {loading ? 'Loading packages...' : `${total.toLocaleString('en-IN')} package${total === 1 ? '' : 's'} found`}
             </p>
 
@@ -167,8 +185,17 @@ export function PackagesClient({ themes }: { themes: Theme[] }) {
               </div>
             ) : items.length === 0 ? (
               <EmptyState
-                title="No packages found"
-                description="Try adjusting your filters, or check back after new packages are published."
+                title="No matching packages"
+                description="Try changing or clearing your filters to see more tours, or check back soon for new trips."
+                action={
+                  <button
+                    type="button"
+                    onClick={reset}
+                    className="inline-block px-5 py-2.5 bg-[#12306B] hover:bg-[#0C2250] text-white text-sm font-semibold rounded-[10px]"
+                  >
+                    Clear Filters
+                  </button>
+                }
               />
             ) : (
               <>
@@ -176,13 +203,14 @@ export function PackagesClient({ themes }: { themes: Theme[] }) {
                   {items.map((pkg) => <PackageCard key={pkg._id} pkg={pkg} />)}
                 </div>
                 {totalPages > 1 && (
-                  <div className="mt-8 flex items-center justify-center gap-2">
+                  <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
                     {Array.from({ length: totalPages }).map((_, i) => (
                       <button
                         key={i}
                         type="button"
                         onClick={() => setPage(i + 1)}
-                        className={`w-10 h-10 rounded-[10px] text-sm font-semibold tabular-nums ${
+                        aria-current={page === i + 1 ? 'page' : undefined}
+                        className={`min-w-[44px] min-h-[44px] rounded-[10px] text-sm font-semibold tabular-nums ${
                           page === i + 1 ? 'bg-[#12306B] text-white' : 'bg-white text-[#12306B] hover:bg-[#E8F1FB]'
                         }`}
                       >

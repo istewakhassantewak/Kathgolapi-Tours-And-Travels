@@ -4,11 +4,11 @@ import { CrudManager, type FieldConfig } from '@/components/admin/CrudManager';
 import type { FaqItem } from '@/lib/types';
 
 const FIELDS: FieldConfig[] = [
-  { name: 'question', label: 'Question', type: 'text', required: true, span: 'full' },
-  { name: 'slug', label: 'Slug', type: 'text', required: true, autoSlugFrom: 'question', span: 'half' },
-  { name: 'sortOrder', label: 'Sort Order', type: 'number', min: 0, defaultValue: 0, span: 'half' },
-  { name: 'answer', label: 'Answer', type: 'textarea', required: true, span: 'full' },
-  { name: 'published', label: 'Published', type: 'checkbox', span: 'half' },
+  { name: 'question', label: 'Question', type: 'text', required: true, span: 'full', helpText: 'Write a question travelers often ask.' },
+  { name: 'slug', label: 'Slug', type: 'text', required: true, autoSlugFrom: 'question', span: 'half', helpText: 'Short unique ID using lowercase letters, numbers, and hyphens.' },
+  { name: 'sortOrder', label: 'Sort Order', type: 'number', min: 0, defaultValue: 0, span: 'half', helpText: 'Smaller numbers appear first.' },
+  { name: 'answer', label: 'Answer', type: 'textarea', required: true, span: 'full', helpText: 'Clear, simple answer shown when visitors open this question.' },
+  { name: 'published', label: 'Published', type: 'checkbox', span: 'half', helpText: 'Turn on to display this FAQ on the homepage.' },
 ];
 
 export default function AdminFaqsPage() {

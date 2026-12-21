@@ -41,6 +41,18 @@ export function normalizeImageAsset(asset?: Partial<ImageAsset> | null): ImageAs
   };
 }
 
+export function formatNumber(value: number | string | null | undefined): string {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return '0';
+  return num.toLocaleString('en-IN');
+}
+
+export function formatBDT(amount: number | string | null | undefined): string {
+  const num = Number(amount);
+  if (!Number.isFinite(num)) return '৳0';
+  return `৳${Math.round(num).toLocaleString('en-IN')}`;
+}
+
 export const EMPTY_SETTINGS: SiteSettings = {
   brandName: 'Kathgolapi Tours and Travels',
   logo: { url: '/logo-header.png', publicId: '' },

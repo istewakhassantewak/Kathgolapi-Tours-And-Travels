@@ -27,8 +27,16 @@ export default async function OperatorsPage() {
 
         {operators.length === 0 ? (
           <EmptyState
-            title="No operators listed yet"
-            description="Verified tour operators will appear here once added in the admin panel."
+            title="Partner list coming soon"
+            description="We work with trusted local and international tour partners. Reach out to our team for any trip you want to plan."
+            action={
+              <Link
+                href="/plan-trip"
+                className="inline-block px-5 py-2.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px]"
+              >
+                Plan My Trip
+              </Link>
+            }
           />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

@@ -78,7 +78,7 @@ export default async function OperatorDetailPage({
 
           <Link
             href="/plan-trip"
-            className="inline-block text-center px-5 py-3 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px] whitespace-nowrap"
+            className="min-h-[48px] inline-flex items-center justify-center text-center px-5 py-3 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px] whitespace-nowrap"
           >
             Request a Quote
           </Link>
@@ -87,9 +87,9 @@ export default async function OperatorDetailPage({
         {(op.bio || op.yearsActive > 0 || op.toursCompleted > 0) && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {op.bio && (
-              <div className="lg:col-span-2 bg-white rounded-[16px] p-6 md:p-8 shadow-[0_4px_20px_rgba(18,48,107,0.08)]">
+              <div className="lg:col-span-2 bg-white rounded-[16px] p-5 sm:p-6 md:p-8 shadow-[0_4px_20px_rgba(18,48,107,0.08)]">
                 <h2 className="font-display text-lg font-bold text-[#12306B] mb-2">About {op.name}</h2>
-                <p className="text-sm text-[#0F172A] leading-relaxed whitespace-pre-line">{op.bio}</p>
+                <p className="text-base sm:text-sm text-[#0F172A] leading-relaxed whitespace-pre-line">{op.bio}</p>
               </div>
             )}
             {(op.yearsActive > 0 || op.toursCompleted > 0) && (

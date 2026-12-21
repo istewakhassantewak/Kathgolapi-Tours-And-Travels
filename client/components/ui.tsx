@@ -192,11 +192,11 @@ export function SectionTitle({
       <p className="inline-block text-xs font-semibold uppercase tracking-[0.14em] text-shine-pink mb-2">
         {eyebrow}
       </p>
-      <h2 className="font-display text-[28px] md:text-[32px] font-bold leading-tight text-shine-dark">
+      <h2 className="font-display text-[26px] sm:text-[28px] md:text-[32px] font-bold leading-tight text-shine-dark">
         {title}
       </h2>
       {subtitle && (
-        <p className="mt-2.5 text-[15px] md:text-base text-[#64748B] leading-relaxed">{subtitle}</p>
+        <p className="mt-2.5 text-base text-[#64748B] leading-relaxed">{subtitle}</p>
       )}
       <div
         className={`mt-4 h-[3px] w-14 rounded-full bg-[#C8921F] ${isCenter ? 'mx-auto' : ''}`}
@@ -216,9 +216,9 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="bg-[#F5F8FC] border border-slate-200 rounded-[16px] p-10 text-center">
+    <div className="bg-[#F5F8FC] border border-slate-200 rounded-[16px] p-6 sm:p-10 text-center">
       <h3 className="font-display text-lg font-bold text-[#12306B]">{title}</h3>
-      <p className="mt-2 text-sm text-[#64748B] max-w-md mx-auto leading-relaxed">{description}</p>
+      <p className="mt-2 text-base sm:text-sm text-[#64748B] max-w-md mx-auto leading-relaxed">{description}</p>
       {action && <div className="mt-5">{action}</div>}
     </div>
   );
@@ -247,7 +247,7 @@ export function ToastContainer() {
 
   return (
     <div
-      className="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-[calc(100%-2.5rem)]"
+      className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-50 flex flex-col gap-2.5 max-w-sm w-[calc(100%-2rem)]"
       aria-live="polite"
     >
       {toasts.map((toast) => {
@@ -269,7 +269,7 @@ export function ToastContainer() {
             <button
               type="button"
               onClick={() => dismissToast(toast.id)}
-              className="text-slate-400 hover:text-slate-700"
+              className="min-w-[44px] min-h-[44px] -my-2.5 -mr-2.5 inline-flex items-center justify-center rounded-[8px] text-slate-400 hover:text-slate-700"
               aria-label="Close notification"
             >
               <X className="w-4 h-4" />
@@ -296,24 +296,43 @@ export function ConfirmModal({
   onCancel: () => void;
   onConfirm: () => void;
 }) {
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCancel();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onCancel]);
+
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0C2250]/50 p-4">
-      <div className="bg-white rounded-[16px] shadow-2xl max-w-md w-full p-6" role="dialog" aria-modal="true">
-        <h3 className="font-display text-lg font-bold text-[#12306B]">{title}</h3>
-        <p className="mt-2 text-sm text-[#64748B] leading-relaxed">{message}</p>
-        <div className="mt-6 flex items-center justify-end gap-3">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0C2250]/50 p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onCancel();
+      }}
+    >
+      <div
+        className="bg-white rounded-[16px] shadow-2xl max-w-md w-full p-5 sm:p-6"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="confirm-modal-title"
+      >
+        <h3 id="confirm-modal-title" className="font-display text-lg font-bold text-[#12306B]">{title}</h3>
+        <p className="mt-2 text-base sm:text-sm text-[#64748B] leading-relaxed">{message}</p>
+        <div className="mt-6 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 sm:gap-3">
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2 text-sm font-medium text-[#0F172A] border border-slate-200 rounded-[10px] hover:bg-slate-50"
+            className="min-h-[44px] px-4 py-2 text-sm font-medium text-[#0F172A] border border-slate-200 rounded-[10px] hover:bg-slate-50"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className="px-4 py-2 text-sm font-semibold text-white bg-[#DC2626] hover:bg-red-700 rounded-[10px]"
+            className="min-h-[44px] px-4 py-2 text-sm font-semibold text-white bg-[#DC2626] hover:bg-red-700 rounded-[10px]"
           >
             {confirmLabel}
           </button>

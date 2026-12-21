@@ -14,8 +14,8 @@ export function Footer({ settings }: { settings: SiteSettings }) {
 
   return (
     <footer className="bg-[#0C2250] text-white mt-auto">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+      <div className="max-w-7xl mx-auto pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-6 lg:px-8 pt-12 sm:pt-14 pb-[max(2.5rem,env(safe-area-inset-bottom))]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10">
           <div>
             <Link href="/" className="inline-flex items-center bg-white rounded-[12px] px-4 py-2.5 shadow-sm">
               <Image
@@ -23,47 +23,47 @@ export function Footer({ settings }: { settings: SiteSettings }) {
                 alt={settings.brandName || 'Kathgolapi Tours and Travels'}
                 width={150}
                 height={56}
-                className="h-14 w-auto object-contain"
+                className="h-12 sm:h-14 w-auto object-contain"
               />
             </Link>
-            <p className="mt-4 text-sm text-slate-300 leading-relaxed max-w-xs">
+            <p className="mt-4 text-base sm:text-sm text-slate-300 leading-relaxed max-w-xs">
               Plan your next domestic or international holiday with transparent quotes and trusted local coordination.
             </p>
           </div>
 
           <div>
-            <h3 className="font-display text-sm font-semibold text-white mb-4">Explore</h3>
-            <ul className="space-y-2.5 text-sm text-slate-300">
-              <li><Link href="/packages" className="hover:text-[#D81B60] transition-colors">Packages</Link></li>
-              <li><Link href="/destinations" className="hover:text-[#D81B60] transition-colors">Destinations</Link></li>
-              <li><Link href="/themes" className="hover:text-[#D81B60] transition-colors">Travel Themes</Link></li>
-              <li><Link href="/operators" className="hover:text-[#D81B60] transition-colors">Tour Operators</Link></li>
-              <li><Link href="/blogs" className="hover:text-[#D81B60] transition-colors">Blog</Link></li>
+            <h3 className="font-display text-sm font-semibold text-white mb-3 sm:mb-4">Explore</h3>
+            <ul className="space-y-1 sm:space-y-2.5 text-base sm:text-sm text-slate-300">
+              <li><Link href="/packages" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Packages</Link></li>
+              <li><Link href="/destinations" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Destinations</Link></li>
+              <li><Link href="/themes" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Travel Themes</Link></li>
+              <li><Link href="/operators" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Tour Operators</Link></li>
+              <li><Link href="/blogs" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Blog</Link></li>
             </ul>
           </div>
 
           <div>
-            <h3 className="font-display text-sm font-semibold text-white mb-4">Company</h3>
-            <ul className="space-y-2.5 text-sm text-slate-300">
-              <li><Link href="/about" className="hover:text-[#D81B60] transition-colors">About Us</Link></li>
-              <li><Link href="/plan-trip" className="hover:text-[#D81B60] transition-colors">Plan My Trip</Link></li>
-              <li><Link href="/contact" className="hover:text-[#D81B60] transition-colors">Contact</Link></li>
-              <li><Link href="/terms" className="hover:text-[#D81B60] transition-colors">Terms & Conditions</Link></li>
-              <li><Link href="/admin/login" className="hover:text-[#D81B60] transition-colors">Admin Login</Link></li>
+            <h3 className="font-display text-sm font-semibold text-white mb-3 sm:mb-4">Company</h3>
+            <ul className="space-y-1 sm:space-y-2.5 text-base sm:text-sm text-slate-300">
+              <li><Link href="/about" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">About Us</Link></li>
+              <li><Link href="/plan-trip" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Plan My Trip</Link></li>
+              <li><Link href="/contact" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Contact</Link></li>
+              <li><Link href="/terms" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Terms & Conditions</Link></li>
+              <li><Link href="/admin/login" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Admin Login</Link></li>
             </ul>
           </div>
 
           <div>
-            <h3 className="font-display text-sm font-semibold text-white mb-4">Office</h3>
-            <ul className="space-y-3 text-sm text-slate-300">
+            <h3 className="font-display text-sm font-semibold text-white mb-3 sm:mb-4">Office</h3>
+            <ul className="space-y-3 text-base sm:text-sm text-slate-300">
               <li className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-[#C8921F] mt-0.5 shrink-0" />
+                <MapPin className="w-4 h-4 text-[#C8921F] mt-1 shrink-0" />
                 <span>{address}</span>
               </li>
               {settings.contactPhone && (
                 <li className="flex items-center gap-2.5">
                   <Phone className="w-4 h-4 text-[#C8921F] shrink-0" />
-                  <span>{settings.contactPhone}</span>
+                  <a href={`tel:${settings.contactPhone}`} className="hover:text-[#D81B60]">{settings.contactPhone}</a>
                 </li>
               )}
               {settings.contactEmail && (
@@ -78,9 +78,9 @@ export function Footer({ settings }: { settings: SiteSettings }) {
           </div>
         </div>
 
-        <div className="mt-12 pt-6 border-t border-[#C8921F]/60 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-300">
+        <div className="mt-10 sm:mt-12 pt-6 border-t border-[#C8921F]/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-300 text-center sm:text-left">
           <p>© {year} {settings.brandName || 'Kathgolapi Tours and Travels'}. All rights reserved.</p>
-          <p>www.kathgolapitoursandtravels.com</p>
+          <p className="break-all sm:break-normal">www.kathgolapitoursandtravels.com</p>
         </div>
       </div>
     </footer>

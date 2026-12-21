@@ -105,9 +105,9 @@ export function EnquiryForm({
     return (
       <div className="bg-[#F5F8FC] border border-[#2B6CB0]/20 rounded-[16px] p-6 text-center">
         <CheckCircle2 className="w-10 h-10 text-[#16A34A] mx-auto mb-3" />
-        <h3 className="font-display text-lg font-bold text-[#12306B]">Enquiry Sent</h3>
+        <h3 className="font-display text-lg font-bold text-[#12306B]">Request Sent</h3>
         <p className="mt-2 text-sm text-[#64748B]">
-          Thank you, {fullName}. Our team will get back to you soon with a tailored quote.
+          Thank you, {fullName}. Our team received your message and will contact you soon with a trip quote.
         </p>
         <button
           type="button"
@@ -124,7 +124,7 @@ export function EnquiryForm({
   }
 
   const inputClass =
-    'w-full px-3.5 py-2.5 text-sm text-[#0F172A] bg-white border border-slate-200 rounded-[10px] focus:outline-none focus:ring-2 focus:ring-[#2B6CB0]/30 focus:border-[#2B6CB0]';
+    'w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-sm text-[#0F172A] bg-white border border-slate-200 rounded-[10px] focus:outline-none focus:ring-2 focus:ring-[#2B6CB0]/30 focus:border-[#2B6CB0]';
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
@@ -252,14 +252,14 @@ export function EnquiryForm({
         {!compact && (
           <div>
             <label className="block text-xs font-semibold text-[#12306B] mb-1.5" htmlFor={`enq-budget-${source}`}>
-              Budget (৳ BDT, optional)
+              Budget per person in ৳ (optional)
             </label>
             <input
               id={`enq-budget-${source}`}
               type="text"
               value={budget}
               onChange={(e) => setBudget(e.target.value)}
-              placeholder="Preferred budget in ৳ per person"
+              placeholder="e.g., ৳25,000"
               className={inputClass}
             />
           </div>
@@ -291,7 +291,7 @@ export function EnquiryForm({
       <button
         type="submit"
         disabled={submitting}
-        className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#D81B60] hover:bg-[#B0124D] disabled:opacity-60 text-white text-sm font-semibold rounded-[10px] transition-colors"
+        className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#D81B60] hover:bg-[#B0124D] disabled:opacity-60 text-white text-sm font-semibold rounded-[10px] transition-colors"
       >
         {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
         {submitting ? 'Sending...' : 'Send Enquiry'}

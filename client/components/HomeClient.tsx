@@ -43,47 +43,45 @@ export function HomeClient({ data }: { data: HomePayload }) {
   const selectedGuide = data.monthlyGuides.find((g) => g.month === activeMonth);
 
   const trustItems = [
-    { icon: ShieldCheck, title: 'Verified Operators', desc: 'Checked before listing on our platform.' },
-    { icon: BadgeCheck, title: 'Clear Pricing', desc: 'Transparent inclusions and exclusions.' },
-    { icon: Clock, title: 'Fast Quotes', desc: 'Custom trip plans tailored to your dates.' },
-    { icon: Headphones, title: 'Travel Support', desc: 'Friendly help from planning to return.' },
+    { icon: ShieldCheck, title: 'Trusted Operators', desc: 'Every partner is checked before we list them.' },
+    { icon: BadgeCheck, title: 'Clear Pricing', desc: 'See what is included before you book.' },
+    { icon: Clock, title: 'Quick Quotes', desc: 'Custom trip plans built for your dates.' },
+    { icon: Headphones, title: 'Full Support', desc: 'Real help from planning until you return.' },
   ];
 
   return (
     <>
       {/* Hero */}
-      <section className="relative bg-[#0C2250] pb-20">
-        <div className="relative h-[440px] md:h-[500px] w-full overflow-hidden">
+      <section className="relative bg-[#0C2250] pb-16 sm:pb-20">
+        <div className="relative min-h-[380px] sm:h-[440px] md:h-[500px] w-full overflow-hidden flex items-center">
           {data.settings.heroImage?.url ? (
             <SafeNextImage
               src={data.settings.heroImage.url}
               alt={data.settings.heroTitle || data.settings.brandName}
-              className="w-full h-full"
+              className="absolute inset-0 w-full h-full"
               sizes="100vw"
               priority
             />
           ) : (
-            <div className="w-full h-full bg-gradient-to-br from-[#0C2250] via-[#12306B] to-[#2B6CB0]" />
+            <div className="absolute inset-0 w-full h-full bg-gradient-to-br from-[#0C2250] via-[#12306B] to-[#2B6CB0]" />
           )}
           <div
-            className="absolute inset-0 bg-gradient-to-r from-[#0C2250]/90 via-[#12306B]/70 to-[#0C2250]/30"
+            className="absolute inset-0 bg-gradient-to-r from-[#0C2250]/90 via-[#12306B]/75 to-[#0C2250]/35"
             aria-hidden="true"
           />
-          <div className="absolute inset-0 flex items-center">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-              <div className="max-w-2xl">
-                <p className="inline-block text-xs font-semibold uppercase tracking-[0.16em] text-shine mb-3">
-                  {data.settings.brandName || 'Kathgolapi Tours and Travels'}
+          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-12 pb-20 sm:py-0">
+            <div className="max-w-2xl">
+              <p className="inline-block text-xs font-semibold uppercase tracking-[0.16em] text-shine mb-3">
+                {data.settings.brandName || 'Kathgolapi Tours and Travels'}
+              </p>
+              <h1 className="font-display text-[28px] sm:text-[42px] lg:text-[48px] font-bold leading-[1.15] text-shine">
+                {data.settings.heroTitle || 'Plan Your Next Journey With Confidence'}
+              </h1>
+              {data.settings.heroSubtitle && (
+                <p className="mt-4 text-base md:text-lg text-slate-200 leading-relaxed max-w-xl">
+                  {data.settings.heroSubtitle}
                 </p>
-                <h1 className="font-display text-[34px] sm:text-[42px] lg:text-[48px] font-bold leading-[1.15] text-shine">
-                  {data.settings.heroTitle || 'Plan Your Next Journey With Confidence'}
-                </h1>
-                {data.settings.heroSubtitle && (
-                  <p className="mt-4 text-base md:text-lg text-slate-200 leading-relaxed max-w-xl">
-                    {data.settings.heroSubtitle}
-                  </p>
-                )}
-              </div>
+              )}
             </div>
           </div>
         </div>
@@ -95,10 +93,10 @@ export function HomeClient({ data }: { data: HomePayload }) {
             className="bg-white rounded-[16px] shadow-[0_12px_36px_rgba(18,48,107,0.18)] p-3 sm:p-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-center"
           >
             <div className="md:col-span-6">
-              <label htmlFor="home-search-dest" className="block text-[11px] font-semibold text-[#64748B] px-3 mb-0.5">
+              <label htmlFor="home-search-dest" className="block text-xs font-semibold text-[#64748B] px-3 mb-0.5">
                 Destination
               </label>
-              <div className="flex items-center px-3">
+              <div className="flex items-center px-3 min-h-[44px]">
                 <MapPin className="w-4 h-4 text-[#2B6CB0] shrink-0 mr-2" />
                 <input
                   id="home-search-dest"
@@ -106,22 +104,22 @@ export function HomeClient({ data }: { data: HomePayload }) {
                   value={searchDestination}
                   onChange={(e) => setSearchDestination(e.target.value)}
                   placeholder="Search destination or package"
-                  className="w-full py-1.5 text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none"
+                  className="w-full py-2 text-base sm:text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none"
                 />
               </div>
             </div>
 
-            <div className="md:col-span-4 md:border-l md:border-slate-200 md:pl-3">
-              <label htmlFor="home-search-dur" className="block text-[11px] font-semibold text-[#64748B] px-3 md:px-0 mb-0.5">
+            <div className="md:col-span-4 border-t border-slate-100 pt-2 md:border-t-0 md:pt-0 md:border-l md:border-slate-200 md:pl-3">
+              <label htmlFor="home-search-dur" className="block text-xs font-semibold text-[#64748B] px-3 md:px-0 mb-0.5">
                 Duration
               </label>
-              <div className="flex items-center px-3 md:px-0">
+              <div className="flex items-center px-3 md:px-0 min-h-[44px]">
                 <Calendar className="w-4 h-4 text-[#2B6CB0] shrink-0 mr-2" />
                 <select
                   id="home-search-dur"
                   value={searchDuration}
                   onChange={(e) => setSearchDuration(e.target.value)}
-                  className="w-full py-1.5 text-sm text-[#0F172A] bg-transparent focus:outline-none"
+                  className="w-full py-2 text-base sm:text-sm text-[#0F172A] bg-transparent focus:outline-none"
                 >
                   <option value="">Any duration</option>
                   <option value="1-3">1–3 nights</option>
@@ -135,7 +133,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
             <div className="md:col-span-2">
               <button
                 type="submit"
-                className="w-full h-12 inline-flex items-center justify-center gap-2 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px] transition-colors"
+                className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px] transition-colors"
               >
                 <Search className="w-4 h-4" />
                 Search
@@ -168,10 +166,10 @@ export function HomeClient({ data }: { data: HomePayload }) {
       {/* Stats (hidden when empty) */}
       {data.stats.length > 0 && (
         <section className="bg-[#F5F8FC] py-12">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
             {data.stats.map((stat, idx) => (
-              <div key={stat._id} className="bg-white rounded-[16px] p-6 text-center shadow-[0_4px_20px_rgba(18,48,107,0.06)]">
-                <p className="font-display text-3xl font-bold text-shine-dark tabular-nums">
+              <div key={stat._id} className="bg-white rounded-[16px] p-5 sm:p-6 text-center shadow-[0_4px_20px_rgba(18,48,107,0.06)]">
+                <p className="font-display text-2xl sm:text-3xl font-bold text-shine-dark tabular-nums">
                   <AnimatedNumber value={stat.value} delayMs={idx * 180} />
                 </p>
                 <p className="mt-1 text-sm font-semibold text-[#0F172A]">{stat.label}</p>
@@ -183,25 +181,25 @@ export function HomeClient({ data }: { data: HomePayload }) {
       )}
 
       {/* Popular Packages */}
-      <section className="py-16 md:py-20 bg-white">
+      <section className="py-14 sm:py-16 md:py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
             <SectionTitle
               eyebrow="Tour Packages"
               title="Popular Packages"
-              subtitle="Browse published domestic and international tours managed by our team."
+              subtitle="Handpicked trips across Bangladesh and abroad."
             />
-            <div className="inline-flex p-1 bg-[#F5F8FC] rounded-[10px] self-start md:mb-10">
+            <div className="inline-flex w-full sm:w-auto p-1 bg-[#F5F8FC] rounded-[10px] self-start md:mb-10">
               {(['domestic', 'international'] as const).map((tab) => (
                 <button
                   key={tab}
                   type="button"
                   onClick={() => setPkgTab(tab)}
-                  className={`px-5 py-2 text-sm font-semibold rounded-[8px] capitalize ${
+                  className={`flex-1 sm:flex-none min-h-[44px] px-4 sm:px-5 py-2 text-sm font-semibold rounded-[8px] whitespace-nowrap ${
                     pkgTab === tab ? 'bg-[#12306B] text-white' : 'text-[#64748B]'
                   }`}
                 >
-                  {tab}
+                  {tab === 'domestic' ? 'Bangladesh' : 'International'}
                 </button>
               ))}
             </div>
@@ -226,14 +224,14 @@ export function HomeClient({ data }: { data: HomePayload }) {
             </>
           ) : (
             <EmptyState
-              title={`No ${pkgTab} packages published yet`}
-              description="Once packages are added and published from the admin panel, they will appear here automatically."
+              title={`No ${pkgTab === 'domestic' ? 'Bangladesh' : 'international'} packages yet`}
+              description="We are preparing new tours right now. Tell us where you want to go and we will build a custom plan for you."
               action={
                 <Link
                   href="/plan-trip"
-                  className="inline-block px-5 py-2.5 bg-[#D81B60] text-white text-sm font-semibold rounded-[10px]"
+                  className="inline-block px-5 py-2.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px]"
                 >
-                  Request a Custom Quote
+                  Plan a Custom Trip
                 </Link>
               }
             />
@@ -282,17 +280,17 @@ export function HomeClient({ data }: { data: HomePayload }) {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
               <SectionTitle eyebrow="Explore" title="Top Destinations" />
-              <div className="inline-flex p-1 bg-[#F5F8FC] rounded-[10px] self-start md:mb-10">
+              <div className="inline-flex w-full sm:w-auto p-1 bg-[#F5F8FC] rounded-[10px] self-start md:mb-10">
                 {(['domestic', 'international'] as const).map((tab) => (
                   <button
                     key={tab}
                     type="button"
                     onClick={() => setDestTab(tab)}
-                    className={`px-5 py-2 text-sm font-semibold rounded-[8px] capitalize ${
+                    className={`flex-1 sm:flex-none min-h-[44px] px-4 sm:px-5 py-2 text-sm font-semibold rounded-[8px] whitespace-nowrap ${
                       destTab === tab ? 'bg-[#12306B] text-white' : 'text-[#64748B]'
                     }`}
                   >
-                    {tab}
+                    {tab === 'domestic' ? 'Bangladesh' : 'International'}
                   </button>
                 ))}
               </div>
@@ -315,7 +313,10 @@ export function HomeClient({ data }: { data: HomePayload }) {
                 ))}
               </div>
             ) : (
-              <EmptyState title={`No ${destTab} destinations yet`} description="Destinations published in admin will appear here." />
+              <EmptyState
+                title={`No ${destTab === 'domestic' ? 'Bangladesh' : 'international'} places yet`}
+                description="We are adding more destinations soon. Check back shortly or ask our team for trip ideas."
+              />
             )}
           </div>
         </section>
@@ -353,7 +354,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
                   key={g._id}
                   type="button"
                   onClick={() => setActiveMonth(g.month)}
-                  className={`px-3.5 py-2 text-xs font-semibold rounded-[8px] ${
+                  className={`min-h-[44px] px-4 py-2 text-xs font-semibold rounded-[8px] ${
                     activeMonth === g.month ? 'bg-[#D81B60] text-white' : 'bg-[#F5F8FC] text-[#12306B]'
                   }`}
                 >
@@ -362,10 +363,10 @@ export function HomeClient({ data }: { data: HomePayload }) {
               ))}
             </div>
             {selectedGuide && (
-              <div className="bg-[#F5F8FC] rounded-[16px] p-6">
+              <div className="bg-[#F5F8FC] rounded-[16px] p-5 sm:p-6">
                 <h3 className="font-display text-lg font-bold text-[#12306B]">{selectedGuide.month}</h3>
-                <p className="mt-2 text-sm text-[#0F172A] leading-relaxed">{selectedGuide.summary}</p>
-                {selectedGuide.tips && <p className="mt-2 text-xs text-[#64748B]">{selectedGuide.tips}</p>}
+                <p className="mt-2 text-base sm:text-sm text-[#0F172A] leading-relaxed">{selectedGuide.summary}</p>
+                {selectedGuide.tips && <p className="mt-2 text-sm sm:text-xs text-[#64748B]">{selectedGuide.tips}</p>}
               </div>
             )}
           </div>
@@ -380,12 +381,12 @@ export function HomeClient({ data }: { data: HomePayload }) {
               <div key={ban._id} className="group relative rounded-[16px] overflow-hidden min-h-[240px] flex items-end bg-[#12306B]">
                 {ban.image?.url && <SafeNextImage src={ban.image.url} alt={ban.title} className="absolute inset-0 w-full h-full" sizes="(max-width: 1024px) 100vw, 50vw" />}
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0C2250]/90 via-[#12306B]/60 to-transparent" />
-                <div className="relative z-10 p-7 text-white">
+                <div className="relative z-10 p-5 sm:p-7 text-white">
                   {ban.badge && <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#FBF3E0] mb-1">{ban.badge}</p>}
-                  <h3 className="font-display text-2xl font-bold">{ban.title}</h3>
-                  {ban.subtitle && <p className="mt-2 text-sm text-slate-200">{ban.subtitle}</p>}
+                  <h3 className="font-display text-xl sm:text-2xl font-bold">{ban.title}</h3>
+                  {ban.subtitle && <p className="mt-2 text-base sm:text-sm text-slate-200">{ban.subtitle}</p>}
                   {ban.ctaHref && (
-                    <Link href={ban.ctaHref} className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-xs font-semibold rounded-[10px]">
+                    <Link href={ban.ctaHref} className="mt-4 min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-xs font-semibold rounded-[10px]">
                       {ban.ctaLabel || 'Learn More'}
                       <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
@@ -398,15 +399,15 @@ export function HomeClient({ data }: { data: HomePayload }) {
       )}
 
       {/* Travel Leads CTA */}
-      <section className="py-14 bg-[#12306B] text-white">
+      <section className="py-12 sm:py-14 bg-[#12306B] text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="max-w-2xl">
             <h2 className="font-display text-2xl md:text-3xl font-bold text-shine">Need a custom trip quote?</h2>
-            <p className="mt-2 text-sm text-slate-200">
+            <p className="mt-2 text-base sm:text-sm text-slate-200">
               Tell us where you want to go, your dates, and group size. Our travel team will prepare a tailored plan for you.
             </p>
           </div>
-          <Link href="/plan-trip" className="px-7 py-3.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px] whitespace-nowrap">
+          <Link href="/plan-trip" className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center px-7 py-3.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px] whitespace-nowrap">
             Plan My Trip
           </Link>
         </div>
@@ -416,7 +417,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
       {data.blogs.length > 0 && (
         <section className="py-16 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <SectionTitle eyebrow="Journal" title="Latest Blog Posts" />
+            <SectionTitle eyebrow="Travel Blog" title="Travel Guides & Stories" />
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {data.blogs.map((post) => (
                 <Link key={post._id} href={`/blogs/${post.slug}`} className="group card-surface overflow-hidden flex flex-col">
@@ -449,13 +450,13 @@ export function HomeClient({ data }: { data: HomePayload }) {
                       type="button"
                       onClick={() => setOpenFaqId(isOpen ? '' : faq._id)}
                       aria-expanded={isOpen}
-                      className="w-full px-6 py-4 text-left flex items-center justify-between gap-4"
+                      className="w-full min-h-[52px] px-5 sm:px-6 py-4 text-left flex items-center justify-between gap-4"
                     >
-                      <span className="font-display text-[15px] font-semibold text-[#12306B]">{faq.question}</span>
+                      <span className="font-display text-base sm:text-[15px] font-semibold text-[#12306B]">{faq.question}</span>
                       <ChevronDown className={`w-5 h-5 text-[#2B6CB0] shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                     </button>
                     {isOpen && (
-                      <div className="px-6 pb-5 pt-3 border-t border-slate-100 text-sm text-[#64748B] leading-relaxed">
+                      <div className="px-5 sm:px-6 pb-5 pt-3 border-t border-slate-100 text-base sm:text-sm text-[#64748B] leading-relaxed">
                         {faq.answer}
                       </div>
                     )}

@@ -65,8 +65,8 @@ export default async function ThemeDetailPage({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10">
         {packages.length === 0 ? (
           <EmptyState
-            title={`No ${theme.name} packages yet`}
-            description="Packages for this theme will show up once they are published. You can also ask us to design a custom trip."
+            title={`No ${theme.name} trips yet`}
+            description="We are preparing tours for this style right now. Tell us your dates and we will put together a custom plan."
             action={
               <Link
                 href={`/plan-trip?destination=${encodeURIComponent(theme.name)}`}

@@ -70,8 +70,8 @@ export default function AdminUsersPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <h1 className="font-display text-2xl font-bold text-[#12306B]">Users</h1>
-          <p className="text-sm text-[#64748B] mt-0.5">
-            Manage registered accounts and admin access ({total} total).
+          <p className="text-base sm:text-sm text-[#64748B] mt-0.5">
+            Manage registered accounts and admin access ({total.toLocaleString('en-IN')} total).
           </p>
         </div>
       </div>
@@ -92,61 +92,58 @@ export default function AdminUsersPage() {
             <EmptyState title="No users yet" description="Registered traveler accounts will appear here." />
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left">
-              <thead className="bg-[#F5F8FC] border-b border-slate-200 text-xs font-semibold text-[#12306B]">
-                <tr>
-                  <th className="px-5 py-3.5">User</th>
-                  <th className="px-5 py-3.5">Verified</th>
-                  <th className="px-5 py-3.5">Role</th>
-                  <th className="px-5 py-3.5">Account Status</th>
-                  <th className="px-5 py-3.5">Joined</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {items.map((u) => {
-                  const isSelf = profile?.email === u.email;
-                  return (
-                    <tr key={u._id} className="hover:bg-[#F5F8FC]/60">
-                      <td className="px-5 py-3.5">
-                        <p className="font-semibold text-[#12306B]">
+          <>
+            <div className="md:hidden divide-y divide-slate-100">
+              {items.map((u) => {
+                const isSelf = profile?.email === u.email;
+                return (
+                  <div key={u._id} className="p-4 space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="font-semibold text-base text-[#12306B] break-words">
                           {u.displayName || 'Unnamed User'}{' '}
                           {isSelf && (
-                            <span className="ml-1 text-[10px] font-semibold bg-[#E8F1FB] text-[#2B6CB0] px-1.5 py-0.5 rounded">
+                            <span className="ml-1 inline-block text-[11px] font-semibold bg-[#E8F1FB] text-[#2B6CB0] px-1.5 py-0.5 rounded align-middle">
                               You
                             </span>
                           )}
                         </p>
-                        <p className="text-xs text-[#64748B]">{u.email}</p>
-                      </td>
-                      <td className="px-5 py-3.5">
-                        <span
-                          className={`px-2 py-0.5 rounded-[6px] text-[11px] font-semibold ${
-                            u.emailVerified
-                              ? 'bg-green-50 text-[#16A34A]'
-                              : 'bg-[#FBF3E0] text-[#9A6E12]'
-                          }`}
-                        >
-                          {u.emailVerified ? 'Verified' : 'Pending'}
-                        </span>
-                      </td>
-                      <td className="px-5 py-3.5">
+                        <p className="text-sm text-[#64748B] break-all mt-0.5">{u.email}</p>
+                      </div>
+                      <span
+                        className={`shrink-0 px-2.5 py-1 rounded-[6px] text-xs font-semibold ${
+                          u.emailVerified
+                            ? 'bg-green-50 text-[#16A34A]'
+                            : 'bg-[#FBF3E0] text-[#9A6E12]'
+                        }`}
+                      >
+                        {u.emailVerified ? 'Verified' : 'Pending'}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2.5">
+                      <label className="block">
+                        <span className="block text-[11px] font-semibold text-[#64748B] mb-1">Role</span>
                         <select
+                          aria-label={`Role for ${u.email}`}
                           value={u.role}
                           onChange={(e) =>
                             void updateUser(u._id, { role: e.target.value as 'user' | 'admin' })
                           }
-                          className="px-2.5 py-1.5 text-xs font-semibold border border-slate-200 rounded-[8px] bg-white text-[#12306B]"
+                          className="w-full min-h-[44px] px-3 py-2 text-base font-semibold border border-slate-200 rounded-[10px] bg-white text-[#12306B]"
                         >
                           <option value="user">User</option>
                           <option value="admin">Admin</option>
                         </select>
-                      </td>
-                      <td className="px-5 py-3.5">
+                      </label>
+                      <div>
+                        <span className="block text-[11px] font-semibold text-[#64748B] mb-1">
+                          Account Status
+                        </span>
                         <button
                           type="button"
                           onClick={() => void updateUser(u._id, { disabled: !u.disabled })}
-                          className={`px-3 py-1 rounded-[8px] text-xs font-semibold ${
+                          className={`w-full min-h-[44px] px-3 py-2 rounded-[10px] text-sm font-semibold ${
                             u.disabled
                               ? 'bg-red-50 text-[#DC2626] hover:bg-red-100'
                               : 'bg-green-50 text-[#16A34A] hover:bg-green-100'
@@ -154,42 +151,124 @@ export default function AdminUsersPage() {
                         >
                           {u.disabled ? 'Disabled' : 'Active'}
                         </button>
-                      </td>
-                      <td className="px-5 py-3.5 text-xs text-[#64748B] whitespace-nowrap">
-                        {u.createdAt
-                          ? new Date(u.createdAt).toLocaleDateString('en-US', {
-                              year: 'numeric',
-                              month: 'short',
-                              day: 'numeric',
-                            })
-                          : '—'}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                      </div>
+                    </div>
+
+                    <p className="text-xs text-[#64748B]">
+                      Joined:{' '}
+                      {u.createdAt
+                        ? new Date(u.createdAt).toLocaleDateString('en-US', {
+                            year: 'numeric',
+                            month: 'short',
+                            day: 'numeric',
+                          })
+                        : '—'}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-sm text-left">
+                <thead className="bg-[#F5F8FC] border-b border-slate-200 text-xs font-semibold text-[#12306B]">
+                  <tr>
+                    <th className="px-5 py-3.5">User</th>
+                    <th className="px-5 py-3.5">Verified</th>
+                    <th className="px-5 py-3.5">Role</th>
+                    <th className="px-5 py-3.5">Account Status</th>
+                    <th className="px-5 py-3.5">Joined</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {items.map((u) => {
+                    const isSelf = profile?.email === u.email;
+                    return (
+                      <tr key={u._id} className="hover:bg-[#F5F8FC]/60">
+                        <td className="px-5 py-3.5">
+                          <p className="font-semibold text-[#12306B]">
+                            {u.displayName || 'Unnamed User'}{' '}
+                            {isSelf && (
+                              <span className="ml-1 text-[10px] font-semibold bg-[#E8F1FB] text-[#2B6CB0] px-1.5 py-0.5 rounded">
+                                You
+                              </span>
+                            )}
+                          </p>
+                          <p className="text-xs text-[#64748B]">{u.email}</p>
+                        </td>
+                        <td className="px-5 py-3.5">
+                          <span
+                            className={`px-2 py-0.5 rounded-[6px] text-[11px] font-semibold ${
+                              u.emailVerified
+                                ? 'bg-green-50 text-[#16A34A]'
+                                : 'bg-[#FBF3E0] text-[#9A6E12]'
+                            }`}
+                          >
+                            {u.emailVerified ? 'Verified' : 'Pending'}
+                          </span>
+                        </td>
+                        <td className="px-5 py-3.5">
+                          <select
+                            aria-label={`Role for ${u.email}`}
+                            value={u.role}
+                            onChange={(e) =>
+                              void updateUser(u._id, { role: e.target.value as 'user' | 'admin' })
+                            }
+                            className="min-h-[40px] px-2.5 py-1.5 text-xs font-semibold border border-slate-200 rounded-[8px] bg-white text-[#12306B]"
+                          >
+                            <option value="user">User</option>
+                            <option value="admin">Admin</option>
+                          </select>
+                        </td>
+                        <td className="px-5 py-3.5">
+                          <button
+                            type="button"
+                            onClick={() => void updateUser(u._id, { disabled: !u.disabled })}
+                            className={`min-h-[40px] px-3 py-1.5 rounded-[8px] text-xs font-semibold ${
+                              u.disabled
+                                ? 'bg-red-50 text-[#DC2626] hover:bg-red-100'
+                                : 'bg-green-50 text-[#16A34A] hover:bg-green-100'
+                            }`}
+                          >
+                            {u.disabled ? 'Disabled' : 'Active'}
+                          </button>
+                        </td>
+                        <td className="px-5 py-3.5 text-xs text-[#64748B] whitespace-nowrap">
+                          {u.createdAt
+                            ? new Date(u.createdAt).toLocaleDateString('en-US', {
+                                year: 'numeric',
+                                month: 'short',
+                                day: 'numeric',
+                              })
+                            : '—'}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
 
         {totalPages > 1 && (
-          <div className="px-5 py-3.5 border-t border-slate-100 flex items-center justify-between text-xs text-[#64748B]">
+          <div className="px-4 sm:px-5 py-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-[#64748B]">
             <button
               type="button"
               disabled={page <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="px-3 py-1.5 border border-slate-200 rounded-[8px] disabled:opacity-40 text-[#12306B]"
+              className="min-h-[44px] px-4 py-2 border border-slate-200 rounded-[8px] disabled:opacity-40 text-[#12306B] font-semibold"
             >
               Previous
             </button>
-            <span className="tabular-nums">
+            <span className="tabular-nums text-sm sm:text-xs">
               Page {page} of {totalPages}
             </span>
             <button
               type="button"
               disabled={page >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="px-3 py-1.5 border border-slate-200 rounded-[8px] disabled:opacity-40 text-[#12306B]"
+              className="min-h-[44px] px-4 py-2 border border-slate-200 rounded-[8px] disabled:opacity-40 text-[#12306B] font-semibold"
             >
               Next
             </button>

@@ -26,8 +26,8 @@ export default async function ThemesPage() {
 
         {themes.length === 0 ? (
           <EmptyState
-            title="No themes available yet"
-            description="Travel themes will appear here once published from the admin panel."
+            title="Travel themes coming soon"
+            description="We are organizing trips by style like beach, hills, family, and honeymoon. Ask our team to plan any kind of trip today."
             action={
               <Link
                 href="/plan-trip"

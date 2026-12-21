@@ -93,21 +93,21 @@ export default function AdminSettingsPage() {
   }
 
   const inputClass =
-    'w-full px-3.5 py-2.5 text-sm text-[#0F172A] bg-white border border-slate-200 rounded-[10px] focus:outline-none focus:ring-2 focus:ring-[#2B6CB0]/30 focus:border-[#2B6CB0]';
+    'w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-sm text-[#0F172A] bg-white border border-slate-200 rounded-[10px] focus:outline-none focus:ring-2 focus:ring-[#2B6CB0]/30 focus:border-[#2B6CB0]';
 
   return (
     <form onSubmit={handleSave} className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-bold text-[#12306B]">Site Settings</h1>
-          <p className="text-sm text-[#64748B] mt-0.5">
+          <p className="text-base sm:text-sm text-[#64748B] mt-0.5">
             Update your logo, homepage hero, office contact details, social links, and policy text.
           </p>
         </div>
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#D81B60] hover:bg-[#B0124D] disabled:opacity-60 text-white text-sm font-semibold rounded-[10px]"
+          className="w-full sm:w-auto min-h-[44px] shrink-0 inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#D81B60] hover:bg-[#B0124D] disabled:opacity-60 text-white text-sm font-semibold rounded-[10px]"
         >
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           Save Settings
@@ -127,12 +127,14 @@ export default function AdminSettingsPage() {
             label="Website Logo"
             folder="branding"
             value={form.logo}
+            helperText="Shown in the header and footer. Transparent PNG works best. Leave empty to use the built-in logo."
             onChange={(logo) => setForm((p) => ({ ...p, logo }))}
           />
           <ImageUploader
             label="Homepage Hero Image"
             folder="branding"
             value={form.heroImage}
+            helperText="Wide background photo at the top of the homepage. JPG, PNG, or WebP up to 5 MB."
             onChange={(heroImage) => setForm((p) => ({ ...p, heroImage }))}
           />
           <div className="sm:col-span-2">
@@ -143,6 +145,9 @@ export default function AdminSettingsPage() {
               onChange={(e) => setForm((p) => ({ ...p, brandName: e.target.value }))}
               className={inputClass}
             />
+            <p className="mt-1 text-[11px] text-[#64748B]">
+              Official company name displayed across the website header, footer, and page titles.
+            </p>
           </div>
           <div>
             <label className="block text-xs font-semibold text-[#12306B] mb-1.5">Hero Heading</label>
@@ -151,6 +156,9 @@ export default function AdminSettingsPage() {
               onChange={(e) => setForm((p) => ({ ...p, heroTitle: e.target.value }))}
               className={inputClass}
             />
+            <p className="mt-1 text-[11px] text-[#64748B]">
+              Main headline visitors read first on the homepage.
+            </p>
           </div>
           <div>
             <label className="block text-xs font-semibold text-[#12306B] mb-1.5">Hero Subtitle</label>
@@ -159,6 +167,9 @@ export default function AdminSettingsPage() {
               onChange={(e) => setForm((p) => ({ ...p, heroSubtitle: e.target.value }))}
               className={inputClass}
             />
+            <p className="mt-1 text-[11px] text-[#64748B]">
+              Short sentence shown right below the homepage headline.
+            </p>
           </div>
         </div>
       </div>
@@ -174,6 +185,9 @@ export default function AdminSettingsPage() {
               onChange={(e) => setForm((p) => ({ ...p, contactAddress: e.target.value }))}
               className={inputClass}
             />
+            <p className="mt-1 text-[11px] text-[#64748B]">
+              Full street address shown in the footer, Contact page, and About page.
+            </p>
           </div>
           <div>
             <label className="block text-xs font-semibold text-[#12306B] mb-1.5">Contact Email</label>
@@ -183,6 +197,9 @@ export default function AdminSettingsPage() {
               onChange={(e) => setForm((p) => ({ ...p, contactEmail: e.target.value }))}
               className={inputClass}
             />
+            <p className="mt-1 text-[11px] text-[#64748B]">
+              Public email address where travelers can write to you.
+            </p>
           </div>
           <div>
             <label className="block text-xs font-semibold text-[#12306B] mb-1.5">Contact Phone</label>
@@ -191,6 +208,9 @@ export default function AdminSettingsPage() {
               onChange={(e) => setForm((p) => ({ ...p, contactPhone: e.target.value }))}
               className={inputClass}
             />
+            <p className="mt-1 text-[11px] text-[#64748B]">
+              Phone number visitors can call, e.g. +880 17XX-XXXXXX.
+            </p>
           </div>
           <div>
             <label className="block text-xs font-semibold text-[#12306B] mb-1.5">WhatsApp Number</label>
@@ -199,6 +219,9 @@ export default function AdminSettingsPage() {
               onChange={(e) => setForm((p) => ({ ...p, whatsappNumber: e.target.value }))}
               className={inputClass}
             />
+            <p className="mt-1 text-[11px] text-[#64748B]">
+              Include country code with no spaces, e.g. 88017XXXXXXXX, for the WhatsApp chat button.
+            </p>
           </div>
           <div>
             <label className="block text-xs font-semibold text-[#12306B] mb-1.5">Office Hours</label>
@@ -207,6 +230,9 @@ export default function AdminSettingsPage() {
               onChange={(e) => setForm((p) => ({ ...p, officeHours: e.target.value }))}
               className={inputClass}
             />
+            <p className="mt-1 text-[11px] text-[#64748B]">
+              Opening days and hours, e.g. Sat–Thu, 10:00 AM – 7:00 PM.
+            </p>
           </div>
           <div>
             <label className="block text-xs font-semibold text-[#12306B] mb-1.5">Facebook URL</label>
@@ -215,6 +241,9 @@ export default function AdminSettingsPage() {
               onChange={(e) => setForm((p) => ({ ...p, facebookUrl: e.target.value }))}
               className={inputClass}
             />
+            <p className="mt-1 text-[11px] text-[#64748B]">
+              Full link starting with https://. Leave empty to hide the icon.
+            </p>
           </div>
           <div>
             <label className="block text-xs font-semibold text-[#12306B] mb-1.5">Instagram URL</label>
@@ -223,6 +252,9 @@ export default function AdminSettingsPage() {
               onChange={(e) => setForm((p) => ({ ...p, instagramUrl: e.target.value }))}
               className={inputClass}
             />
+            <p className="mt-1 text-[11px] text-[#64748B]">
+              Full link starting with https://. Leave empty to hide the icon.
+            </p>
           </div>
           <div className="sm:col-span-2">
             <label className="block text-xs font-semibold text-[#12306B] mb-1.5">YouTube URL</label>
@@ -231,6 +263,9 @@ export default function AdminSettingsPage() {
               onChange={(e) => setForm((p) => ({ ...p, youtubeUrl: e.target.value }))}
               className={inputClass}
             />
+            <p className="mt-1 text-[11px] text-[#64748B]">
+              Full link starting with https://. Leave empty to hide the icon.
+            </p>
           </div>
         </div>
       </div>
@@ -245,6 +280,9 @@ export default function AdminSettingsPage() {
             onChange={(e) => setForm((p) => ({ ...p, aboutText: e.target.value }))}
             className={inputClass}
           />
+          <p className="mt-1 text-[11px] text-[#64748B]">
+            Your company story shown on the About page. Blank lines create separate paragraphs.
+          </p>
         </div>
         <div>
           <label className="block text-xs font-semibold text-[#12306B] mb-1.5">Terms & Conditions Text</label>
@@ -254,6 +292,9 @@ export default function AdminSettingsPage() {
             onChange={(e) => setForm((p) => ({ ...p, termsText: e.target.value }))}
             className={inputClass}
           />
+          <p className="mt-1 text-[11px] text-[#64748B]">
+            Booking, payment, and cancellation rules shown on the Terms & Conditions page.
+          </p>
         </div>
       </div>
     </form>

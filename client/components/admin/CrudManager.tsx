@@ -33,6 +33,7 @@ export interface FieldConfig {
   step?: number;
   span?: 'full' | 'half';
   autoSlugFrom?: string;
+  helpText?: string;
 }
 
 export interface ColumnConfig<T> {
@@ -145,6 +146,15 @@ export function CrudManager<T extends { _id: string; published?: boolean; featur
     void loadItems();
   }, [loadItems]);
 
+  useEffect(() => {
+    if (!modalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setModalOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [modalOpen]);
+
   const openCreate = () => {
     setEditingId(null);
     setFormState(buildInitialState());
@@ -244,27 +254,27 @@ export function CrudManager<T extends { _id: string; published?: boolean; featur
   };
 
   const inputClass =
-    'w-full px-3.5 py-2.5 text-sm text-[#0F172A] bg-white border border-slate-200 rounded-[10px] focus:outline-none focus:ring-2 focus:ring-[#2B6CB0]/30 focus:border-[#2B6CB0]';
+    'w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-sm text-[#0F172A] bg-white border border-slate-200 rounded-[10px] focus:outline-none focus:ring-2 focus:ring-[#2B6CB0]/30 focus:border-[#2B6CB0]';
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-bold text-[#12306B]">{title}</h1>
-          <p className="text-sm text-[#64748B] mt-0.5">{subtitle}</p>
+          <p className="text-base sm:text-sm text-[#64748B] mt-0.5">{subtitle}</p>
         </div>
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px] transition-colors shrink-0"
+          className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px] transition-colors shrink-0"
         >
           <Plus className="w-4 h-4" /> Add {itemLabel}
         </button>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-[14px] p-4 shadow-[0_4px_20px_rgba(18,48,107,0.06)] flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
-        <div className="relative flex-1 max-w-sm">
+      <div className="bg-white rounded-[14px] p-3.5 sm:p-4 shadow-[0_4px_20px_rgba(18,48,107,0.06)] flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
+        <div className="relative flex-1 sm:max-w-sm">
           <Search className="w-4 h-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
@@ -274,17 +284,19 @@ export function CrudManager<T extends { _id: string; published?: boolean; featur
               setPage(1);
             }}
             placeholder={`Search ${title.toLowerCase()}...`}
-            className="w-full pl-9 pr-3 py-2 text-sm bg-[#F5F8FC] border border-slate-200 rounded-[10px] focus:outline-none focus:border-[#2B6CB0]"
+            aria-label={`Search ${title.toLowerCase()}`}
+            className="w-full min-h-[44px] pl-9 pr-3 py-2 text-base sm:text-sm bg-[#F5F8FC] border border-slate-200 rounded-[10px] focus:outline-none focus:border-[#2B6CB0]"
           />
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3">
           <select
             value={sort}
             onChange={(e) => {
               setSort(e.target.value);
               setPage(1);
             }}
-            className="px-3 py-2 text-sm bg-white border border-slate-200 rounded-[10px] text-[#0F172A]"
+            aria-label="Sort items"
+            className="min-h-[44px] flex-1 sm:flex-none px-3 py-2 text-base sm:text-sm bg-white border border-slate-200 rounded-[10px] text-[#0F172A]"
           >
             {sortOptions.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -293,7 +305,7 @@ export function CrudManager<T extends { _id: string; published?: boolean; featur
             ))}
           </select>
           <span className="text-xs text-[#64748B] tabular-nums whitespace-nowrap">
-            {total} total
+            {total.toLocaleString('en-IN')} total
           </span>
         </div>
       </div>
@@ -313,67 +325,122 @@ export function CrudManager<T extends { _id: string; published?: boolean; featur
         ) : items.length === 0 ? (
           <div className="p-6">
             <EmptyState
-              title={`No ${title.toLowerCase()} yet`}
-              description={`Click "Add ${itemLabel}" to create your first entry.`}
+              title={query.trim() ? `No matching ${title.toLowerCase()}` : `No ${title.toLowerCase()} yet`}
+              description={
+                query.trim()
+                  ? 'Try a different search word or clear the search box to see everything.'
+                  : `Click "Add ${itemLabel}" above to create your first entry.`
+              }
             />
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left">
-              <thead className="bg-[#F5F8FC] border-b border-slate-200 text-xs font-semibold text-[#12306B]">
-                <tr>
-                  {columns.map((col) => (
-                    <th key={col.key} className="px-5 py-3.5 whitespace-nowrap">
-                      {col.label}
-                    </th>
-                  ))}
-                  <th className="px-5 py-3.5 text-right whitespace-nowrap">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {items.map((item) => (
-                  <tr key={item._id} className="hover:bg-[#F5F8FC]/60 transition-colors">
-                    {columns.map((col) => (
-                      <td key={col.key} className="px-5 py-3.5 align-middle text-[#0F172A]">
-                        {col.render
-                          ? col.render(item)
-                          : String((item as unknown as Record<string, unknown>)[col.key] ?? '—')}
-                      </td>
-                    ))}
-                    <td className="px-5 py-3.5 text-right whitespace-nowrap">
-                      <div className="inline-flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => openEdit(item)}
-                          className="p-2 rounded-[8px] text-[#2B6CB0] hover:bg-[#E8F1FB]"
-                          aria-label={`Edit ${itemLabel}`}
-                        >
-                          <Pencil className="w-4 h-4" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setDeleteTarget(item)}
-                          className="p-2 rounded-[8px] text-[#DC2626] hover:bg-red-50"
-                          aria-label={`Delete ${itemLabel}`}
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+          <>
+            {/* Stacked cards on phones */}
+            <div className="md:hidden divide-y divide-slate-100">
+              {items.map((item) => {
+                const [primaryCol, ...restCols] = columns;
+                return (
+                  <div key={item._id} className="p-4 space-y-3">
+                    {primaryCol && (
+                      <div className="text-[#0F172A]">
+                        {primaryCol.render
+                          ? primaryCol.render(item)
+                          : String((item as unknown as Record<string, unknown>)[primaryCol.key] ?? '—')}
                       </div>
-                    </td>
+                    )}
+                    {restCols.length > 0 && (
+                      <dl className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-x-4 gap-y-2 text-xs">
+                        {restCols.map((col) => (
+                          <div key={col.key} className="min-w-0">
+                            <dt className="text-[#64748B] mb-0.5">{col.label}</dt>
+                            <dd className="text-[#0F172A] break-words">
+                              {col.render
+                                ? col.render(item)
+                                : String((item as unknown as Record<string, unknown>)[col.key] ?? '—')}
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                    )}
+                    <div className="flex items-center gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => openEdit(item)}
+                        className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 rounded-[10px] border border-slate-200 text-xs font-semibold text-[#12306B] hover:bg-[#E8F1FB]"
+                      >
+                        <Pencil className="w-4 h-4 text-[#2B6CB0]" /> Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTarget(item)}
+                        className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 rounded-[10px] border border-red-200 text-xs font-semibold text-[#DC2626] hover:bg-red-50"
+                      >
+                        <Trash2 className="w-4 h-4" /> Delete
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Table on tablets and desktop */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-sm text-left">
+                <thead className="bg-[#F5F8FC] border-b border-slate-200 text-xs font-semibold text-[#12306B]">
+                  <tr>
+                    {columns.map((col) => (
+                      <th key={col.key} className="px-5 py-3.5 whitespace-nowrap">
+                        {col.label}
+                      </th>
+                    ))}
+                    <th className="px-5 py-3.5 text-right whitespace-nowrap">Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {items.map((item) => (
+                    <tr key={item._id} className="hover:bg-[#F5F8FC]/60 transition-colors">
+                      {columns.map((col) => (
+                        <td key={col.key} className="px-5 py-3.5 align-middle text-[#0F172A]">
+                          {col.render
+                            ? col.render(item)
+                            : String((item as unknown as Record<string, unknown>)[col.key] ?? '—')}
+                        </td>
+                      ))}
+                      <td className="px-5 py-3.5 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => openEdit(item)}
+                            className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-[8px] text-[#2B6CB0] hover:bg-[#E8F1FB]"
+                            aria-label={`Edit ${itemLabel}`}
+                          >
+                            <Pencil className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeleteTarget(item)}
+                            className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-[8px] text-[#DC2626] hover:bg-red-50"
+                            aria-label={`Delete ${itemLabel}`}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
 
         {totalPages > 1 && (
-          <div className="px-5 py-3.5 border-t border-slate-100 flex items-center justify-between text-xs text-[#64748B]">
+          <div className="px-4 sm:px-5 py-3.5 border-t border-slate-100 flex items-center justify-between gap-2 text-xs text-[#64748B]">
             <button
               type="button"
               disabled={page <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="px-3 py-1.5 border border-slate-200 rounded-[8px] disabled:opacity-40 text-[#12306B] font-medium"
+              className="min-h-[44px] px-3.5 py-1.5 border border-slate-200 rounded-[8px] disabled:opacity-40 text-[#12306B] font-medium"
             >
               Previous
             </button>
@@ -384,7 +451,7 @@ export function CrudManager<T extends { _id: string; published?: boolean; featur
               type="button"
               disabled={page >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="px-3 py-1.5 border border-slate-200 rounded-[8px] disabled:opacity-40 text-[#12306B] font-medium"
+              className="min-h-[44px] px-3.5 py-1.5 border border-slate-200 rounded-[8px] disabled:opacity-40 text-[#12306B] font-medium"
             >
               Next
             </button>
@@ -394,20 +461,26 @@ export function CrudManager<T extends { _id: string; published?: boolean; featur
 
       {/* Add/Edit Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 bg-[#0C2250]/55 flex items-center justify-center p-4">
+        <div
+          className="fixed inset-0 z-50 bg-[#0C2250]/55 flex items-center justify-center p-2 sm:p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setModalOpen(false);
+          }}
+        >
           <div
-            className="bg-white rounded-[16px] shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col"
+            className="bg-white rounded-[16px] shadow-2xl w-full max-w-2xl max-h-[92dvh] flex flex-col"
             role="dialog"
             aria-modal="true"
+            aria-labelledby="crud-modal-title"
           >
-            <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-              <h2 className="font-display text-lg font-bold text-[#12306B]">
+            <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 flex items-center justify-between">
+              <h2 id="crud-modal-title" className="font-display text-lg font-bold text-[#12306B]">
                 {editingId ? `Edit ${itemLabel}` : `Add ${itemLabel}`}
               </h2>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="p-1 text-slate-400 hover:text-[#12306B]"
+                className="min-w-[44px] min-h-[44px] -mr-2 inline-flex items-center justify-center rounded-[10px] text-slate-400 hover:text-[#12306B] hover:bg-slate-100"
                 aria-label="Close modal"
               >
                 <X className="w-5 h-5" />
@@ -426,24 +499,27 @@ export function CrudManager<T extends { _id: string; published?: boolean; featur
                           folder={f.folder || endpoint}
                           value={normalizeImageAsset(formState[f.name] as ImageAsset | undefined)}
                           onChange={(asset) => updateField(f.name, asset)}
+                          helperText={f.helpText}
                         />
                       </div>
                     );
                   }
                   if (f.type === 'checkbox') {
                     return (
-                      <label
-                        key={f.name}
-                        className={`${colClass} flex items-center gap-2.5 text-sm font-medium text-[#12306B] cursor-pointer py-1`}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={Boolean(formState[f.name])}
-                          onChange={(e) => updateField(f.name, e.target.checked)}
-                          className="w-4 h-4 accent-[#D81B60]"
-                        />
-                        {f.label}
-                      </label>
+                      <div key={f.name} className={`${colClass} py-1`}>
+                        <label className="flex items-center gap-2.5 text-sm font-medium text-[#12306B] cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(formState[f.name])}
+                            onChange={(e) => updateField(f.name, e.target.checked)}
+                            className="w-4 h-4 accent-[#D81B60]"
+                          />
+                          {f.label}
+                        </label>
+                        {f.helpText && (
+                          <p className="mt-1 pl-6 text-[11px] text-[#64748B]">{f.helpText}</p>
+                        )}
+                      </div>
                     );
                   }
                   return (
@@ -465,44 +541,55 @@ export function CrudManager<T extends { _id: string; published?: boolean; featur
                             placeholder={f.placeholder}
                             className={`${inputClass} ${f.type === 'rich-html' ? 'font-mono text-xs' : ''}`}
                           />
-                          {f.type === 'rich-html' && (
+                          {f.helpText ? (
+                            <p className="mt-1 text-[11px] text-[#64748B]">{f.helpText}</p>
+                          ) : f.type === 'rich-html' ? (
                             <p className="mt-1 text-[11px] text-[#64748B]">
-                              Basic HTML allowed (p, h2, h3, strong, em, ul, ol, li, a). Unsafe scripts are automatically stripped.
+                              Basic HTML allowed (p, h2, h3, strong, em, ul, ol, li, a). Unsafe code is removed automatically.
                             </p>
-                          )}
-                          {f.type === 'string-list' && (
+                          ) : f.type === 'string-list' ? (
                             <p className="mt-1 text-[11px] text-[#64748B]">
-                              One item per line (or comma-separated).
+                              Put one item per line (or separate with commas).
                             </p>
-                          )}
+                          ) : null}
                         </>
                       ) : f.type === 'select' ? (
-                        <select
-                          id={`field-${f.name}`}
-                          required={f.required}
-                          value={String(formState[f.name] ?? '')}
-                          onChange={(e) => updateField(f.name, e.target.value)}
-                          className={inputClass}
-                        >
-                          {(f.options || []).map((opt) => (
-                            <option key={opt.value} value={opt.value}>
-                              {opt.label}
-                            </option>
-                          ))}
-                        </select>
+                        <>
+                          <select
+                            id={`field-${f.name}`}
+                            required={f.required}
+                            value={String(formState[f.name] ?? '')}
+                            onChange={(e) => updateField(f.name, e.target.value)}
+                            className={inputClass}
+                          >
+                            {(f.options || []).map((opt) => (
+                              <option key={opt.value} value={opt.value}>
+                                {opt.label}
+                              </option>
+                            ))}
+                          </select>
+                          {f.helpText && (
+                            <p className="mt-1 text-[11px] text-[#64748B]">{f.helpText}</p>
+                          )}
+                        </>
                       ) : (
-                        <input
-                          id={`field-${f.name}`}
-                          type={f.type === 'number' ? 'number' : f.type === 'date' ? 'date' : 'text'}
-                          required={f.required}
-                          min={f.min}
-                          max={f.max}
-                          step={f.step}
-                          value={String(formState[f.name] ?? '')}
-                          onChange={(e) => updateField(f.name, e.target.value)}
-                          placeholder={f.placeholder}
-                          className={inputClass}
-                        />
+                        <>
+                          <input
+                            id={`field-${f.name}`}
+                            type={f.type === 'number' ? 'number' : f.type === 'date' ? 'date' : 'text'}
+                            required={f.required}
+                            min={f.min}
+                            max={f.max}
+                            step={f.step}
+                            value={String(formState[f.name] ?? '')}
+                            onChange={(e) => updateField(f.name, e.target.value)}
+                            placeholder={f.placeholder}
+                            className={inputClass}
+                          />
+                          {f.helpText && (
+                            <p className="mt-1 text-[11px] text-[#64748B]">{f.helpText}</p>
+                          )}
+                        </>
                       )}
                     </div>
                   );
@@ -515,18 +602,18 @@ export function CrudManager<T extends { _id: string; published?: boolean; featur
                 </p>
               )}
 
-              <div className="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+              <div className="pt-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] border-t border-slate-100 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 sm:gap-3">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 text-sm font-medium border border-slate-200 rounded-[10px] text-[#0F172A] hover:bg-slate-50"
+                  className="min-h-[44px] px-4 py-2 text-sm font-medium border border-slate-200 rounded-[10px] text-[#0F172A] hover:bg-slate-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex items-center gap-2 px-5 py-2 bg-[#D81B60] hover:bg-[#B0124D] disabled:opacity-60 text-white text-sm font-semibold rounded-[10px]"
+                  className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2 bg-[#D81B60] hover:bg-[#B0124D] disabled:opacity-60 text-white text-sm font-semibold rounded-[10px]"
                 >
                   {saving && <Loader2 className="w-4 h-4 animate-spin" />}
                   {editingId ? 'Save Changes' : `Create ${itemLabel}`}

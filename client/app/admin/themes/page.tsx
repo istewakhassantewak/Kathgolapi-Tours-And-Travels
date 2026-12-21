@@ -4,14 +4,15 @@ import { CrudManager, type FieldConfig } from '@/components/admin/CrudManager';
 import type { Theme } from '@/lib/types';
 
 const FIELDS: FieldConfig[] = [
-  { name: 'name', label: 'Theme Name', type: 'text', required: true, span: 'half' },
-  { name: 'slug', label: 'Slug', type: 'text', required: true, autoSlugFrom: 'name', span: 'half' },
+  { name: 'name', label: 'Theme Name', type: 'text', required: true, span: 'half', helpText: 'Travel style name (for example, Beach or Family).' },
+  { name: 'slug', label: 'Slug', type: 'text', required: true, autoSlugFrom: 'name', span: 'half', helpText: 'Web address ending, e.g., beach-tours.' },
   {
     name: 'iconName',
     label: 'Icon',
     type: 'select',
     defaultValue: 'Compass',
     span: 'half',
+    helpText: 'Small icon shown next to this travel style.',
     options: [
       { label: 'Compass', value: 'Compass' },
       { label: 'Waves', value: 'Waves' },
@@ -21,11 +22,11 @@ const FIELDS: FieldConfig[] = [
       { label: 'Sun', value: 'Sun' },
     ],
   },
-  { name: 'sortOrder', label: 'Sort Order', type: 'number', min: 0, defaultValue: 0, span: 'half' },
-  { name: 'description', label: 'Description', type: 'textarea', span: 'full' },
-  { name: 'image', label: 'Theme Image', type: 'image', folder: 'themes', span: 'full' },
-  { name: 'published', label: 'Published', type: 'checkbox', span: 'half' },
-  { name: 'featured', label: 'Featured on Homepage', type: 'checkbox', span: 'half' },
+  { name: 'sortOrder', label: 'Sort Order', type: 'number', min: 0, defaultValue: 0, span: 'half', helpText: 'Smaller numbers show first.' },
+  { name: 'description', label: 'Description', type: 'textarea', span: 'full', helpText: 'Short summary explaining what kinds of trips fit this style.' },
+  { name: 'image', label: 'Theme Image', type: 'image', folder: 'themes', span: 'full', helpText: 'Cover photo for this theme page. JPG, PNG, or WebP (max 5 MB).' },
+  { name: 'published', label: 'Published', type: 'checkbox', span: 'half', helpText: 'Turn on so visitors can browse this travel style.' },
+  { name: 'featured', label: 'Featured on Homepage', type: 'checkbox', span: 'half', helpText: 'Highlight this theme on the homepage.' },
 ];
 
 export default function AdminThemesPage() {

@@ -42,8 +42,16 @@ export default async function BlogsPage({
 
         {posts.length === 0 ? (
           <EmptyState
-            title="No articles published yet"
-            description="Travel guides and stories will appear here once published from the admin panel."
+            title="Stories and guides coming soon"
+            description="We are writing fresh travel tips and itineraries for your next trip. Check back soon or browse our tour packages."
+            action={
+              <Link
+                href="/packages"
+                className="inline-block px-5 py-2.5 bg-[#12306B] hover:bg-[#0C2250] text-white text-sm font-semibold rounded-[10px]"
+              >
+                Browse Packages
+              </Link>
+            }
           />
         ) : (
           <>
@@ -100,11 +108,11 @@ export default async function BlogsPage({
             </div>
 
             {totalPages > 1 && (
-              <div className="mt-10 flex items-center justify-center gap-2">
+              <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
                 {page > 1 && (
                   <Link
                     href={`/blogs?page=${page - 1}`}
-                    className="px-4 py-2 text-sm font-medium bg-white border border-slate-200 rounded-[10px] text-[#12306B] hover:border-[#2B6CB0]"
+                    className="min-h-[44px] inline-flex items-center px-4 py-2 text-sm font-medium bg-white border border-slate-200 rounded-[10px] text-[#12306B] hover:border-[#2B6CB0]"
                   >
                     Previous
                   </Link>
@@ -115,7 +123,7 @@ export default async function BlogsPage({
                 {page < totalPages && (
                   <Link
                     href={`/blogs?page=${page + 1}`}
-                    className="px-4 py-2 text-sm font-medium bg-white border border-slate-200 rounded-[10px] text-[#12306B] hover:border-[#2B6CB0]"
+                    className="min-h-[44px] inline-flex items-center px-4 py-2 text-sm font-medium bg-white border border-slate-200 rounded-[10px] text-[#12306B] hover:border-[#2B6CB0]"
                   >
                     Next
                   </Link>
