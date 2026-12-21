@@ -31,6 +31,7 @@ export interface FieldConfig {
   min?: number;
   max?: number;
   step?: number;
+  allowEmpty?: boolean;
   span?: 'full' | 'half';
   autoSlugFrom?: string;
   helpText?: string;
@@ -102,7 +103,11 @@ export function CrudManager<T extends { _id: string; published?: boolean; featur
         } else if (f.type === 'checkbox') {
           next[f.name] = typeof raw === 'boolean' ? raw : Boolean(f.defaultValue);
         } else if (f.type === 'number') {
-          next[f.name] = typeof raw === 'number' ? raw : Number(f.defaultValue ?? 0);
+          if (f.allowEmpty) {
+            next[f.name] = typeof raw === 'number' ? raw : '';
+          } else {
+            next[f.name] = typeof raw === 'number' ? raw : Number(f.defaultValue ?? 0);
+          }
         } else if (f.type === 'date') {
           next[f.name] = typeof raw === 'string' && raw ? raw.slice(0, 10) : '';
         } else {
@@ -177,7 +182,7 @@ export function CrudManager<T extends { _id: string; published?: boolean; featur
       if (!slugTouched) {
         const slugField = fields.find((f) => f.autoSlugFrom === name);
         if (slugField && typeof value === 'string') {
-          next[slugField.name] = slugify(value);
+          next[slugField.name] = slugify(value, endpoint);
         }
       }
       return next;
@@ -193,7 +198,11 @@ export function CrudManager<T extends { _id: string; published?: boolean; featur
     for (const f of fields) {
       const val = formState[f.name];
       if (f.type === 'number') {
-        payload[f.name] = Number(val) || 0;
+        if (f.allowEmpty && (val === '' || val === null || val === undefined)) {
+          payload[f.name] = null;
+        } else {
+          payload[f.name] = Number(val) || 0;
+        }
       } else if (f.type === 'checkbox') {
         payload[f.name] = Boolean(val);
       } else if (f.type === 'image') {

@@ -4,6 +4,7 @@ import { isDatabaseReady } from '../config/db.js';
 import { DEFAULT_OFFICE_ADDRESS, env, isCloudinaryConfigured, isFirebaseConfigured } from '../config/env.js';
 import { ensureUploadDirWritable } from '../config/storage.js';
 import {
+  Airline,
   Banner,
   Blog,
   Destination,
@@ -12,20 +13,34 @@ import {
   MonthlyGuide,
   Operator,
   Package,
+  PopularRoute,
+  Service,
   SiteSettings,
   Stat,
   Theme,
 } from '../models/index.js';
 import { optionalAuth } from '../middleware/auth.js';
 import { enquiryLimiter, verifyPublicFormProtection } from '../middleware/security.js';
-import { escapeRegex, parsePagination, stripPlainText } from '../utils/sanitize.js';
-import { createLeadSchema } from '../utils/validators.js';
+import { sendNewLeadNotification } from '../utils/mailer.js';
+import { activeBannerFilter, escapeRegex, parsePagination, stripPlainText } from '../utils/sanitize.js';
+import {
+  airTicketDetailsSchema,
+  createLeadSchema,
+  hajjUmrahDetailsSchema,
+  studentVisaDetailsSchema,
+} from '../utils/validators.js';
 
 const router = Router();
 
 async function getSettingsDoc() {
   const existing = await SiteSettings.findOne({ key: 'main' }).lean();
-  if (existing) return existing;
+  if (existing) {
+    return {
+      ...existing,
+      contactPhone2: existing.contactPhone2 || '',
+      whatsappNumber2: existing.whatsappNumber2 || '',
+    };
+  }
   return {
     brandName: 'Kathgolapi Tours and Travels',
     logo: { url: '', publicId: '' },
@@ -34,9 +49,11 @@ async function getSettingsDoc() {
     heroImage: { url: '', publicId: '' },
     contactEmail: '',
     contactPhone: '',
+    contactPhone2: '',
     contactAddress: DEFAULT_OFFICE_ADDRESS,
     officeHours: '',
     whatsappNumber: '',
+    whatsappNumber2: '',
     facebookUrl: '',
     instagramUrl: '',
     youtubeUrl: '',
@@ -67,11 +84,30 @@ router.get('/public/settings', async (_req, res, next) => {
   }
 });
 
+router.get('/public/navigation', async (_req, res, next) => {
+  try {
+    const [settings, services, operators, blogs] = await Promise.all([
+      getSettingsDoc(),
+      Service.countDocuments({ published: true }),
+      Operator.countDocuments({ published: true }),
+      Blog.countDocuments({ published: true }),
+    ]);
+    res.json({
+      settings,
+      counts: { services, operators, blogs },
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
 router.get('/public/home', async (_req, res, next) => {
   try {
     const [
       settings,
       stats,
+      services,
+      airTicketService,
       domesticPackages,
       internationalPackages,
       operators,
@@ -85,6 +121,8 @@ router.get('/public/home', async (_req, res, next) => {
     ] = await Promise.all([
       getSettingsDoc(),
       Stat.find({ published: true }).sort({ sortOrder: 1, createdAt: 1 }).limit(8).lean(),
+      Service.find({ published: true }).sort({ sortOrder: 1, featured: -1, createdAt: -1 }).limit(8).lean(),
+      Service.findOne({ published: true, type: 'air-ticket' }).sort({ sortOrder: 1, featured: -1 }).select('slug').lean(),
       Package.find({ published: true, scope: 'domestic' }).sort({ featured: -1, createdAt: -1 }).limit(4).lean(),
       Package.find({ published: true, scope: 'international' }).sort({ featured: -1, createdAt: -1 }).limit(4).lean(),
       Operator.find({ published: true }).sort({ featured: -1, rating: -1 }).limit(4).lean(),
@@ -92,7 +130,7 @@ router.get('/public/home', async (_req, res, next) => {
       Destination.find({ published: true, scope: 'international' }).sort({ featured: -1, createdAt: -1 }).limit(4).lean(),
       Theme.find({ published: true }).sort({ sortOrder: 1, createdAt: 1 }).limit(6).lean(),
       MonthlyGuide.find({ published: true }).sort({ sortOrder: 1 }).limit(12).lean(),
-      Banner.find({ published: true }).sort({ sortOrder: 1, createdAt: -1 }).limit(2).lean(),
+      Banner.find(activeBannerFilter()).sort({ sortOrder: 1, createdAt: -1 }).limit(4).lean(),
       Blog.find({ published: true }).sort({ featured: -1, publishedAt: -1, createdAt: -1 }).limit(4).lean(),
       Faq.find({ published: true }).sort({ sortOrder: 1, createdAt: 1 }).limit(12).lean(),
     ]);
@@ -100,6 +138,8 @@ router.get('/public/home', async (_req, res, next) => {
     res.json({
       settings,
       stats,
+      services,
+      airTicketServiceSlug: airTicketService?.slug || '',
       domesticPackages,
       internationalPackages,
       operators,
@@ -124,11 +164,16 @@ router.get('/public/packages', async (req, res, next) => {
     if (req.query.scope === 'domestic' || req.query.scope === 'international') {
       filter.scope = req.query.scope;
     }
+    if (['tour', 'hajj', 'umrah'].includes(String(req.query.packageType))) {
+      filter.packageType = String(req.query.packageType);
+    }
     if (typeof req.query.category === 'string' && req.query.category.trim()) {
       filter.categorySlug = req.query.category.trim().toLowerCase();
     }
+    const andClauses = [];
     if (typeof req.query.destination === 'string' && req.query.destination.trim()) {
-      filter.destinationSlug = req.query.destination.trim().toLowerCase();
+      const destSlug = req.query.destination.trim().toLowerCase();
+      andClauses.push({ $or: [{ destinationSlug: destSlug }, { destinationSlugs: destSlug }] });
     }
     if (typeof req.query.operator === 'string' && req.query.operator.trim()) {
       filter.operatorSlug = req.query.operator.trim().toLowerCase();
@@ -149,8 +194,11 @@ router.get('/public/packages', async (req, res, next) => {
     }
     if (typeof req.query.q === 'string' && req.query.q.trim()) {
       const rx = new RegExp(escapeRegex(req.query.q.trim().slice(0, 80)), 'i');
-      filter.$or = [{ title: rx }, { route: rx }, { destinationName: rx }, { categoryName: rx }];
+      andClauses.push({
+        $or: [{ title: rx }, { route: rx }, { destinationName: rx }, { destinationNames: rx }, { categoryName: rx }],
+      });
     }
+    if (andClauses.length > 0) filter.$and = andClauses;
 
     let sort = { featured: -1, createdAt: -1 };
     if (req.query.sort === 'price_asc') sort = { priceFrom: 1 };
@@ -195,7 +243,12 @@ router.get('/public/destinations/:slug', async (req, res, next) => {
   try {
     const item = await Destination.findOne({ slug: req.params.slug.toLowerCase(), published: true }).lean();
     if (!item) return res.status(404).json({ error: 'Destination not found.' });
-    const packages = await Package.find({ destinationSlug: item.slug, published: true }).limit(24).lean();
+    const packages = await Package.find({
+      published: true,
+      $or: [{ destinationSlug: item.slug }, { destinationSlugs: item.slug }],
+    })
+      .limit(24)
+      .lean();
     res.json({ ...item, packages });
   } catch (err) {
     next(err);
@@ -280,7 +333,55 @@ router.get('/public/monthly-guides', async (_req, res, next) => {
 
 router.get('/public/banners', async (_req, res, next) => {
   try {
-    const items = await Banner.find({ published: true }).sort({ sortOrder: 1 }).limit(10).lean();
+    const items = await Banner.find(activeBannerFilter()).sort({ sortOrder: 1 }).limit(10).lean();
+    res.json({ items });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/public/services', async (req, res, next) => {
+  try {
+    const filter = { published: true };
+    if (['air-ticket', 'hajj', 'umrah', 'student-visa', 'other'].includes(String(req.query.type))) {
+      filter.type = String(req.query.type);
+    }
+    const items = await Service.find(filter).sort({ sortOrder: 1, createdAt: -1 }).limit(50).lean();
+    res.json({ items });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/public/services/:slug', async (req, res, next) => {
+  try {
+    const item = await Service.findOne({ slug: req.params.slug.toLowerCase(), published: true }).lean();
+    if (!item) return res.status(404).json({ error: 'Service not found.' });
+    if (item.type === 'air-ticket') {
+      const [popularRoutes, airlines] = await Promise.all([
+        PopularRoute.find({ published: true }).sort({ sortOrder: 1, createdAt: -1 }).limit(40).lean(),
+        Airline.find({ published: true }).sort({ sortOrder: 1, name: 1 }).limit(40).lean(),
+      ]);
+      return res.json({ ...item, popularRoutes, airlines });
+    }
+    res.json(item);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/public/popular-routes', async (_req, res, next) => {
+  try {
+    const items = await PopularRoute.find({ published: true }).sort({ sortOrder: 1, createdAt: -1 }).limit(50).lean();
+    res.json({ items });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/public/airlines', async (_req, res, next) => {
+  try {
+    const items = await Airline.find({ published: true }).sort({ sortOrder: 1, name: 1 }).limit(50).lean();
     res.json({ items });
   } catch (err) {
     next(err);
@@ -307,18 +408,58 @@ router.get('/public/stats', async (_req, res, next) => {
 
 router.get('/public/sitemap-data', async (_req, res, next) => {
   try {
-    const [packages, destinations, themes, operators, blogs] = await Promise.all([
+    const [packages, destinations, themes, operators, blogs, services] = await Promise.all([
       Package.find({ published: true }).select('slug updatedAt').lean(),
       Destination.find({ published: true }).select('slug updatedAt').lean(),
       Theme.find({ published: true }).select('slug updatedAt').lean(),
       Operator.find({ published: true }).select('slug updatedAt').lean(),
       Blog.find({ published: true }).select('slug updatedAt').lean(),
+      Service.find({ published: true }).select('slug updatedAt').lean(),
     ]);
-    res.json({ packages, destinations, themes, operators, blogs });
+    res.json({ packages, destinations, themes, operators, blogs, services });
   } catch (err) {
     next(err);
   }
 });
+
+function sanitizeLeadDetails(serviceType, rawDetails) {
+  const input = rawDetails && typeof rawDetails === 'object' ? rawDetails : {};
+  if (serviceType === 'air-ticket') {
+    const p = airTicketDetailsSchema.parse(input);
+    return {
+      from: stripPlainText(p.from),
+      to: stripPlainText(p.to),
+      tripType: p.tripType,
+      departureDate: stripPlainText(p.departureDate),
+      returnDate: p.tripType === 'round-trip' ? stripPlainText(p.returnDate) : '',
+      adults: p.adults,
+      children: p.children,
+      infants: p.infants,
+      cabinClass: p.cabinClass,
+      preferredAirline: stripPlainText(p.preferredAirline),
+    };
+  }
+  if (serviceType === 'hajj' || serviceType === 'umrah') {
+    const p = hajjUmrahDetailsSchema.parse(input);
+    return {
+      travelMonth: stripPlainText(p.travelMonth),
+      pilgrims: p.pilgrims,
+      hotelPreference: stripPlainText(p.hotelPreference),
+      roomSharing: stripPlainText(p.roomSharing),
+    };
+  }
+  if (serviceType === 'student-visa') {
+    const p = studentVisaDetailsSchema.parse(input);
+    return {
+      preferredCountry: stripPlainText(p.preferredCountry),
+      lastEducation: stripPlainText(p.lastEducation),
+      passingYear: stripPlainText(p.passingYear),
+      englishTestScore: stripPlainText(p.englishTestScore),
+      intake: stripPlainText(p.intake),
+    };
+  }
+  return {};
+}
 
 router.post(
   '/public/leads',
@@ -335,23 +476,40 @@ router.post(
         });
       }
 
-      const { honeypot: _h, captchaToken: _c, ...data } = parsed.data;
+      const { honeypot: _h, captchaToken: _c, details: rawDetails, ...data } = parsed.data;
+      const cleanDetails = sanitizeLeadDetails(data.serviceType, rawDetails);
+      const travelersCount =
+        data.serviceType === 'air-ticket'
+          ? Math.max(1, (cleanDetails.adults || 1) + (cleanDetails.children || 0) + (cleanDetails.infants || 0))
+          : data.serviceType === 'hajj' || data.serviceType === 'umrah'
+            ? Math.max(1, cleanDetails.pilgrims || data.travelers || 1)
+            : data.travelers;
+
       const lead = await Lead.create({
         userId: req.user?.firebaseUid || null,
         fullName: stripPlainText(data.fullName),
-        email: data.email.toLowerCase(),
+        email: data.email ? data.email.toLowerCase() : '',
         phone: stripPlainText(data.phone),
+        serviceType: data.serviceType,
+        serviceTitle: stripPlainText(data.serviceTitle),
+        serviceSlug: stripPlainText(data.serviceSlug),
         destination: stripPlainText(data.destination),
         packageTitle: stripPlainText(data.packageTitle),
         packageSlug: stripPlainText(data.packageSlug),
         travelDate: stripPlainText(data.travelDate),
         duration: stripPlainText(data.duration),
-        travelers: data.travelers,
+        travelers: travelersCount,
         budget: stripPlainText(data.budget),
+        details: cleanDetails,
         message: stripPlainText(data.message),
         source: stripPlainText(data.source || 'website'),
         status: 'new',
       });
+
+      // Non-blocking SMTP notification — mail failures never lose the saved enquiry
+      getSettingsDoc()
+        .then((s) => sendNewLeadNotification(lead.toObject ? lead.toObject() : lead, s?.contactEmail || ''))
+        .catch(() => {});
 
       res.status(201).json({
         ok: true,

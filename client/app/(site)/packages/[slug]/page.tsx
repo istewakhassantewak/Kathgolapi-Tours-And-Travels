@@ -4,7 +4,16 @@ import { notFound } from 'next/navigation';
 import { Check, Clock, Globe2, MapPin, ShieldCheck, Star, Tag, Wallet, X } from 'lucide-react';
 import { EnquiryForm } from '@/components/EnquiryForm';
 import { SafeNextImage } from '@/components/ui';
-import { apiGet, assetUrl, formatBDT, formatNumber, sanitizeDisplayHtml, SITE_URL } from '@/lib/api';
+import {
+  apiGet,
+  assetUrl,
+  formatBDT,
+  formatNumber,
+  getPackageDestinationLabel,
+  PACKAGE_TYPE_LABELS,
+  sanitizeDisplayHtml,
+  SITE_URL,
+} from '@/lib/api';
 import type { TourPackage } from '@/lib/types';
 
 export const revalidate = 60;
@@ -36,6 +45,9 @@ export default async function PackageDetailPage({
   const { slug } = await params;
   const pkg = await apiGet<TourPackage>(`/api/public/packages/${encodeURIComponent(slug)}`, 60);
   if (!pkg) notFound();
+  const destLabel = getPackageDestinationLabel(pkg);
+  const showTypeBadge = pkg.packageType && pkg.packageType !== 'tour';
+  const enquiryType = pkg.packageType === 'hajj' || pkg.packageType === 'umrah' ? pkg.packageType : 'tour';
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -60,9 +72,16 @@ export default async function PackageDetailPage({
             <div className="bg-white rounded-[16px] overflow-hidden shadow-[0_4px_20px_rgba(18,48,107,0.08)]">
               <div className="aspect-[16/9] relative bg-[#F5F8FC]">
                 <SafeNextImage src={pkg.coverImage?.url} alt={pkg.title} className="w-full h-full" sizes="(max-width: 1024px) 100vw, 66vw" priority />
-                <span className="absolute top-4 left-4 bg-[#12306B] text-white text-xs font-semibold px-3.5 py-1.5 rounded-[8px] tabular-nums">
-                  {pkg.days} Days / {pkg.nights} Nights
-                </span>
+                <div className="absolute top-4 left-4 flex flex-wrap items-center gap-2">
+                  <span className="bg-[#12306B] text-white text-xs font-semibold px-3.5 py-1.5 rounded-[8px] tabular-nums">
+                    {pkg.days} Days / {pkg.nights} Nights
+                  </span>
+                  {showTypeBadge && (
+                    <span className="bg-[#C8921F] text-white text-xs font-semibold px-3 py-1.5 rounded-[8px]">
+                      {PACKAGE_TYPE_LABELS[pkg.packageType || 'tour'] || pkg.packageType}
+                    </span>
+                  )}
+                </div>
               </div>
 
               {pkg.gallery?.length > 0 && (
@@ -128,12 +147,12 @@ export default async function PackageDetailPage({
                         </dd>
                       </div>
                     </div>
-                    {pkg.destinationName && (
+                    {destLabel && (
                       <div className="flex items-start gap-2.5">
                         <MapPin className="w-4 h-4 text-[#2B6CB0] mt-0.5 shrink-0" />
                         <div>
                           <dt className="text-[11px] font-medium text-[#64748B]">Destination</dt>
-                          <dd className="font-semibold text-[#0F172A]">{pkg.destinationName}</dd>
+                          <dd className="font-semibold text-[#0F172A]">{destLabel}</dd>
                         </div>
                       </div>
                     )}
@@ -241,9 +260,10 @@ export default async function PackageDetailPage({
             <h2 className="font-display text-base font-bold text-[#12306B] mb-4">Ask About This Trip</h2>
             <EnquiryForm
               compact
-              defaultDestination={pkg.destinationName}
+              defaultDestination={destLabel}
               defaultPackageTitle={pkg.title}
               defaultPackageSlug={pkg.slug}
+              defaultServiceType={enquiryType}
               source="package-detail"
             />
           </aside>

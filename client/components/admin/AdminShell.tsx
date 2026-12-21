@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   BarChart3,
   BookOpen,
+  Briefcase,
   Building2,
   CalendarDays,
   ExternalLink,
@@ -19,6 +20,8 @@ import {
   MapPin,
   Menu,
   Package,
+  Plane,
+  Route,
   Settings,
   Tags,
   Users,
@@ -29,6 +32,9 @@ import { useAuth } from '@/context/AuthContext';
 const NAV_ITEMS = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/admin/packages', label: 'Packages', icon: Package },
+  { href: '/admin/services', label: 'Services', icon: Briefcase },
+  { href: '/admin/popular-routes', label: 'Popular Routes', icon: Route },
+  { href: '/admin/airlines', label: 'Airlines', icon: Plane },
   { href: '/admin/destinations', label: 'Destinations', icon: MapPin },
   { href: '/admin/themes', label: 'Themes', icon: Tags },
   { href: '/admin/operators', label: 'Operators', icon: Building2 },

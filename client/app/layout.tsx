@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Poppins } from 'next/font/google';
+import { Hind_Siliguri, Inter, Poppins } from 'next/font/google';
 import { AuthProvider } from '@/context/AuthContext';
 import { ToastContainer } from '@/components/ui';
 import { DEFAULT_OFFICE_ADDRESS, SITE_URL } from '@/lib/api';
@@ -16,6 +16,13 @@ const inter = Inter({
   subsets: ['latin'],
   weight: ['400', '500', '600'],
   variable: '--font-inter',
+  display: 'swap',
+});
+
+const hindSiliguri = Hind_Siliguri({
+  subsets: ['bengali', 'latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-hind-siliguri',
   display: 'swap',
 });
 
@@ -73,7 +80,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   };
 
   return (
-    <html lang="en" className={`${poppins.variable} ${inter.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${poppins.variable} ${inter.variable} ${hindSiliguri.variable}`} suppressHydrationWarning>
       <body className="bg-white text-[#0F172A] antialiased min-h-screen flex flex-col" suppressHydrationWarning>
         <a
           href="#main-content"

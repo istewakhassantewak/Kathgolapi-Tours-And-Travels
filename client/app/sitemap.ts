@@ -14,6 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     '',
     '/packages',
+    '/services',
     '/destinations',
     '/themes',
     '/operators',
@@ -33,6 +34,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (!res.ok) return staticRoutes;
     const data = (await res.json()) as {
       packages?: SitemapEntry[];
+      services?: SitemapEntry[];
       destinations?: SitemapEntry[];
       themes?: SitemapEntry[];
       operators?: SitemapEntry[];
@@ -49,6 +51,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     return [
       ...staticRoutes,
       ...mapEntries(data.packages, '/packages', 0.9),
+      ...mapEntries(data.services, '/services', 0.9),
       ...mapEntries(data.destinations, '/destinations', 0.85),
       ...mapEntries(data.themes, '/themes', 0.75),
       ...mapEntries(data.operators, '/operators', 0.7),

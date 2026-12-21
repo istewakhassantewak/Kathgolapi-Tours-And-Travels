@@ -27,8 +27,11 @@ const packageSchema = new Schema(
     slug: { type: String, required: true, unique: true, lowercase: true, trim: true, index: true },
     route: { type: String, default: '', trim: true, maxlength: 220 },
     scope: { type: String, enum: ['domestic', 'international'], required: true, index: true },
+    packageType: { type: String, enum: ['tour', 'hajj', 'umrah'], default: 'tour', index: true },
     destinationSlug: { type: String, default: '', lowercase: true, trim: true, index: true },
     destinationName: { type: String, default: '', trim: true, maxlength: 120 },
+    destinationSlugs: { type: [String], default: [], index: true },
+    destinationNames: { type: [String], default: [] },
     categorySlug: { type: String, default: '', lowercase: true, trim: true, index: true },
     categoryName: { type: String, default: '', trim: true, maxlength: 120 },
     operatorSlug: { type: String, default: '', lowercase: true, trim: true, index: true },
@@ -138,9 +141,58 @@ const bannerSchema = new Schema(
     ctaLabel: { type: String, default: '', trim: true, maxlength: 60 },
     ctaHref: { type: String, default: '', trim: true, maxlength: 240 },
     image: { type: ImageAssetSchema, default: () => ({}) },
+    startDate: { type: Date, default: null },
+    endDate: { type: Date, default: null },
     sortOrder: { type: Number, default: 0, index: true },
     published: { type: Boolean, default: false, index: true },
     featured: { type: Boolean, default: false },
+  },
+  { timestamps: true }
+);
+
+const serviceSchema = new Schema(
+  {
+    title: { type: String, required: true, trim: true, maxlength: 140 },
+    slug: { type: String, required: true, unique: true, lowercase: true, trim: true, index: true },
+    type: {
+      type: String,
+      enum: ['air-ticket', 'hajj', 'umrah', 'student-visa', 'other'],
+      default: 'other',
+      index: true,
+    },
+    summary: { type: String, default: '', trim: true, maxlength: 800 },
+    contentHtml: { type: String, default: '', maxlength: 30000 },
+    features: { type: [String], default: [] },
+    requiredDocuments: { type: [String], default: [] },
+    coverImage: { type: ImageAssetSchema, default: () => ({}) },
+    priceFrom: { type: Number, default: null, min: 0, max: 10000000 },
+    sortOrder: { type: Number, default: 0, index: true },
+    published: { type: Boolean, default: false, index: true },
+    featured: { type: Boolean, default: false, index: true },
+  },
+  { timestamps: true }
+);
+
+const popularRouteSchema = new Schema(
+  {
+    from: { type: String, required: true, trim: true, maxlength: 100 },
+    to: { type: String, required: true, trim: true, maxlength: 100 },
+    slug: { type: String, required: true, unique: true, lowercase: true, trim: true, index: true },
+    scope: { type: String, enum: ['domestic', 'international'], default: 'international', index: true },
+    fare: { type: Number, default: null, min: 0, max: 10000000 },
+    sortOrder: { type: Number, default: 0, index: true },
+    published: { type: Boolean, default: false, index: true },
+  },
+  { timestamps: true }
+);
+
+const airlineSchema = new Schema(
+  {
+    name: { type: String, required: true, trim: true, maxlength: 120 },
+    slug: { type: String, required: true, unique: true, lowercase: true, trim: true, index: true },
+    logo: { type: ImageAssetSchema, default: () => ({}) },
+    sortOrder: { type: Number, default: 0, index: true },
+    published: { type: Boolean, default: false, index: true },
   },
   { timestamps: true }
 );
@@ -202,8 +254,16 @@ const leadSchema = new Schema(
   {
     userId: { type: String, default: null, index: true },
     fullName: { type: String, required: true, trim: true, maxlength: 120 },
-    email: { type: String, required: true, lowercase: true, trim: true, maxlength: 180, index: true },
+    email: { type: String, default: '', lowercase: true, trim: true, maxlength: 180, index: true },
     phone: { type: String, required: true, trim: true, maxlength: 40 },
+    serviceType: {
+      type: String,
+      enum: ['tour', 'air-ticket', 'hajj', 'umrah', 'student-visa', 'other'],
+      default: 'tour',
+      index: true,
+    },
+    serviceTitle: { type: String, default: '', trim: true, maxlength: 160 },
+    serviceSlug: { type: String, default: '', trim: true, maxlength: 160 },
     destination: { type: String, default: '', trim: true, maxlength: 160 },
     packageTitle: { type: String, default: '', trim: true, maxlength: 160 },
     packageSlug: { type: String, default: '', trim: true, maxlength: 160 },
@@ -211,6 +271,8 @@ const leadSchema = new Schema(
     duration: { type: String, default: '', trim: true, maxlength: 40 },
     travelers: { type: Number, default: 1, min: 1, max: 200 },
     budget: { type: String, default: '', trim: true, maxlength: 80 },
+    details: { type: Schema.Types.Mixed, default: {} },
+    internalNotes: { type: String, default: '', trim: true, maxlength: 3000 },
     message: { type: String, default: '', trim: true, maxlength: 2000 },
     source: { type: String, default: 'website', trim: true, maxlength: 60 },
     status: { type: String, enum: ['new', 'contacted', 'closed'], default: 'new', index: true },
@@ -218,6 +280,7 @@ const leadSchema = new Schema(
   { timestamps: true }
 );
 leadSchema.index({ createdAt: -1 });
+leadSchema.index({ serviceType: 1, status: 1, createdAt: -1 });
 
 const userSchema = new Schema(
   {
@@ -244,9 +307,11 @@ const siteSettingsSchema = new Schema(
     heroImage: { type: ImageAssetSchema, default: () => ({}) },
     contactEmail: { type: String, default: '', trim: true, maxlength: 160 },
     contactPhone: { type: String, default: '', trim: true, maxlength: 60 },
+    contactPhone2: { type: String, default: '', trim: true, maxlength: 60 },
     contactAddress: { type: String, default: DEFAULT_OFFICE_ADDRESS, trim: true, maxlength: 300 },
     officeHours: { type: String, default: '', trim: true, maxlength: 140 },
     whatsappNumber: { type: String, default: '', trim: true, maxlength: 40 },
+    whatsappNumber2: { type: String, default: '', trim: true, maxlength: 40 },
     facebookUrl: { type: String, default: '', trim: true, maxlength: 240 },
     instagramUrl: { type: String, default: '', trim: true, maxlength: 240 },
     youtubeUrl: { type: String, default: '', trim: true, maxlength: 240 },
@@ -276,6 +341,9 @@ export const Theme = mongoose.models.Theme || mongoose.model('Theme', themeSchem
 export const Operator = mongoose.models.Operator || mongoose.model('Operator', operatorSchema);
 export const Blog = mongoose.models.Blog || mongoose.model('Blog', blogSchema);
 export const Banner = mongoose.models.Banner || mongoose.model('Banner', bannerSchema);
+export const Service = mongoose.models.Service || mongoose.model('Service', serviceSchema);
+export const PopularRoute = mongoose.models.PopularRoute || mongoose.model('PopularRoute', popularRouteSchema);
+export const Airline = mongoose.models.Airline || mongoose.model('Airline', airlineSchema);
 export const Faq = mongoose.models.Faq || mongoose.model('Faq', faqSchema);
 export const MonthlyGuide = mongoose.models.MonthlyGuide || mongoose.model('MonthlyGuide', monthlyGuideSchema);
 export const Stat = mongoose.models.Stat || mongoose.model('Stat', statSchema);

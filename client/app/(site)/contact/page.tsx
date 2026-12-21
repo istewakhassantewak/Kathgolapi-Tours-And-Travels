@@ -16,6 +16,7 @@ export default async function ContactPage() {
   const settings = (await apiGet<SiteSettings>('/api/public/settings', 60)) || EMPTY_SETTINGS;
   const address = settings.contactAddress || DEFAULT_OFFICE_ADDRESS;
   const whatsappClean = settings.whatsappNumber ? settings.whatsappNumber.replace(/[^\d]/g, '') : '';
+  const whatsappClean2 = settings.whatsappNumber2 ? settings.whatsappNumber2.replace(/[^\d]/g, '') : '';
 
   return (
     <div className="bg-[#F5F8FC] min-h-screen py-12 md:py-16">
@@ -38,14 +39,21 @@ export default async function ContactPage() {
               </div>
             </div>
 
-            {settings.contactPhone && (
+            {(settings.contactPhone || settings.contactPhone2) && (
               <div className="flex items-start gap-3 text-sm">
                 <Phone className="w-4 h-4 text-[#2B6CB0] mt-1 shrink-0" />
-                <div>
+                <div className="space-y-1">
                   <p className="text-xs font-semibold text-[#12306B] mb-0.5">Phone</p>
-                  <a href={`tel:${settings.contactPhone}`} className="text-[#64748B] hover:text-[#12306B]">
-                    {settings.contactPhone}
-                  </a>
+                  {settings.contactPhone && (
+                    <a href={`tel:${settings.contactPhone}`} className="block text-[#64748B] hover:text-[#12306B]">
+                      {settings.contactPhone}
+                    </a>
+                  )}
+                  {settings.contactPhone2 && (
+                    <a href={`tel:${settings.contactPhone2}`} className="block text-[#64748B] hover:text-[#12306B]">
+                      {settings.contactPhone2}
+                    </a>
+                  )}
                 </div>
               </div>
             )}
@@ -62,19 +70,31 @@ export default async function ContactPage() {
               </div>
             )}
 
-            {whatsappClean && (
+            {(whatsappClean || whatsappClean2) && (
               <div className="flex items-start gap-3 text-sm">
                 <MessageCircle className="w-4 h-4 text-[#16A34A] mt-1 shrink-0" />
-                <div>
+                <div className="space-y-1">
                   <p className="text-xs font-semibold text-[#12306B] mb-0.5">WhatsApp</p>
-                  <a
-                    href={`https://wa.me/${whatsappClean}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[#64748B] hover:text-[#16A34A]"
-                  >
-                    {settings.whatsappNumber}
-                  </a>
+                  {whatsappClean && (
+                    <a
+                      href={`https://wa.me/${whatsappClean}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block text-[#64748B] hover:text-[#16A34A]"
+                    >
+                      {settings.whatsappNumber}
+                    </a>
+                  )}
+                  {whatsappClean2 && (
+                    <a
+                      href={`https://wa.me/${whatsappClean2}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block text-[#64748B] hover:text-[#16A34A]"
+                    >
+                      {settings.whatsappNumber2}
+                    </a>
+                  )}
                 </div>
               </div>
             )}

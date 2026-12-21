@@ -4,13 +4,36 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Download, Eye, Loader2, Search, Trash2, X } from 'lucide-react';
 import { ConfirmModal, EmptyState } from '@/components/ui';
 import { useAuth } from '@/context/AuthContext';
-import { apiRequest } from '@/lib/api';
+import { apiRequest, API_URL, SERVICE_TYPE_LABELS } from '@/lib/api';
 import type { Lead, LeadStatus } from '@/lib/types';
 
 function csvCell(v: unknown): string {
-  const s = String(v ?? '').replace(/"/g, '""');
-  return `"${s}"`;
+  const raw = String(v ?? '');
+  const safe = /^[=+\-@\t\r]/.test(raw.trimStart()) ? `'${raw}` : raw;
+  return `"${safe.replace(/"/g, '""')}"`;
 }
+
+const DETAIL_LABELS: Record<string, string> = {
+  from: 'From',
+  to: 'To',
+  tripType: 'Trip Type',
+  departureDate: 'Departure Date',
+  returnDate: 'Return Date',
+  adults: 'Adults',
+  children: 'Children',
+  infants: 'Infants',
+  cabinClass: 'Cabin Class',
+  preferredAirline: 'Preferred Airline',
+  travelMonth: 'Travel Month',
+  pilgrims: 'Pilgrims',
+  hotelPreference: 'Hotel Preference',
+  roomSharing: 'Room Sharing',
+  preferredCountry: 'Preferred Country',
+  lastEducation: 'Last Education',
+  passingYear: 'Passing Year',
+  englishTestScore: 'English Test Score',
+  intake: 'Intake',
+};
 
 export default function AdminLeadsPage() {
   const { getIdToken, pushToast } = useAuth();
@@ -19,10 +42,14 @@ export default function AdminLeadsPage() {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [statusFilter, setStatusFilter] = useState('');
+  const [serviceTypeFilter, setServiceTypeFilter] = useState('');
   const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [activeLead, setActiveLead] = useState<Lead | null>(null);
+  const [notesDraft, setNotesDraft] = useState('');
+  const [savingNotes, setSavingNotes] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Lead | null>(null);
 
   const loadLeads = useCallback(async () => {
@@ -32,6 +59,7 @@ export default function AdminLeadsPage() {
       const token = await getIdToken(false);
       const params = new URLSearchParams({ page: String(page), limit: '20' });
       if (statusFilter) params.set('status', statusFilter);
+      if (serviceTypeFilter) params.set('serviceType', serviceTypeFilter);
       if (query.trim()) params.set('q', query.trim());
       const res = await apiRequest<{
         items: Lead[];
@@ -46,7 +74,7 @@ export default function AdminLeadsPage() {
     } finally {
       setLoading(false);
     }
-  }, [getIdToken, page, query, statusFilter]);
+  }, [getIdToken, page, query, serviceTypeFilter, statusFilter]);
 
   useEffect(() => {
     void loadLeads();
@@ -77,6 +105,33 @@ export default function AdminLeadsPage() {
     }
   };
 
+  const openLeadDetail = (lead: Lead) => {
+    setActiveLead(lead);
+    setNotesDraft(lead.internalNotes || '');
+  };
+
+  const handleSaveNotes = async () => {
+    if (!activeLead) return;
+    setSavingNotes(true);
+    try {
+      const token = await getIdToken(false);
+      const updated = await apiRequest<Lead>(
+        `/api/admin/leads/${activeLead._id}`,
+        { method: 'PATCH', body: JSON.stringify({ internalNotes: notesDraft }) },
+        token
+      );
+      setItems((prev) =>
+        prev.map((l) => (l._id === activeLead._id ? { ...l, internalNotes: updated.internalNotes ?? notesDraft } : l))
+      );
+      setActiveLead({ ...activeLead, internalNotes: updated.internalNotes ?? notesDraft });
+      pushToast('success', 'Internal notes saved.');
+    } catch (err) {
+      pushToast('error', err instanceof Error ? err.message : 'Could not save notes.');
+    } finally {
+      setSavingNotes(false);
+    }
+  };
+
   const handleDelete = async () => {
     if (!deleteTarget) return;
     try {
@@ -92,48 +147,77 @@ export default function AdminLeadsPage() {
     }
   };
 
-  const exportCsv = () => {
-    const header = [
-      'Date',
-      'Full Name',
-      'Email',
-      'Phone',
-      'Destination',
-      'Package',
-      'Travel Date',
-      'Duration',
-      'Travelers',
-      'Budget',
-      'Status',
-      'Message',
-    ];
-    const rows = items.map((l) =>
-      [
-        l.createdAt ? new Date(l.createdAt).toISOString() : '',
-        l.fullName,
-        l.email,
-        l.phone,
-        l.destination,
-        l.packageTitle,
-        l.travelDate,
-        l.duration,
-        l.travelers,
-        l.budget,
-        l.status,
-        l.message,
-      ]
-        .map(csvCell)
-        .join(',')
-    );
-    const blob = new Blob([[header.map(csvCell).join(','), ...rows].join('\n')], {
-      type: 'text/csv;charset=utf-8;',
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `kathgolapi-enquiries-page-${page}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+  const exportCsv = async () => {
+    setExporting(true);
+    try {
+      const token = await getIdToken(false);
+      const params = new URLSearchParams();
+      if (statusFilter) params.set('status', statusFilter);
+      if (serviceTypeFilter) params.set('serviceType', serviceTypeFilter);
+      if (query.trim()) params.set('q', query.trim());
+      const res = await fetch(`${API_URL}/api/admin/leads/export?${params.toString()}`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        cache: 'no-store',
+      });
+      if (!res.ok) throw new Error('Server export failed.');
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'kathgolapi-enquiries.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      pushToast('success', 'Enquiries exported.');
+    } catch {
+      // Safe local fallback with formula-injection neutralization
+      const header = [
+        'Date',
+        'Service Type',
+        'Full Name',
+        'Phone',
+        'Email',
+        'Service / Package',
+        'Destination',
+        'Travel Date',
+        'Duration',
+        'Travelers',
+        'Budget',
+        'Status',
+        'Message',
+        'Internal Notes',
+      ];
+      const rows = items.map((l) =>
+        [
+          l.createdAt ? new Date(l.createdAt).toISOString() : '',
+          l.serviceType || 'tour',
+          l.fullName,
+          l.phone,
+          l.email || '',
+          l.serviceTitle || l.packageTitle || '',
+          l.destination,
+          l.travelDate,
+          l.duration,
+          l.travelers,
+          l.budget,
+          l.status,
+          l.message,
+          l.internalNotes || '',
+        ]
+          .map(csvCell)
+          .join(',')
+      );
+      const blob = new Blob([`\uFEFF${[header.map(csvCell).join(','), ...rows].join('\r\n')}`], {
+        type: 'text/csv;charset=utf-8;',
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `kathgolapi-enquiries-page-${page}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } finally {
+      setExporting(false);
+    }
   };
 
   return (
@@ -147,16 +231,17 @@ export default function AdminLeadsPage() {
         </div>
         <button
           type="button"
-          onClick={exportCsv}
-          disabled={items.length === 0}
+          onClick={() => void exportCsv()}
+          disabled={items.length === 0 || exporting}
           className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#12306B] hover:bg-[#0C2250] disabled:opacity-50 text-white text-sm font-semibold rounded-[10px] shrink-0"
         >
-          <Download className="w-4 h-4" /> Export CSV
+          {exporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+          Export CSV
         </button>
       </div>
 
-      <div className="bg-white rounded-[14px] p-3.5 sm:p-4 shadow-[0_4px_20px_rgba(18,48,107,0.06)] flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
-        <div className="relative flex-1 sm:max-w-sm">
+      <div className="bg-white rounded-[14px] p-3.5 sm:p-4 shadow-[0_4px_20px_rgba(18,48,107,0.06)] flex flex-col lg:flex-row gap-3 lg:items-center justify-between">
+        <div className="relative flex-1 lg:max-w-sm">
           <Search className="w-4 h-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
@@ -165,12 +250,29 @@ export default function AdminLeadsPage() {
               setQuery(e.target.value);
               setPage(1);
             }}
-            placeholder="Search by name, email, destination..."
+            placeholder="Search name, phone, route, destination..."
             aria-label="Search enquiries"
             className="w-full min-h-[44px] pl-9 pr-3 py-2 text-base sm:text-sm bg-[#F5F8FC] border border-slate-200 rounded-[10px]"
           />
         </div>
-        <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3">
+        <div className="flex flex-wrap items-center justify-between lg:justify-end gap-3">
+          <select
+            value={serviceTypeFilter}
+            onChange={(e) => {
+              setServiceTypeFilter(e.target.value);
+              setPage(1);
+            }}
+            aria-label="Filter by service type"
+            className="min-h-[44px] flex-1 sm:flex-none px-3 py-2 text-base sm:text-sm bg-white border border-slate-200 rounded-[10px]"
+          >
+            <option value="">All Service Types</option>
+            <option value="tour">Tour Package</option>
+            <option value="air-ticket">Air Ticket</option>
+            <option value="hajj">Hajj</option>
+            <option value="umrah">Umrah</option>
+            <option value="student-visa">Student Visa</option>
+            <option value="other">Other Service</option>
+          </select>
           <select
             value={statusFilter}
             onChange={(e) => {
@@ -217,17 +319,26 @@ export default function AdminLeadsPage() {
             <div className="md:hidden divide-y divide-slate-100">
               {items.map((lead) => (
                 <div key={lead._id} className="p-4 space-y-3">
-                  <div>
-                    <p className="font-semibold text-[#12306B] text-base">{lead.fullName}</p>
-                    <p className="text-xs text-[#64748B] break-all">{lead.email}</p>
-                    <p className="text-xs text-[#64748B]">{lead.phone}</p>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-[#12306B] text-base">{lead.fullName}</p>
+                      <p className="text-xs text-[#64748B]">{lead.phone}</p>
+                      {lead.email && <p className="text-xs text-[#64748B] break-all">{lead.email}</p>}
+                    </div>
+                    <span className="shrink-0 px-2 py-0.5 rounded-[6px] text-[11px] font-semibold bg-[#E8F1FB] text-[#12306B]">
+                      {SERVICE_TYPE_LABELS[lead.serviceType || 'tour'] || 'Tour'}
+                    </span>
                   </div>
                   <dl className="grid grid-cols-2 gap-2 text-xs">
                     <div className="col-span-2">
-                      <dt className="text-[#64748B]">Trip / Package</dt>
+                      <dt className="text-[#64748B]">Request</dt>
                       <dd className="font-medium text-[#0F172A]">
-                        {lead.packageTitle || lead.destination || 'General Enquiry'}
-                        {lead.travelDate ? ` · ${lead.travelDate}` : ''}
+                        {lead.details?.from && lead.details?.to
+                          ? `${lead.details.from} → ${lead.details.to}`
+                          : lead.serviceTitle || lead.packageTitle || lead.destination || 'General Enquiry'}
+                        {lead.travelDate || lead.details?.departureDate
+                          ? ` · ${lead.details?.departureDate || lead.travelDate}`
+                          : ''}
                       </dd>
                     </div>
                     <div>
@@ -267,7 +378,7 @@ export default function AdminLeadsPage() {
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => setActiveLead(lead)}
+                      onClick={() => openLeadDetail(lead)}
                       className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 rounded-[10px] border border-slate-200 text-xs font-semibold text-[#12306B] hover:bg-[#E8F1FB]"
                     >
                       <Eye className="w-4 h-4 text-[#2B6CB0]" /> View
@@ -302,15 +413,22 @@ export default function AdminLeadsPage() {
                     <tr key={lead._id} className="hover:bg-[#F5F8FC]/60">
                       <td className="px-5 py-3.5">
                         <p className="font-semibold text-[#12306B]">{lead.fullName}</p>
-                        <p className="text-xs text-[#64748B]">{lead.email}</p>
                         <p className="text-xs text-[#64748B]">{lead.phone}</p>
+                        {lead.email && <p className="text-xs text-[#64748B]">{lead.email}</p>}
                       </td>
                       <td className="px-5 py-3.5">
+                        <span className="inline-block mb-1 px-2 py-0.5 rounded-[6px] text-[10px] font-semibold bg-[#E8F1FB] text-[#12306B]">
+                          {SERVICE_TYPE_LABELS[lead.serviceType || 'tour'] || 'Tour'}
+                        </span>
                         <p className="font-medium text-[#0F172A]">
-                          {lead.packageTitle || lead.destination || 'General Enquiry'}
+                          {lead.details?.from && lead.details?.to
+                            ? `${lead.details.from} → ${lead.details.to}`
+                            : lead.serviceTitle || lead.packageTitle || lead.destination || 'General Enquiry'}
                         </p>
-                        {lead.travelDate && (
-                          <p className="text-xs text-[#64748B]">Date: {lead.travelDate}</p>
+                        {(lead.details?.departureDate || lead.travelDate) && (
+                          <p className="text-xs text-[#64748B]">
+                            Date: {lead.details?.departureDate || lead.travelDate}
+                          </p>
                         )}
                       </td>
                       <td className="px-5 py-3.5 tabular-nums">{lead.travelers.toLocaleString('en-IN')}</td>
@@ -338,7 +456,7 @@ export default function AdminLeadsPage() {
                       <td className="px-5 py-3.5 text-right whitespace-nowrap">
                         <button
                           type="button"
-                          onClick={() => setActiveLead(lead)}
+                          onClick={() => openLeadDetail(lead)}
                           className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-[8px] text-[#2B6CB0] hover:bg-[#E8F1FB] mr-1"
                           aria-label="View enquiry"
                         >
@@ -401,8 +519,14 @@ export default function AdminLeadsPage() {
           >
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0">
+                <span className="inline-block mb-1 px-2 py-0.5 rounded-[6px] text-[11px] font-semibold bg-[#E8F1FB] text-[#12306B]">
+                  {SERVICE_TYPE_LABELS[activeLead.serviceType || 'tour'] || 'Tour'}
+                </span>
                 <h2 id="lead-modal-title" className="font-display text-lg font-bold text-[#12306B]">{activeLead.fullName}</h2>
-                <p className="text-xs text-[#64748B] break-all">{activeLead.email} · {activeLead.phone}</p>
+                <p className="text-xs text-[#64748B] break-all">
+                  {activeLead.phone}
+                  {activeLead.email ? ` · ${activeLead.email}` : ''}
+                </p>
               </div>
               <button
                 type="button"
@@ -414,6 +538,12 @@ export default function AdminLeadsPage() {
               </button>
             </div>
             <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3 text-sm bg-[#F5F8FC] rounded-[12px] p-4">
+              {activeLead.serviceTitle && (
+                <div className="min-[360px]:col-span-2">
+                  <p className="text-[11px] text-[#64748B]">Service</p>
+                  <p className="font-medium">{activeLead.serviceTitle}</p>
+                </div>
+              )}
               <div>
                 <p className="text-[11px] text-[#64748B]">Destination</p>
                 <p className="font-medium">{activeLead.destination || '—'}</p>
@@ -438,12 +568,43 @@ export default function AdminLeadsPage() {
                 <p className="text-[11px] text-[#64748B]">Budget</p>
                 <p className="font-medium">{activeLead.budget || '—'}</p>
               </div>
+              {activeLead.details &&
+                Object.entries(activeLead.details)
+                  .filter(([, v]) => v !== undefined && v !== null && String(v).trim() !== '')
+                  .map(([k, v]) => (
+                    <div key={k}>
+                      <p className="text-[11px] text-[#64748B]">{DETAIL_LABELS[k] || k}</p>
+                      <p className="font-medium break-words">{String(v)}</p>
+                    </div>
+                  ))}
             </div>
             <div>
               <p className="text-xs font-semibold text-[#12306B] mb-1">Message</p>
               <p className="text-base sm:text-sm text-[#0F172A] leading-relaxed whitespace-pre-line">
                 {activeLead.message || 'No additional message provided.'}
               </p>
+            </div>
+            <div className="pt-3 border-t border-slate-100 space-y-2.5">
+              <label htmlFor="lead-internal-notes" className="block text-xs font-semibold text-[#12306B]">
+                Internal Staff Notes (private)
+              </label>
+              <textarea
+                id="lead-internal-notes"
+                rows={3}
+                value={notesDraft}
+                onChange={(e) => setNotesDraft(e.target.value)}
+                placeholder="Add follow-up status, quoted fare, or staff notes..."
+                className="w-full min-h-[84px] px-3.5 py-2.5 text-base sm:text-sm bg-white border border-slate-200 rounded-[10px] focus:outline-none focus:ring-2 focus:ring-[#2B6CB0]/30 focus:border-[#2B6CB0]"
+              />
+              <button
+                type="button"
+                disabled={savingNotes}
+                onClick={() => void handleSaveNotes()}
+                className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#12306B] hover:bg-[#0C2250] disabled:opacity-60 text-white text-sm font-semibold rounded-[10px]"
+              >
+                {savingNotes && <Loader2 className="w-4 h-4 animate-spin" />}
+                Save Notes
+              </button>
             </div>
           </div>
         </div>

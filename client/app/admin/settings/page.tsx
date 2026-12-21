@@ -29,9 +29,11 @@ export default function AdminSettingsPage() {
             heroImage: normalizeImageAsset(data.heroImage),
             contactEmail: data.contactEmail || '',
             contactPhone: data.contactPhone || '',
+            contactPhone2: data.contactPhone2 || '',
             contactAddress: data.contactAddress || DEFAULT_OFFICE_ADDRESS,
             officeHours: data.officeHours || '',
             whatsappNumber: data.whatsappNumber || '',
+            whatsappNumber2: data.whatsappNumber2 || '',
             facebookUrl: data.facebookUrl || '',
             instagramUrl: data.instagramUrl || '',
             youtubeUrl: data.youtubeUrl || '',
@@ -64,9 +66,11 @@ export default function AdminSettingsPage() {
         heroImage: normalizeImageAsset(form.heroImage),
         contactEmail: form.contactEmail.trim(),
         contactPhone: form.contactPhone.trim(),
+        contactPhone2: (form.contactPhone2 || '').trim(),
         contactAddress: form.contactAddress.trim(),
         officeHours: form.officeHours.trim(),
         whatsappNumber: form.whatsappNumber.trim(),
+        whatsappNumber2: (form.whatsappNumber2 || '').trim(),
         facebookUrl: form.facebookUrl.trim(),
         instagramUrl: form.instagramUrl.trim(),
         youtubeUrl: form.youtubeUrl.trim(),
@@ -202,18 +206,29 @@ export default function AdminSettingsPage() {
             </p>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-[#12306B] mb-1.5">Contact Phone</label>
+            <label className="block text-xs font-semibold text-[#12306B] mb-1.5">Primary Phone</label>
             <input
               value={form.contactPhone}
               onChange={(e) => setForm((p) => ({ ...p, contactPhone: e.target.value }))}
               className={inputClass}
             />
             <p className="mt-1 text-[11px] text-[#64748B]">
-              Phone number visitors can call, e.g. +880 17XX-XXXXXX.
+              Main phone number visitors can call, e.g. +880 17XX-XXXXXX.
             </p>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-[#12306B] mb-1.5">WhatsApp Number</label>
+            <label className="block text-xs font-semibold text-[#12306B] mb-1.5">Second Phone (optional)</label>
+            <input
+              value={form.contactPhone2 || ''}
+              onChange={(e) => setForm((p) => ({ ...p, contactPhone2: e.target.value }))}
+              className={inputClass}
+            />
+            <p className="mt-1 text-[11px] text-[#64748B]">
+              Extra hotline shown in the footer, Contact page, and floating Call button.
+            </p>
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-[#12306B] mb-1.5">Primary WhatsApp Number</label>
             <input
               value={form.whatsappNumber}
               onChange={(e) => setForm((p) => ({ ...p, whatsappNumber: e.target.value }))}
@@ -221,6 +236,17 @@ export default function AdminSettingsPage() {
             />
             <p className="mt-1 text-[11px] text-[#64748B]">
               Include country code with no spaces, e.g. 88017XXXXXXXX, for the WhatsApp chat button.
+            </p>
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-[#12306B] mb-1.5">Second WhatsApp Number (optional)</label>
+            <input
+              value={form.whatsappNumber2 || ''}
+              onChange={(e) => setForm((p) => ({ ...p, whatsappNumber2: e.target.value }))}
+              className={inputClass}
+            />
+            <p className="mt-1 text-[11px] text-[#64748B]">
+              Optional second WhatsApp desk number with country code, e.g. 88018XXXXXXXX.
             </p>
           </div>
           <div>

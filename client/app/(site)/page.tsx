@@ -8,6 +8,8 @@ export default async function HomePage() {
   const data = (await apiGet<HomePayload>('/api/public/home', 60)) || {
     settings: EMPTY_SETTINGS,
     stats: [],
+    services: [],
+    airTicketServiceSlug: '',
     domesticPackages: [],
     internationalPackages: [],
     operators: [],

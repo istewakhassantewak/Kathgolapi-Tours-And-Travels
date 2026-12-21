@@ -14,6 +14,7 @@ import { deleteImageByPublicId } from '../config/cloudinary.js';
 import { requireAdmin } from '../middleware/auth.js';
 import { uploadLimiter } from '../middleware/security.js';
 import {
+  Airline,
   AuditLog,
   Banner,
   Blog,
@@ -23,19 +24,25 @@ import {
   MonthlyGuide,
   Operator,
   Package,
+  PopularRoute,
+  Service,
   SiteSettings,
   Stat,
   Theme,
   User,
 } from '../models/index.js';
 import {
+  csvSafeCell,
   escapeRegex,
   isValidObjectId,
+  makeSlug,
+  parseDhakaBoundaryDate,
   parsePagination,
   sanitizeRichText,
   writeAuditLog,
 } from '../utils/sanitize.js';
 import {
+  airlineSchema,
   bannerSchema,
   blogSchema,
   destinationSchema,
@@ -43,6 +50,8 @@ import {
   monthlyGuideSchema,
   operatorSchema,
   packageSchema,
+  popularRouteSchema,
+  serviceSchema,
   siteSettingsSchema,
   statSchema,
   themeSchema,
@@ -88,6 +97,9 @@ router.get('/dashboard', async (_req, res, next) => {
       operators,
       blogs,
       banners,
+      services,
+      popularRoutes,
+      airlines,
       faqs,
       monthlyGuides,
       stats,
@@ -103,6 +115,9 @@ router.get('/dashboard', async (_req, res, next) => {
       Operator.countDocuments(),
       Blog.countDocuments(),
       Banner.countDocuments(),
+      Service.countDocuments(),
+      PopularRoute.countDocuments(),
+      Airline.countDocuments(),
       Faq.countDocuments(),
       MonthlyGuide.countDocuments(),
       Stat.countDocuments(),
@@ -120,6 +135,9 @@ router.get('/dashboard', async (_req, res, next) => {
         operators,
         blogs,
         banners,
+        services,
+        popularRoutes,
+        airlines,
         faqs,
         monthlyGuides,
         stats,
@@ -215,7 +233,14 @@ function registerCrudRoutes(pathName, Model, schema, searchField, labelFn, sanit
 
   router.post(`/${pathName}`, async (req, res, next) => {
     try {
-      const parsed = schema.safeParse(req.body);
+      const body = req.body && typeof req.body === 'object' ? { ...req.body } : {};
+      if (!body.slug || !/^[a-z0-9-]{2,}$/.test(String(body.slug).trim().toLowerCase())) {
+        const source =
+          body.slug ||
+          (pathName === 'popular-routes' ? `${body.from || ''} to ${body.to || ''}` : body[searchField]);
+        body.slug = makeSlug(source, pathName);
+      }
+      const parsed = schema.safeParse(body);
       if (!parsed.success) {
         return res.status(400).json({
           error: 'Please check the form fields and try again.',
@@ -236,7 +261,14 @@ function registerCrudRoutes(pathName, Model, schema, searchField, labelFn, sanit
       if (!isValidObjectId(req.params.id)) {
         return res.status(400).json({ error: 'Invalid item ID.' });
       }
-      const parsed = schema.safeParse(req.body);
+      const body = req.body && typeof req.body === 'object' ? { ...req.body } : {};
+      if (!body.slug || !/^[a-z0-9-]{2,}$/.test(String(body.slug).trim().toLowerCase())) {
+        const source =
+          body.slug ||
+          (pathName === 'popular-routes' ? `${body.from || ''} to ${body.to || ''}` : body[searchField]);
+        body.slug = makeSlug(source, pathName);
+      }
+      const parsed = schema.safeParse(body);
       if (!parsed.success) {
         return res.status(400).json({
           error: 'Please check the form fields and try again.',
@@ -285,8 +317,39 @@ function registerCrudRoutes(pathName, Model, schema, searchField, labelFn, sanit
   });
 }
 
+function syncPackageDestinations(d) {
+  const slugs = Array.from(
+    new Set(
+      (Array.isArray(d.destinationSlugs) && d.destinationSlugs.length > 0
+        ? d.destinationSlugs
+        : d.destinationSlug
+          ? [d.destinationSlug]
+          : []
+      )
+        .map((s) => String(s || '').trim().toLowerCase())
+        .filter(Boolean)
+    )
+  );
+  const names = (
+    Array.isArray(d.destinationNames) && d.destinationNames.length > 0
+      ? d.destinationNames
+      : d.destinationName
+        ? [d.destinationName]
+        : []
+  )
+    .map((s) => String(s || '').trim())
+    .filter(Boolean);
+  return {
+    destinationSlugs: slugs,
+    destinationNames: names,
+    destinationSlug: slugs[0] || d.destinationSlug || '',
+    destinationName: names[0] || d.destinationName || '',
+  };
+}
+
 registerCrudRoutes('packages', Package, packageSchema, 'title', (d) => d.title, (d) => ({
   ...d,
+  ...syncPackageDestinations(d),
   currency: 'BDT',
   overviewHtml: sanitizeRichText(d.overviewHtml),
 }));
@@ -298,23 +361,115 @@ registerCrudRoutes('blogs', Blog, blogSchema, 'title', (d) => d.title, (d) => ({
   contentHtml: sanitizeRichText(d.contentHtml),
   publishedAt: d.publishedAt ? new Date(d.publishedAt) : d.published ? new Date() : null,
 }));
-registerCrudRoutes('banners', Banner, bannerSchema, 'title', (d) => d.title);
+registerCrudRoutes('banners', Banner, bannerSchema, 'title', (d) => d.title, (d) => ({
+  ...d,
+  startDate: parseDhakaBoundaryDate(d.startDate, false),
+  endDate: parseDhakaBoundaryDate(d.endDate, true),
+}));
+registerCrudRoutes('services', Service, serviceSchema, 'title', (d) => d.title, (d) => ({
+  ...d,
+  contentHtml: sanitizeRichText(d.contentHtml),
+}));
+registerCrudRoutes('popular-routes', PopularRoute, popularRouteSchema, 'from', (d) => `${d.from} - ${d.to}`);
+registerCrudRoutes('airlines', Airline, airlineSchema, 'name', (d) => d.name);
 registerCrudRoutes('faqs', Faq, faqSchema, 'question', (d) => d.question);
 registerCrudRoutes('monthly-guides', MonthlyGuide, monthlyGuideSchema, 'month', (d) => d.month);
 registerCrudRoutes('stats', Stat, statSchema, 'label', (d) => d.label);
 
+const ALLOWED_SERVICE_TYPES = ['tour', 'air-ticket', 'hajj', 'umrah', 'student-visa', 'other'];
+
+function buildLeadFilter(query) {
+  const filter = {};
+  if (['new', 'contacted', 'closed'].includes(String(query.status))) {
+    filter.status = String(query.status);
+  }
+  if (ALLOWED_SERVICE_TYPES.includes(String(query.serviceType))) {
+    filter.serviceType = String(query.serviceType);
+  }
+  if (typeof query.q === 'string' && query.q.trim()) {
+    const rx = new RegExp(escapeRegex(query.q.trim().slice(0, 80)), 'i');
+    filter.$or = [
+      { fullName: rx },
+      { email: rx },
+      { phone: rx },
+      { destination: rx },
+      { packageTitle: rx },
+      { serviceTitle: rx },
+      { 'details.from': rx },
+      { 'details.to': rx },
+      { 'details.preferredCountry': rx },
+    ];
+  }
+  return filter;
+}
+
 // Leads / Enquiries
+router.get('/leads/export', async (req, res, next) => {
+  try {
+    const filter = buildLeadFilter(req.query);
+    const items = await Lead.find(filter).sort({ createdAt: -1 }).limit(5000).lean();
+
+    const header = [
+      'Date',
+      'Service Type',
+      'Full Name',
+      'Phone',
+      'Email',
+      'Service / Package',
+      'Destination',
+      'Travel Date',
+      'Duration',
+      'Travelers',
+      'Budget',
+      'Details',
+      'Status',
+      'Message',
+      'Internal Notes',
+    ];
+    const rows = items.map((l) => {
+      const detailsText =
+        l.details && typeof l.details === 'object'
+          ? Object.entries(l.details)
+              .filter(([, v]) => v !== undefined && v !== null && String(v).trim() !== '')
+              .map(([k, v]) => `${k}: ${v}`)
+              .join(' | ')
+          : '';
+      return [
+        l.createdAt ? new Date(l.createdAt).toISOString() : '',
+        l.serviceType || 'tour',
+        l.fullName,
+        l.phone,
+        l.email || '',
+        l.serviceTitle || l.packageTitle || '',
+        l.destination || '',
+        l.travelDate || '',
+        l.duration || '',
+        l.travelers || 1,
+        l.budget || '',
+        detailsText,
+        l.status,
+        l.message || '',
+        l.internalNotes || '',
+      ]
+        .map(csvSafeCell)
+        .join(',');
+    });
+
+    const csv = [header.map(csvSafeCell).join(','), ...rows].join('\r\n');
+    await writeAuditLog(req, 'export', 'leads', '', `Exported ${items.length} enquiries as CSV`);
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="kathgolapi-enquiries.csv"');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.send(`\uFEFF${csv}`);
+  } catch (err) {
+    next(err);
+  }
+});
+
 router.get('/leads', async (req, res, next) => {
   try {
     const { page, limit, skip } = parsePagination(req.query, 20, 50);
-    const filter = {};
-    if (['new', 'contacted', 'closed'].includes(String(req.query.status))) {
-      filter.status = String(req.query.status);
-    }
-    if (typeof req.query.q === 'string' && req.query.q.trim()) {
-      const rx = new RegExp(escapeRegex(req.query.q.trim().slice(0, 80)), 'i');
-      filter.$or = [{ fullName: rx }, { email: rx }, { destination: rx }, { packageTitle: rx }];
-    }
+    const filter = buildLeadFilter(req.query);
     const [items, total] = await Promise.all([
       Lead.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
       Lead.countDocuments(filter),
@@ -329,14 +484,20 @@ router.patch('/leads/:id', async (req, res, next) => {
   try {
     if (!isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid lead ID.' });
     const parsed = updateLeadSchema.safeParse(req.body);
-    if (!parsed.success) return res.status(400).json({ error: 'Invalid status value.' });
+    if (!parsed.success) return res.status(400).json({ error: 'Invalid update fields.' });
+    const patch = {};
+    if (parsed.data.status !== undefined) patch.status = parsed.data.status;
+    if (parsed.data.internalNotes !== undefined) patch.internalNotes = parsed.data.internalNotes;
     const updated = await Lead.findByIdAndUpdate(
       req.params.id,
-      { status: parsed.data.status },
+      patch,
       { returnDocument: 'after' }
     );
     if (!updated) return res.status(404).json({ error: 'Enquiry not found.' });
-    await writeAuditLog(req, 'update', 'leads', updated._id, `Status set to ${parsed.data.status}`);
+    const parts = [];
+    if (patch.status !== undefined) parts.push(`status=${patch.status}`);
+    if (patch.internalNotes !== undefined) parts.push('updated notes');
+    await writeAuditLog(req, 'update', 'leads', updated._id, parts.join(', '));
     res.json(updated);
   } catch (err) {
     next(err);
@@ -348,7 +509,7 @@ router.delete('/leads/:id', async (req, res, next) => {
     if (!isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid lead ID.' });
     const removed = await Lead.findByIdAndDelete(req.params.id);
     if (!removed) return res.status(404).json({ error: 'Enquiry not found.' });
-    await writeAuditLog(req, 'delete', 'leads', removed._id, `Deleted enquiry from ${removed.email}`);
+    await writeAuditLog(req, 'delete', 'leads', removed._id, `Deleted enquiry from ${removed.phone || removed.email}`);
     res.json({ ok: true });
   } catch (err) {
     next(err);
@@ -409,9 +570,11 @@ router.get('/settings', async (_req, res, next) => {
         heroImage: { url: '', publicId: '' },
         contactEmail: '',
         contactPhone: '',
+        contactPhone2: '',
         contactAddress: DEFAULT_OFFICE_ADDRESS,
         officeHours: '',
         whatsappNumber: '',
+        whatsappNumber2: '',
         facebookUrl: '',
         instagramUrl: '',
         youtubeUrl: '',

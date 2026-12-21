@@ -70,6 +70,13 @@ export const env = {
   turnstileSecret: process.env.TURNSTILE_SECRET_KEY || '',
   recaptchaSecret: process.env.RECAPTCHA_SECRET_KEY || '',
   recaptchaMinScore: Number(process.env.RECAPTCHA_MIN_SCORE) || 0.5,
+  smtpHost: (process.env.SMTP_HOST || '').trim(),
+  smtpPort: Number(process.env.SMTP_PORT) || 587,
+  smtpSecure: String(process.env.SMTP_SECURE || '').toLowerCase() === 'true' || Number(process.env.SMTP_PORT) === 465,
+  smtpUser: (process.env.SMTP_USER || '').trim(),
+  smtpPass: process.env.SMTP_PASS || '',
+  smtpFrom: (process.env.SMTP_FROM || '').trim(),
+  adminNotifyEmail: (process.env.ADMIN_NOTIFY_EMAIL || '').trim(),
 };
 
 export function isCloudinaryConfigured() {
@@ -78,4 +85,8 @@ export function isCloudinaryConfigured() {
 
 export function isFirebaseConfigured() {
   return Boolean(env.firebaseProjectId && env.firebaseClientEmail && env.firebasePrivateKey);
+}
+
+export function isSmtpConfigured() {
+  return Boolean(env.smtpHost && env.smtpUser && env.smtpPass);
 }

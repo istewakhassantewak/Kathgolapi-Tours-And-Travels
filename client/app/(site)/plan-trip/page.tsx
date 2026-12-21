@@ -1,35 +1,75 @@
 import type { Metadata } from 'next';
-import { Clock, Mail, MapPin, Phone } from 'lucide-react';
+import { Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { EnquiryForm } from '@/components/EnquiryForm';
 import { SectionTitle } from '@/components/ui';
-import { apiGet, DEFAULT_OFFICE_ADDRESS, EMPTY_SETTINGS } from '@/lib/api';
-import type { SiteSettings, TourPackage } from '@/lib/types';
+import { apiGet, DEFAULT_OFFICE_ADDRESS, EMPTY_SETTINGS, getPackageDestinationLabel } from '@/lib/api';
+import type { Airline, LeadServiceType, SiteSettings, TourPackage } from '@/lib/types';
 
 export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: 'Plan My Trip',
-  description: 'Request a custom tour quote from Kathgolapi Tours and Travels.',
+  description: 'Request a custom quote from Kathgolapi Tours and Travels.',
 };
+
+const ALLOWED_SERVICE_TYPES: LeadServiceType[] = [
+  'tour',
+  'air-ticket',
+  'hajj',
+  'umrah',
+  'student-visa',
+  'other',
+];
 
 export default async function PlanTripPage({
   searchParams,
 }: {
-  searchParams: Promise<{ package?: string; destination?: string }>;
+  searchParams: Promise<{
+    package?: string;
+    destination?: string;
+    serviceType?: string;
+    service?: string;
+    from?: string;
+    to?: string;
+    date?: string;
+    passengers?: string;
+  }>;
 }) {
   const sp = await searchParams;
   const packageSlug = sp.package?.trim() || '';
   const destinationParam = sp.destination?.trim() || '';
+  const requestedType = sp.serviceType?.trim() as LeadServiceType | undefined;
+  const defaultServiceType: LeadServiceType =
+    requestedType && ALLOWED_SERVICE_TYPES.includes(requestedType)
+      ? requestedType
+      : 'tour';
 
-  const [settingsRes, pkg] = await Promise.all([
+  const [settingsRes, pkg, airlines] = await Promise.all([
     apiGet<SiteSettings>('/api/public/settings', 60),
     packageSlug ? apiGet<TourPackage>(`/api/public/packages/${encodeURIComponent(packageSlug)}`, 60) : Promise.resolve(null),
+    defaultServiceType === 'air-ticket'
+      ? apiGet<Airline[]>('/api/public/airlines', 60)
+      : Promise.resolve([]),
   ]);
 
   const settings = settingsRes || EMPTY_SETTINGS;
   const address = settings.contactAddress || DEFAULT_OFFICE_ADDRESS;
-  const defaultDestination = destinationParam || pkg?.destinationName || '';
+  const defaultDestination =
+    destinationParam || (pkg ? getPackageDestinationLabel(pkg) : '');
   const defaultPackageTitle = pkg?.title || '';
+  const pkgServiceType: LeadServiceType =
+    pkg?.packageType === 'hajj' || pkg?.packageType === 'umrah'
+      ? pkg.packageType
+      : defaultServiceType;
+
+  const parsedPassengers = Number(sp.passengers);
+  const adults =
+    Number.isFinite(parsedPassengers) && parsedPassengers >= 1
+      ? Math.min(99, Math.round(parsedPassengers))
+      : undefined;
+
+  const wa1 = settings.whatsappNumber ? settings.whatsappNumber.replace(/[^\d]/g, '') : '';
+  const wa2 = settings.whatsappNumber2 ? settings.whatsappNumber2.replace(/[^\d]/g, '') : '';
 
   return (
     <div className="bg-[#F5F8FC] min-h-screen py-12 md:py-16">
@@ -37,7 +77,7 @@ export default async function PlanTripPage({
         <SectionTitle
           eyebrow="Custom Quote"
           title="Plan My Trip"
-          subtitle="Share your travel dates, destination, and preferences. Our team will reply with a tailored plan."
+          subtitle="Share your travel dates, destination, or service request. Our team will reply with a tailored plan."
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
@@ -46,6 +86,15 @@ export default async function PlanTripPage({
               defaultDestination={defaultDestination}
               defaultPackageTitle={defaultPackageTitle}
               defaultPackageSlug={pkg?.slug || packageSlug}
+              defaultServiceType={pkgServiceType}
+              defaultServiceSlug={sp.service?.trim() || ''}
+              defaultDetails={{
+                from: sp.from?.trim() || undefined,
+                to: sp.to?.trim() || undefined,
+                departureDate: sp.date?.trim() || undefined,
+                adults,
+              }}
+              airlines={airlines || []}
               source="plan-trip"
             />
           </div>
@@ -60,14 +109,49 @@ export default async function PlanTripPage({
                   <p className="text-[#64748B] leading-relaxed">{address}</p>
                 </div>
               </div>
-              {settings.contactPhone && (
+              {(settings.contactPhone || settings.contactPhone2) && (
                 <div className="flex items-start gap-3">
                   <Phone className="w-4 h-4 text-[#2B6CB0] mt-0.5 shrink-0" />
-                  <div>
+                  <div className="space-y-1">
                     <p className="text-xs font-semibold text-[#12306B] mb-0.5">Phone</p>
-                    <a href={`tel:${settings.contactPhone}`} className="text-[#64748B] hover:text-[#12306B]">
-                      {settings.contactPhone}
-                    </a>
+                    {settings.contactPhone && (
+                      <a href={`tel:${settings.contactPhone}`} className="block text-[#64748B] hover:text-[#12306B]">
+                        {settings.contactPhone}
+                      </a>
+                    )}
+                    {settings.contactPhone2 && (
+                      <a href={`tel:${settings.contactPhone2}`} className="block text-[#64748B] hover:text-[#12306B]">
+                        {settings.contactPhone2}
+                      </a>
+                    )}
+                  </div>
+                </div>
+              )}
+              {(wa1 || wa2) && (
+                <div className="flex items-start gap-3">
+                  <MessageCircle className="w-4 h-4 text-[#16A34A] mt-0.5 shrink-0" />
+                  <div className="space-y-1">
+                    <p className="text-xs font-semibold text-[#12306B] mb-0.5">WhatsApp</p>
+                    {wa1 && (
+                      <a
+                        href={`https://wa.me/${wa1}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="block text-[#64748B] hover:text-[#16A34A]"
+                      >
+                        {settings.whatsappNumber}
+                      </a>
+                    )}
+                    {wa2 && (
+                      <a
+                        href={`https://wa.me/${wa2}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="block text-[#64748B] hover:text-[#16A34A]"
+                      >
+                        {settings.whatsappNumber2}
+                      </a>
+                    )}
                   </div>
                 </div>
               )}

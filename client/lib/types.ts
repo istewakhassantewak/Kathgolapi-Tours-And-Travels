@@ -1,4 +1,7 @@
 export type TravelScope = 'domestic' | 'international';
+export type PackageType = 'tour' | 'hajj' | 'umrah';
+export type ServiceType = 'air-ticket' | 'hajj' | 'umrah' | 'student-visa' | 'other';
+export type LeadServiceType = 'tour' | ServiceType;
 export type LeadStatus = 'new' | 'contacted' | 'closed';
 export type UserRole = 'user' | 'admin';
 
@@ -22,8 +25,11 @@ export interface TourPackage {
   slug: string;
   route: string;
   scope: TravelScope;
+  packageType?: PackageType;
   destinationSlug: string;
   destinationName: string;
+  destinationSlugs?: string[];
+  destinationNames?: string[];
   categorySlug: string;
   categoryName: string;
   operatorSlug: string;
@@ -119,9 +125,50 @@ export interface Banner {
   ctaLabel: string;
   ctaHref: string;
   image: ImageAsset;
+  startDate?: string | null;
+  endDate?: string | null;
   sortOrder: number;
   published: boolean;
   featured: boolean;
+}
+
+export interface PopularRoute {
+  _id: string;
+  from: string;
+  to: string;
+  slug: string;
+  scope: TravelScope;
+  fare?: number | null;
+  sortOrder: number;
+  published: boolean;
+}
+
+export interface Airline {
+  _id: string;
+  name: string;
+  slug: string;
+  logo: ImageAsset;
+  sortOrder: number;
+  published: boolean;
+}
+
+export interface ServiceItem {
+  _id: string;
+  title: string;
+  slug: string;
+  type: ServiceType;
+  summary: string;
+  contentHtml: string;
+  features: string[];
+  requiredDocuments: string[];
+  coverImage: ImageAsset;
+  priceFrom?: number | null;
+  sortOrder: number;
+  published: boolean;
+  featured: boolean;
+  updatedAt?: string;
+  popularRoutes?: PopularRoute[];
+  airlines?: Airline[];
 }
 
 export interface FaqItem {
@@ -154,12 +201,37 @@ export interface StatItem {
   published: boolean;
 }
 
+export interface LeadDetails {
+  from?: string;
+  to?: string;
+  tripType?: 'one-way' | 'round-trip';
+  departureDate?: string;
+  returnDate?: string;
+  adults?: number;
+  children?: number;
+  infants?: number;
+  cabinClass?: 'economy' | 'premium-economy' | 'business' | 'first';
+  preferredAirline?: string;
+  travelMonth?: string;
+  pilgrims?: number;
+  hotelPreference?: string;
+  roomSharing?: string;
+  preferredCountry?: string;
+  lastEducation?: string;
+  passingYear?: string;
+  englishTestScore?: string;
+  intake?: string;
+}
+
 export interface Lead {
   _id: string;
   userId?: string | null;
   fullName: string;
   email: string;
   phone: string;
+  serviceType?: LeadServiceType;
+  serviceTitle?: string;
+  serviceSlug?: string;
   destination: string;
   packageTitle: string;
   packageSlug: string;
@@ -167,6 +239,8 @@ export interface Lead {
   duration: string;
   travelers: number;
   budget: string;
+  details?: LeadDetails;
+  internalNotes?: string;
   message: string;
   source: string;
   status: LeadStatus;
@@ -192,9 +266,11 @@ export interface SiteSettings {
   heroImage: ImageAsset;
   contactEmail: string;
   contactPhone: string;
+  contactPhone2?: string;
   contactAddress: string;
   officeHours: string;
   whatsappNumber: string;
+  whatsappNumber2?: string;
   facebookUrl: string;
   instagramUrl: string;
   youtubeUrl: string;
@@ -202,9 +278,22 @@ export interface SiteSettings {
   termsText: string;
 }
 
+export interface NavCounts {
+  services: number;
+  operators: number;
+  blogs: number;
+}
+
+export interface NavigationPayload {
+  settings: SiteSettings;
+  counts: NavCounts;
+}
+
 export interface HomePayload {
   settings: SiteSettings;
   stats: StatItem[];
+  services: ServiceItem[];
+  airTicketServiceSlug?: string;
   domesticPackages: TourPackage[];
   internationalPackages: TourPackage[];
   operators: Operator[];

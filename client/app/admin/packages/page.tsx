@@ -5,12 +5,13 @@ import { Loader2, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import { GalleryUploader, ImageUploader } from '@/components/admin/ImageUploader';
 import { ConfirmModal, EmptyState } from '@/components/ui';
 import { useAuth } from '@/context/AuthContext';
-import { apiRequest, normalizeImageAsset, slugify } from '@/lib/api';
+import { apiRequest, getPackageDestinationLabel, normalizeImageAsset, PACKAGE_TYPE_LABELS, slugify } from '@/lib/api';
 import type {
   Destination,
   ImageAsset,
   ItineraryDay,
   Operator,
+  PackageType,
   Theme,
   TourPackage,
 } from '@/lib/types';
@@ -20,8 +21,11 @@ interface PackageFormState {
   slug: string;
   route: string;
   scope: 'domestic' | 'international';
+  packageType: PackageType;
   destinationSlug: string;
   destinationName: string;
+  destinationSlugs: string[];
+  destinationNames: string[];
   categorySlug: string;
   categoryName: string;
   operatorSlug: string;
@@ -47,8 +51,11 @@ const EMPTY_FORM: PackageFormState = {
   slug: '',
   route: '',
   scope: 'domestic',
+  packageType: 'tour',
   destinationSlug: '',
   destinationName: '',
+  destinationSlugs: [],
+  destinationNames: [],
   categorySlug: '',
   categoryName: '',
   operatorSlug: '',
@@ -167,8 +174,21 @@ export default function AdminPackagesPage() {
       slug: pkg.slug || '',
       route: pkg.route || '',
       scope: pkg.scope || 'domestic',
+      packageType: pkg.packageType || 'tour',
       destinationSlug: pkg.destinationSlug || '',
       destinationName: pkg.destinationName || '',
+      destinationSlugs:
+        pkg.destinationSlugs && pkg.destinationSlugs.length > 0
+          ? pkg.destinationSlugs
+          : pkg.destinationSlug
+            ? [pkg.destinationSlug]
+            : [],
+      destinationNames:
+        pkg.destinationNames && pkg.destinationNames.length > 0
+          ? pkg.destinationNames
+          : pkg.destinationName
+            ? [pkg.destinationName]
+            : [],
       categorySlug: pkg.categorySlug || '',
       categoryName: pkg.categoryName || '',
       operatorSlug: pkg.operatorSlug || '',
@@ -240,8 +260,11 @@ export default function AdminPackagesPage() {
       slug: form.slug.trim(),
       route: form.route.trim(),
       scope: form.scope,
-      destinationSlug: form.destinationSlug.trim(),
-      destinationName: form.destinationName.trim(),
+      packageType: form.packageType,
+      destinationSlug: form.destinationSlugs[0] || form.destinationSlug.trim(),
+      destinationName: form.destinationNames[0] || form.destinationName.trim(),
+      destinationSlugs: form.destinationSlugs,
+      destinationNames: form.destinationNames,
       categorySlug: form.categorySlug.trim(),
       categoryName: form.categoryName.trim(),
       operatorSlug: form.operatorSlug.trim(),
@@ -394,7 +417,7 @@ export default function AdminPackagesPage() {
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="font-semibold text-[#12306B] text-base leading-snug">{pkg.title}</p>
-                      <p className="text-xs text-[#64748B]">{pkg.destinationName || pkg.slug}</p>
+                      <p className="text-xs text-[#64748B]">{getPackageDestinationLabel(pkg) || pkg.slug}</p>
                     </div>
                     <span
                       className={`px-2 py-0.5 rounded-[6px] text-[11px] font-semibold shrink-0 ${
@@ -408,6 +431,7 @@ export default function AdminPackagesPage() {
                     <div>
                       <dt className="text-[#64748B]">Trip Type</dt>
                       <dd className="text-[#0F172A] font-medium">
+                        {PACKAGE_TYPE_LABELS[pkg.packageType || 'tour']} ·{' '}
                         {pkg.scope === 'domestic' ? 'Bangladesh' : 'International'}
                       </dd>
                     </div>
@@ -466,9 +490,12 @@ export default function AdminPackagesPage() {
                     <tr key={pkg._id} className="hover:bg-[#F5F8FC]/60">
                       <td className="px-5 py-3.5">
                         <p className="font-semibold text-[#12306B]">{pkg.title}</p>
-                        <p className="text-xs text-[#64748B]">{pkg.destinationName || pkg.slug}</p>
+                        <p className="text-xs text-[#64748B]">{getPackageDestinationLabel(pkg) || pkg.slug}</p>
                       </td>
                       <td className="px-5 py-3.5 text-[#64748B]">
+                        <span className="inline-block mr-1.5 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#E8F1FB] text-[#12306B]">
+                          {PACKAGE_TYPE_LABELS[pkg.packageType || 'tour']}
+                        </span>
                         {pkg.scope === 'domestic' ? 'Bangladesh' : 'International'}
                       </td>
                       <td className="px-5 py-3.5 tabular-nums whitespace-nowrap">
@@ -586,7 +613,7 @@ export default function AdminPackagesPage() {
                       setForm((prev) => ({
                         ...prev,
                         title,
-                        slug: slugTouched ? prev.slug : slugify(title),
+                        slug: slugTouched ? prev.slug : slugify(title, 'package'),
                       }));
                     }}
                     className={inputClass}
@@ -629,41 +656,89 @@ export default function AdminPackagesPage() {
                     Choose whether this trip stays inside Bangladesh or travels abroad.
                   </p>
                 </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#12306B] mb-1.5">Package Category *</label>
+                  <select
+                    value={form.packageType}
+                    onChange={(e) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        packageType: e.target.value as PackageType,
+                      }))
+                    }
+                    className={inputClass}
+                  >
+                    <option value="tour">Tour Package</option>
+                    <option value="hajj">Hajj Package</option>
+                    <option value="umrah">Umrah Package</option>
+                  </select>
+                  <p className="mt-1 text-[11px] text-[#64748B]">
+                    Helps travelers filter Tour, Hajj, and Umrah packages on the Packages page.
+                  </p>
+                </div>
                 <div className="sm:col-span-2">
                   <label className="block text-xs font-semibold text-[#12306B] mb-1.5">Route</label>
                   <input
                     value={form.route}
                     onChange={(e) => setForm((prev) => ({ ...prev, route: e.target.value }))}
-                    placeholder="e.g., Dhaka – Cox's Bazar – Dhaka"
+                    placeholder="e.g., Dhaka – Maldives – Sri Lanka – Dhaka"
                     className={inputClass}
                   />
                   <p className="mt-1 text-[11px] text-[#64748B]">
                     Main stops on the journey, separated by dashes.
                   </p>
                 </div>
-                <div>
-                  <label className="block text-xs font-semibold text-[#12306B] mb-1.5">Destination</label>
-                  <select
-                    value={form.destinationSlug}
-                    onChange={(e) => {
-                      const d = destinations.find((x) => x.slug === e.target.value);
-                      setForm((prev) => ({
-                        ...prev,
-                        destinationSlug: e.target.value,
-                        destinationName: d?.name || '',
-                      }));
-                    }}
-                    className={inputClass}
-                  >
-                    <option value="">None selected</option>
-                    {destinations.map((d) => (
-                      <option key={d._id} value={d.slug}>
-                        {d.name}
-                      </option>
-                    ))}
-                  </select>
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-semibold text-[#12306B] mb-1.5">
+                    Destinations (select one or more)
+                  </label>
+                  {destinations.length === 0 ? (
+                    <p className="text-xs text-[#64748B]">
+                      No destinations added yet. Create destinations first to link multi-country trips.
+                    </p>
+                  ) : (
+                    <div className="flex flex-wrap gap-2 p-3 bg-[#F5F8FC] border border-slate-200 rounded-[10px]">
+                      {destinations.map((d) => {
+                        const checked = form.destinationSlugs.includes(d.slug);
+                        return (
+                          <label
+                            key={d._id}
+                            className={`min-h-[40px] inline-flex items-center gap-2 px-3 py-1.5 rounded-[8px] border text-xs font-semibold cursor-pointer transition-colors ${
+                              checked
+                                ? 'bg-[#12306B] text-white border-[#12306B]'
+                                : 'bg-white text-[#12306B] border-slate-200 hover:border-[#2B6CB0]'
+                            }`}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={(e) => {
+                                setForm((prev) => {
+                                  const nextSlugs = e.target.checked
+                                    ? Array.from(new Set([...prev.destinationSlugs, d.slug]))
+                                    : prev.destinationSlugs.filter((s) => s !== d.slug);
+                                  const nextNames = nextSlugs.map(
+                                    (s) => destinations.find((x) => x.slug === s)?.name || s
+                                  );
+                                  return {
+                                    ...prev,
+                                    destinationSlugs: nextSlugs,
+                                    destinationNames: nextNames,
+                                    destinationSlug: nextSlugs[0] || '',
+                                    destinationName: nextNames[0] || '',
+                                  };
+                                });
+                              }}
+                              className="sr-only"
+                            />
+                            {d.name}
+                          </label>
+                        );
+                      })}
+                    </div>
+                  )}
                   <p className="mt-1 text-[11px] text-[#64748B]">
-                    Links this tour to a destination page so visitors can find it there.
+                    Select multiple places for combo trips (for example, Maldives + Sri Lanka).
                   </p>
                 </div>
                 <div>

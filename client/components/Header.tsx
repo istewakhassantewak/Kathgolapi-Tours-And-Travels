@@ -7,9 +7,9 @@ import { usePathname } from 'next/navigation';
 import { Menu, User, X } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { assetUrl, isSafeUrl } from '@/lib/api';
-import type { SiteSettings } from '@/lib/types';
+import type { NavCounts, SiteSettings } from '@/lib/types';
 
-export function Header({ settings }: { settings: SiteSettings }) {
+export function Header({ settings, counts }: { settings: SiteSettings; counts?: NavCounts }) {
   const pathname = usePathname();
   const { user, isAdmin } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -24,12 +24,13 @@ export function Header({ settings }: { settings: SiteSettings }) {
   }, [mobileOpen]);
 
   const navItems = [
-    { label: 'Packages', href: '/packages' },
-    { label: 'Destinations', href: '/destinations' },
-    { label: 'Themes', href: '/themes' },
-    { label: 'Operators', href: '/operators' },
-    { label: 'Blog', href: '/blogs' },
-  ];
+    { label: 'Packages', href: '/packages', show: true },
+    { label: 'Services', href: '/services', show: !counts || counts.services > 0 },
+    { label: 'Destinations', href: '/destinations', show: true },
+    { label: 'Themes', href: '/themes', show: true },
+    { label: 'Operators', href: '/operators', show: !counts || counts.operators > 0 },
+    { label: 'Blog', href: '/blogs', show: !counts || counts.blogs > 0 },
+  ].filter((item) => item.show);
 
   const logoSrc =
     settings.logo?.url && isSafeUrl(settings.logo.url)

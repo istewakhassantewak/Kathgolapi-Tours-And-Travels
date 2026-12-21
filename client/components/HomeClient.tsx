@@ -11,18 +11,26 @@ import {
   Clock,
   Headphones,
   MapPin,
+  Plane,
   Search,
   ShieldCheck,
   Star,
+  Users,
 } from 'lucide-react';
 import { PackageCard } from '@/components/PackageCard';
 import { AnimatedNumber, CategoryIcon, EmptyState, SafeNextImage, SectionTitle } from '@/components/ui';
+import { formatBDT, SERVICE_TYPE_LABELS } from '@/lib/api';
 import type { HomePayload, TravelScope } from '@/lib/types';
 
 export function HomeClient({ data }: { data: HomePayload }) {
   const router = useRouter();
+  const [heroTab, setHeroTab] = useState<'packages' | 'air-ticket'>('packages');
   const [searchDestination, setSearchDestination] = useState('');
   const [searchDuration, setSearchDuration] = useState('');
+  const [airFrom, setAirFrom] = useState('');
+  const [airTo, setAirTo] = useState('');
+  const [airDate, setAirDate] = useState('');
+  const [airPassengers, setAirPassengers] = useState(1);
   const [pkgTab, setPkgTab] = useState<TravelScope>('domestic');
   const [destTab, setDestTab] = useState<TravelScope>('domestic');
   const [activeMonth, setActiveMonth] = useState(data.monthlyGuides[0]?.month || '');
@@ -34,6 +42,23 @@ export function HomeClient({ data }: { data: HomePayload }) {
     if (searchDestination.trim()) params.set('q', searchDestination.trim());
     if (searchDuration) params.set('duration', searchDuration);
     router.push(`/packages${params.toString() ? `?${params.toString()}` : ''}`);
+  };
+
+  const handleAirTicketRequest = (e: React.FormEvent) => {
+    e.preventDefault();
+    const params = new URLSearchParams();
+    if (airFrom.trim()) params.set('from', airFrom.trim());
+    if (airTo.trim()) params.set('to', airTo.trim());
+    if (airDate) params.set('date', airDate);
+    if (airPassengers >= 1) params.set('passengers', String(airPassengers));
+    const targetPath = data.airTicketServiceSlug
+      ? `/services/${encodeURIComponent(data.airTicketServiceSlug)}`
+      : '/plan-trip';
+    if (!data.airTicketServiceSlug) {
+      params.set('serviceType', 'air-ticket');
+    }
+    const qs = params.toString();
+    router.push(`${targetPath}${qs ? `?${qs}` : ''}${data.airTicketServiceSlug ? '#enquiry-form' : ''}`);
   };
 
   const tabPackages =
@@ -86,60 +111,176 @@ export function HomeClient({ data }: { data: HomePayload }) {
           </div>
         </div>
 
-        {/* Floating Search Bar */}
+        {/* Floating Search / Air Ticket Quick Request Box */}
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 relative z-10">
-          <form
-            onSubmit={handleSearch}
-            className="bg-white rounded-[16px] shadow-[0_12px_36px_rgba(18,48,107,0.18)] p-3 sm:p-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-center"
-          >
-            <div className="md:col-span-6">
-              <label htmlFor="home-search-dest" className="block text-xs font-semibold text-[#64748B] px-3 mb-0.5">
-                Destination
-              </label>
-              <div className="flex items-center px-3 min-h-[44px]">
-                <MapPin className="w-4 h-4 text-[#2B6CB0] shrink-0 mr-2" />
-                <input
-                  id="home-search-dest"
-                  type="text"
-                  value={searchDestination}
-                  onChange={(e) => setSearchDestination(e.target.value)}
-                  placeholder="Search destination or package"
-                  className="w-full py-2 text-base sm:text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none"
-                />
-              </div>
-            </div>
-
-            <div className="md:col-span-4 border-t border-slate-100 pt-2 md:border-t-0 md:pt-0 md:border-l md:border-slate-200 md:pl-3">
-              <label htmlFor="home-search-dur" className="block text-xs font-semibold text-[#64748B] px-3 md:px-0 mb-0.5">
-                Duration
-              </label>
-              <div className="flex items-center px-3 md:px-0 min-h-[44px]">
-                <Calendar className="w-4 h-4 text-[#2B6CB0] shrink-0 mr-2" />
-                <select
-                  id="home-search-dur"
-                  value={searchDuration}
-                  onChange={(e) => setSearchDuration(e.target.value)}
-                  className="w-full py-2 text-base sm:text-sm text-[#0F172A] bg-transparent focus:outline-none"
-                >
-                  <option value="">Any duration</option>
-                  <option value="1-3">1–3 nights</option>
-                  <option value="4-6">4–6 nights</option>
-                  <option value="7-9">7–9 nights</option>
-                  <option value="10+">10+ nights</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="md:col-span-2">
+          <div className="bg-white rounded-[16px] shadow-[0_12px_36px_rgba(18,48,107,0.18)] overflow-hidden">
+            <div className="flex border-b border-slate-100 px-3 pt-2.5 gap-1.5" role="tablist" aria-label="Search options">
               <button
-                type="submit"
-                className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px] transition-colors"
+                type="button"
+                role="tab"
+                aria-selected={heroTab === 'packages'}
+                onClick={() => setHeroTab('packages')}
+                className={`min-h-[40px] inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-[10px] border-b-2 transition-colors ${
+                  heroTab === 'packages'
+                    ? 'border-[#D81B60] text-[#12306B] bg-[#F5F8FC]/60'
+                    : 'border-transparent text-[#64748B] hover:text-[#12306B]'
+                }`}
               >
                 <Search className="w-4 h-4" />
-                Search
+                Tour Packages
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={heroTab === 'air-ticket'}
+                onClick={() => setHeroTab('air-ticket')}
+                className={`min-h-[40px] inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-[10px] border-b-2 transition-colors ${
+                  heroTab === 'air-ticket'
+                    ? 'border-[#D81B60] text-[#12306B] bg-[#F5F8FC]/60'
+                    : 'border-transparent text-[#64748B] hover:text-[#12306B]'
+                }`}
+              >
+                <Plane className="w-4 h-4" />
+                Air Ticket
               </button>
             </div>
-          </form>
+
+            {heroTab === 'packages' ? (
+              <form
+                onSubmit={handleSearch}
+                className="p-3 sm:p-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-center"
+              >
+                <div className="md:col-span-6">
+                  <label htmlFor="home-search-dest" className="block text-xs font-semibold text-[#64748B] px-3 mb-0.5">
+                    Destination
+                  </label>
+                  <div className="flex items-center px-3 min-h-[44px]">
+                    <MapPin className="w-4 h-4 text-[#2B6CB0] shrink-0 mr-2" />
+                    <input
+                      id="home-search-dest"
+                      type="text"
+                      value={searchDestination}
+                      onChange={(e) => setSearchDestination(e.target.value)}
+                      placeholder="Search destination or package"
+                      className="w-full py-2 text-base sm:text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="md:col-span-4 border-t border-slate-100 pt-2 md:border-t-0 md:pt-0 md:border-l md:border-slate-200 md:pl-3">
+                  <label htmlFor="home-search-dur" className="block text-xs font-semibold text-[#64748B] px-3 md:px-0 mb-0.5">
+                    Duration
+                  </label>
+                  <div className="flex items-center px-3 md:px-0 min-h-[44px]">
+                    <Calendar className="w-4 h-4 text-[#2B6CB0] shrink-0 mr-2" />
+                    <select
+                      id="home-search-dur"
+                      value={searchDuration}
+                      onChange={(e) => setSearchDuration(e.target.value)}
+                      className="w-full py-2 text-base sm:text-sm text-[#0F172A] bg-transparent focus:outline-none"
+                    >
+                      <option value="">Any duration</option>
+                      <option value="1-3">1–3 nights</option>
+                      <option value="4-6">4–6 nights</option>
+                      <option value="7-9">7–9 nights</option>
+                      <option value="10+">10+ nights</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="md:col-span-2">
+                  <button
+                    type="submit"
+                    className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px] transition-colors"
+                  >
+                    <Search className="w-4 h-4" />
+                    Search
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <form onSubmit={handleAirTicketRequest} className="p-3 sm:p-4 space-y-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+                  <div className="lg:col-span-3">
+                    <label htmlFor="home-air-from" className="block text-xs font-semibold text-[#64748B] px-2 mb-0.5">
+                      From
+                    </label>
+                    <div className="flex items-center px-2.5 min-h-[44px] border border-slate-200 rounded-[10px]">
+                      <Plane className="w-4 h-4 text-[#2B6CB0] shrink-0 mr-2" />
+                      <input
+                        id="home-air-from"
+                        type="text"
+                        value={airFrom}
+                        onChange={(e) => setAirFrom(e.target.value)}
+                        placeholder="e.g., Dhaka"
+                        className="w-full py-2 text-base sm:text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="lg:col-span-3">
+                    <label htmlFor="home-air-to" className="block text-xs font-semibold text-[#64748B] px-2 mb-0.5">
+                      To
+                    </label>
+                    <div className="flex items-center px-2.5 min-h-[44px] border border-slate-200 rounded-[10px]">
+                      <MapPin className="w-4 h-4 text-[#2B6CB0] shrink-0 mr-2" />
+                      <input
+                        id="home-air-to"
+                        type="text"
+                        value={airTo}
+                        onChange={(e) => setAirTo(e.target.value)}
+                        placeholder="e.g., Dubai"
+                        className="w-full py-2 text-base sm:text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="lg:col-span-2">
+                    <label htmlFor="home-air-date" className="block text-xs font-semibold text-[#64748B] px-2 mb-0.5">
+                      Date
+                    </label>
+                    <input
+                      id="home-air-date"
+                      type="date"
+                      value={airDate}
+                      onChange={(e) => setAirDate(e.target.value)}
+                      className="w-full min-h-[44px] px-2.5 py-2 text-base sm:text-sm text-[#0F172A] border border-slate-200 rounded-[10px] focus:outline-none focus:border-[#2B6CB0]"
+                    />
+                  </div>
+
+                  <div className="lg:col-span-2">
+                    <label htmlFor="home-air-pax" className="block text-xs font-semibold text-[#64748B] px-2 mb-0.5">
+                      Passengers
+                    </label>
+                    <div className="flex items-center px-2.5 min-h-[44px] border border-slate-200 rounded-[10px]">
+                      <Users className="w-4 h-4 text-[#2B6CB0] shrink-0 mr-2" />
+                      <input
+                        id="home-air-pax"
+                        type="number"
+                        min={1}
+                        max={99}
+                        value={airPassengers}
+                        onChange={(e) => setAirPassengers(Math.max(1, Number(e.target.value) || 1))}
+                        className="w-full py-2 text-base sm:text-sm text-[#0F172A] tabular-nums focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="sm:col-span-2 lg:col-span-2">
+                    <button
+                      type="submit"
+                      className="w-full min-h-[46px] inline-flex items-center justify-center gap-1.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px] transition-colors whitespace-nowrap"
+                    >
+                      Request Fare
+                    </button>
+                  </div>
+                </div>
+                <p className="text-[11px] text-[#64748B] px-1">
+                  Enquiry only — our desk confirms live fares and seat availability.
+                </p>
+              </form>
+            )}
+          </div>
         </div>
       </section>
 
@@ -176,6 +317,69 @@ export function HomeClient({ data }: { data: HomePayload }) {
                 {stat.detail && <p className="mt-0.5 text-xs text-[#64748B]">{stat.detail}</p>}
               </div>
             ))}
+          </div>
+        </section>
+      )}
+
+      {/* Our Services (hidden when empty) */}
+      {data.services?.length > 0 && (
+        <section className="py-14 sm:py-16 bg-white border-b border-slate-100">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+              <SectionTitle
+                eyebrow="Services"
+                title="Our Services"
+                subtitle="Air tickets, Hajj, Umrah, student visas, and complete travel assistance."
+              />
+              <Link
+                href="/services"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2B6CB0] hover:text-[#D81B60] shrink-0 sm:mb-10"
+              >
+                All Services
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {data.services.map((service) => (
+                <Link
+                  key={service._id}
+                  href={`/services/${service.slug}`}
+                  className="group card-surface overflow-hidden flex flex-col"
+                >
+                  {service.coverImage?.url && (
+                    <div className="aspect-[16/10] bg-[#E8F1FB]">
+                      <SafeNextImage
+                        src={service.coverImage.thumbUrl || service.coverImage.url}
+                        alt={service.title}
+                        className="w-full h-full"
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                      />
+                    </div>
+                  )}
+                  <div className="p-5 flex-1 flex flex-col">
+                    <span className="text-[11px] font-semibold text-[#2B6CB0] uppercase tracking-wider mb-1">
+                      {SERVICE_TYPE_LABELS[service.type] || 'Service'}
+                    </span>
+                    <h3 className="font-display text-base font-bold text-[#12306B] group-hover:text-[#D81B60]">
+                      {service.title}
+                    </h3>
+                    {service.summary && (
+                      <p className="mt-1.5 text-xs text-[#64748B] line-clamp-2 flex-1">
+                        {service.summary}
+                      </p>
+                    )}
+                    <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                      <span className="font-semibold text-[#12306B] tabular-nums">
+                        {typeof service.priceFrom === 'number' && service.priceFrom > 0
+                          ? `From ${formatBDT(service.priceFrom)}`
+                          : 'Ask for quote'}
+                      </span>
+                      <ArrowRight className="w-3.5 h-3.5 text-[#D81B60]" />
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
           </div>
         </section>
       )}

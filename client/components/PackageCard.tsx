@@ -3,13 +3,15 @@
 import Link from 'next/link';
 import { Heart, MapPin, Star } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { formatBDT } from '@/lib/api';
+import { formatBDT, getPackageDestinationLabel, PACKAGE_TYPE_LABELS } from '@/lib/api';
 import type { TourPackage } from '@/lib/types';
 import { SafeNextImage } from './ui';
 
 export function PackageCard({ pkg }: { pkg: TourPackage }) {
   const { profile, toggleSavedPackage } = useAuth();
   const isSaved = Boolean(profile?.savedPackages?.includes(pkg.slug));
+  const destLabel = getPackageDestinationLabel(pkg);
+  const showTypeBadge = pkg.packageType && pkg.packageType !== 'tour';
 
   return (
     <article className="group card-surface overflow-hidden flex flex-col h-full">
@@ -22,9 +24,16 @@ export function PackageCard({ pkg }: { pkg: TourPackage }) {
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
           />
         </Link>
-        <span className="absolute top-3 left-3 bg-[#12306B] text-white text-xs font-semibold px-3 py-1.5 rounded-[8px] shadow-sm tabular-nums">
-          {pkg.days} Days / {pkg.nights} Nights
-        </span>
+        <div className="absolute top-3 left-3 flex flex-wrap items-center gap-1.5 max-w-[calc(100%-4.5rem)]">
+          <span className="bg-[#12306B] text-white text-xs font-semibold px-3 py-1.5 rounded-[8px] shadow-sm tabular-nums">
+            {pkg.days} Days / {pkg.nights} Nights
+          </span>
+          {showTypeBadge && (
+            <span className="bg-[#C8921F] text-white text-xs font-semibold px-2.5 py-1.5 rounded-[8px] shadow-sm">
+              {PACKAGE_TYPE_LABELS[pkg.packageType || 'tour'] || pkg.packageType}
+            </span>
+          )}
+        </div>
         <button
           type="button"
           onClick={() => void toggleSavedPackage(pkg.slug)}
@@ -40,7 +49,7 @@ export function PackageCard({ pkg }: { pkg: TourPackage }) {
       <div className="p-5 flex flex-col flex-1">
         <div className="flex items-center justify-between gap-2 text-xs text-[#64748B] mb-2">
           <span className="truncate">
-            {[pkg.destinationName, pkg.categoryName].filter(Boolean).join(' · ')}
+            {[destLabel, pkg.categoryName].filter(Boolean).join(' · ')}
           </span>
           {pkg.rating > 0 && (
             <span className="inline-flex items-center gap-1 font-semibold text-[#0F172A] tabular-nums shrink-0">
@@ -71,7 +80,7 @@ export function PackageCard({ pkg }: { pkg: TourPackage }) {
             </p>
           </div>
           <Link
-            href={`/plan-trip?package=${encodeURIComponent(pkg.slug)}&destination=${encodeURIComponent(pkg.destinationName || '')}`}
+            href={`/plan-trip?package=${encodeURIComponent(pkg.slug)}&destination=${encodeURIComponent(destLabel)}`}
             className="min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-xs font-semibold rounded-[10px] transition-colors whitespace-nowrap"
           >
             Get Quote

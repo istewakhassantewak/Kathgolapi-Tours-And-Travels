@@ -2,9 +2,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Mail, MapPin, Phone } from 'lucide-react';
 import { assetUrl, DEFAULT_OFFICE_ADDRESS, isSafeUrl } from '@/lib/api';
-import type { SiteSettings } from '@/lib/types';
+import type { NavCounts, SiteSettings } from '@/lib/types';
 
-export function Footer({ settings }: { settings: SiteSettings }) {
+export function Footer({ settings, counts }: { settings: SiteSettings; counts?: NavCounts }) {
   const year = new Date().getFullYear();
   const logoSrc =
     settings.logo?.url && isSafeUrl(settings.logo.url)
@@ -35,10 +35,17 @@ export function Footer({ settings }: { settings: SiteSettings }) {
             <h3 className="font-display text-sm font-semibold text-white mb-3 sm:mb-4">Explore</h3>
             <ul className="space-y-1 sm:space-y-2.5 text-base sm:text-sm text-slate-300">
               <li><Link href="/packages" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Packages</Link></li>
+              {(!counts || counts.services > 0) && (
+                <li><Link href="/services" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Services</Link></li>
+              )}
               <li><Link href="/destinations" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Destinations</Link></li>
               <li><Link href="/themes" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Travel Themes</Link></li>
-              <li><Link href="/operators" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Tour Operators</Link></li>
-              <li><Link href="/blogs" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Blog</Link></li>
+              {(!counts || counts.operators > 0) && (
+                <li><Link href="/operators" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Tour Operators</Link></li>
+              )}
+              {(!counts || counts.blogs > 0) && (
+                <li><Link href="/blogs" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Blog</Link></li>
+              )}
             </ul>
           </div>
 
@@ -64,6 +71,12 @@ export function Footer({ settings }: { settings: SiteSettings }) {
                 <li className="flex items-center gap-2.5">
                   <Phone className="w-4 h-4 text-[#C8921F] shrink-0" />
                   <a href={`tel:${settings.contactPhone}`} className="hover:text-[#D81B60]">{settings.contactPhone}</a>
+                </li>
+              )}
+              {settings.contactPhone2 && (
+                <li className="flex items-center gap-2.5">
+                  <Phone className="w-4 h-4 text-[#C8921F] shrink-0" />
+                  <a href={`tel:${settings.contactPhone2}`} className="hover:text-[#D81B60]">{settings.contactPhone2}</a>
                 </li>
               )}
               {settings.contactEmail && (

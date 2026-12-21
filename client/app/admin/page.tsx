@@ -5,6 +5,7 @@ import Link from 'next/link';
 import {
   BarChart3,
   BookOpen,
+  Briefcase,
   Building2,
   CalendarDays,
   HelpCircle,
@@ -13,6 +14,8 @@ import {
   Loader2,
   MapPin,
   Package,
+  Plane,
+  Route,
   Tags,
   Users,
 } from 'lucide-react';
@@ -28,6 +31,9 @@ interface DashboardData {
     operators: number;
     blogs: number;
     banners: number;
+    services?: number;
+    popularRoutes?: number;
+    airlines?: number;
     faqs: number;
     monthlyGuides: number;
     stats: number;
@@ -81,6 +87,9 @@ export default function AdminDashboardPage() {
 
   const cards = [
     { label: 'Packages', value: data.counts.packages, href: '/admin/packages', icon: Package },
+    { label: 'Services', value: data.counts.services ?? 0, href: '/admin/services', icon: Briefcase },
+    { label: 'Popular Routes', value: data.counts.popularRoutes ?? 0, href: '/admin/popular-routes', icon: Route },
+    { label: 'Airlines', value: data.counts.airlines ?? 0, href: '/admin/airlines', icon: Plane },
     { label: 'Destinations', value: data.counts.destinations, href: '/admin/destinations', icon: MapPin },
     { label: 'New Enquiries', value: data.counts.newLeads, href: '/admin/leads', icon: Inbox, accent: true },
     { label: 'Total Enquiries', value: data.counts.leads, href: '/admin/leads', icon: Inbox },
