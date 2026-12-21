@@ -82,7 +82,7 @@ export function PackagesClient({ themes }: { themes: Theme[] }) {
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-          <aside className="lg:col-span-3 bg-white rounded-[16px] shadow-[0_4px_20px_rgba(18,48,107,0.08)] p-4 sm:p-5">
+          <aside className="lg:col-span-3 min-w-0 bg-white rounded-[16px] shadow-[0_4px_20px_rgba(18,48,107,0.08)] p-4 sm:p-5">
             <div className="flex items-center justify-between gap-3">
               <button
                 type="button"

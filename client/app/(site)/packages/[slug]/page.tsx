@@ -68,10 +68,10 @@ export default async function PackageDetailPage({
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-8 space-y-8">
+          <div className="lg:col-span-8 min-w-0 space-y-8">
             <div className="bg-white rounded-[16px] overflow-hidden shadow-[0_4px_20px_rgba(18,48,107,0.08)]">
               <div className="aspect-[16/9] relative bg-[#F5F8FC]">
-                <SafeNextImage src={pkg.coverImage?.url} alt={pkg.title} className="w-full h-full" sizes="(max-width: 1024px) 100vw, 66vw" priority />
+                <SafeNextImage src={pkg.coverImage?.url} alt={pkg.title} className="w-full h-full" sizes="(max-width: 1024px) 100vw, 66vw" priority disableZoom />
                 <div className="absolute top-4 left-4 flex flex-wrap items-center gap-2">
                   <span className="bg-[#12306B] text-white text-xs font-semibold px-3.5 py-1.5 rounded-[8px] tabular-nums">
                     {pkg.days} Days / {pkg.nights} Nights
@@ -250,7 +250,7 @@ export default async function PackageDetailPage({
             )}
           </div>
 
-          <aside className="lg:col-span-4 lg:sticky lg:top-24 bg-white rounded-[16px] shadow-[0_4px_20px_rgba(18,48,107,0.1)] p-6">
+          <aside className="lg:col-span-4 min-w-0 lg:sticky lg:top-24 bg-white rounded-[16px] shadow-[0_4px_20px_rgba(18,48,107,0.1)] p-5 sm:p-6">
             <div className="pb-4 mb-5 border-b border-slate-100">
               <p className="text-xs text-[#64748B]">Starting from (per person)</p>
               <p className="font-display text-3xl font-bold text-[#12306B] tabular-nums">

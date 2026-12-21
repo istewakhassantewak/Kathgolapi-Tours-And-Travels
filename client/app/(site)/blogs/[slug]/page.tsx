@@ -80,11 +80,12 @@ export default async function BlogDetailPage({
                 className="w-full h-full"
                 sizes="(max-width: 1024px) 100vw, 896px"
                 priority
+                disableZoom
               />
             </div>
           )}
 
-          <div className="p-6 md:p-10">
+          <div className="p-5 sm:p-6 md:p-10">
             {post.category && (
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#D81B60] mb-2">
                 {post.category}

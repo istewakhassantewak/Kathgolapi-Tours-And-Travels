@@ -496,10 +496,10 @@ export function CrudManager<T extends { _id: string; published?: boolean; featur
               </button>
             </div>
 
-            <form onSubmit={handleSave} className="overflow-y-auto px-6 py-5 space-y-4">
+            <form onSubmit={handleSave} className="overflow-y-auto px-4 sm:px-6 py-4 sm:py-5 space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {fields.map((f) => {
-                  const colClass = f.span === 'half' ? 'sm:col-span-1' : 'sm:col-span-2';
+                  const colClass = f.span === 'half' ? 'sm:col-span-1 min-w-0' : 'sm:col-span-2 min-w-0';
                   if (f.type === 'image') {
                     return (
                       <div key={f.name} className={colClass}>

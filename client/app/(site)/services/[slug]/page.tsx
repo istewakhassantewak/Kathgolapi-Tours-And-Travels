@@ -97,7 +97,7 @@ export default async function ServiceDetailPage({
         </Link>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-8 space-y-8">
+          <div className="lg:col-span-8 min-w-0 space-y-8">
             <div className="bg-white rounded-[16px] overflow-hidden shadow-[0_4px_20px_rgba(18,48,107,0.08)]">
               {service.coverImage?.url && (
                 <div className="aspect-[16/9] relative bg-[#E8F1FB]">
@@ -107,6 +107,7 @@ export default async function ServiceDetailPage({
                     className="w-full h-full"
                     sizes="(max-width: 1024px) 100vw, 66vw"
                     priority
+                    disableZoom
                   />
                 </div>
               )}
@@ -239,7 +240,7 @@ export default async function ServiceDetailPage({
 
           <aside
             id="enquiry-form"
-            className="lg:col-span-4 lg:sticky lg:top-24 scroll-mt-24 bg-white rounded-[16px] shadow-[0_4px_20px_rgba(18,48,107,0.1)] p-6"
+            className="lg:col-span-4 min-w-0 lg:sticky lg:top-24 scroll-mt-24 bg-white rounded-[16px] shadow-[0_4px_20px_rgba(18,48,107,0.1)] p-5 sm:p-6"
           >
             <h2 className="font-display text-lg font-bold text-[#12306B] mb-1">
               {isAirTicket ? 'Request Air Ticket' : 'Send Enquiry'}

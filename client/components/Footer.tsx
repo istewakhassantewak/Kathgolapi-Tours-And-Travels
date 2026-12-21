@@ -10,7 +10,7 @@ export function Footer({ settings, counts }: { settings: SiteSettings; counts?: 
 
   return (
     <footer className="bg-[#0C2250] text-white mt-auto">
-      <div className="max-w-7xl mx-auto pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-6 lg:px-8 pt-12 sm:pt-14 pb-[max(2.5rem,env(safe-area-inset-bottom))]">
+      <div className="max-w-7xl mx-auto pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-6 lg:px-8 pt-12 sm:pt-14 pb-[max(6.5rem,env(safe-area-inset-bottom))] sm:pb-[max(2.5rem,env(safe-area-inset-bottom))]">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10">
           <div>
             <Link href="/" className="inline-flex items-center bg-white rounded-[12px] px-4 py-2.5 shadow-sm">

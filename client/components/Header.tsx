@@ -38,7 +38,7 @@ export function Header({ settings, counts }: { settings: SiteSettings; counts?: 
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-slate-100">
-      <div className="max-w-7xl mx-auto pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-4 sm:gap-6">
+      <div className="max-w-7xl mx-auto pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-3 xl:gap-6">
         <Link
           href="/"
           onClick={() => setMobileOpen(false)}
@@ -50,12 +50,12 @@ export function Header({ settings, counts }: { settings: SiteSettings; counts?: 
             alt={settings.brandName || 'Kathgolapi Tours and Travels'}
             width={160}
             height={56}
-            className="h-11 sm:h-14 w-auto object-contain"
+            className="h-11 sm:h-14 w-auto max-w-[140px] sm:max-w-[168px] object-contain"
             priority
           />
         </Link>
 
-        <nav className="hidden lg:flex items-center gap-7" aria-label="Main navigation">
+        <nav className="hidden lg:flex items-center gap-4 xl:gap-7 min-w-0" aria-label="Main navigation">
           {navItems.map((item) => {
             const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
             return (
@@ -74,17 +74,17 @@ export function Header({ settings, counts }: { settings: SiteSettings; counts?: 
           })}
         </nav>
 
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-2.5 xl:gap-3 shrink-0">
           <Link
             href={isAdmin ? '/admin' : user ? '/account' : '/login'}
-            className="hidden sm:inline-flex items-center gap-1.5 min-h-[44px] text-sm font-medium text-[#12306B] hover:text-[#D81B60] px-2.5 whitespace-nowrap"
+            className="hidden sm:inline-flex items-center gap-1.5 min-h-[44px] text-sm font-medium text-[#12306B] hover:text-[#D81B60] px-2 xl:px-2.5 whitespace-nowrap"
           >
-            <User className="w-4 h-4" />
+            <User className="w-4 h-4 shrink-0" />
             <span>{isAdmin ? 'Admin' : user ? 'Account' : 'Sign In'}</span>
           </Link>
           <Link
             href="/plan-trip"
-            className="hidden sm:inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px] transition-colors whitespace-nowrap"
+            className="hidden sm:inline-flex items-center justify-center min-h-[44px] px-3.5 xl:px-5 py-2.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px] transition-colors whitespace-nowrap"
           >
             Plan My Trip
           </Link>

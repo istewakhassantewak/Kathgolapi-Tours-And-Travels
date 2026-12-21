@@ -24,8 +24,8 @@ export default async function DestinationDetailPage({ params }: { params: Promis
 
   return (
     <div className="bg-[#F5F8FC] min-h-screen pb-16">
-      <div className="relative h-[320px] md:h-[380px] bg-[#12306B]">
-        {dest.image?.url && <SafeNextImage src={dest.image.url} alt={dest.name} className="w-full h-full" sizes="100vw" priority />}
+      <div className="relative h-[300px] sm:h-[340px] md:h-[400px] bg-[#12306B] overflow-hidden">
+        {dest.image?.url && <SafeNextImage src={dest.image.url} alt={dest.name} className="w-full h-full" sizes="100vw" priority disableZoom />}
         <div className="absolute inset-0 bg-gradient-to-t from-[#0C2250]/90 via-[#12306B]/45 to-transparent" />
         <div className="absolute inset-0 flex items-end">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pb-10 text-white">

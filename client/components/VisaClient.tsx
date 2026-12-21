@@ -40,7 +40,7 @@ export function VisaClient({
   return (
     <div className="space-y-6">
       <div className="bg-white rounded-[16px] p-4 sm:p-5 shadow-[0_4px_20px_rgba(18,48,107,0.06)] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
-        <div className="lg:col-span-5">
+        <div className="lg:col-span-5 min-w-0">
           <label htmlFor="visa-search" className="block text-xs font-semibold text-[#12306B] mb-1">
             Search
           </label>
@@ -52,11 +52,11 @@ export function VisaClient({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search country or visa type..."
-              className="w-full min-h-[44px] pl-9 pr-3 py-2 text-base sm:text-sm border border-slate-200 rounded-[10px] focus:outline-none focus:border-[#2B6CB0]"
+              className="w-full min-w-0 min-h-[44px] pl-9 pr-3 py-2 text-base sm:text-sm border border-slate-200 rounded-[10px] focus:outline-none focus:border-[#2B6CB0]"
             />
           </div>
         </div>
-        <div className="lg:col-span-3">
+        <div className="lg:col-span-3 min-w-0">
           <label htmlFor="visa-country" className="block text-xs font-semibold text-[#12306B] mb-1">
             Country
           </label>
@@ -64,7 +64,7 @@ export function VisaClient({
             id="visa-country"
             value={countryFilter}
             onChange={(e) => setCountryFilter(e.target.value)}
-            className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm border border-slate-200 rounded-[10px] bg-white"
+            className="w-full min-w-0 min-h-[44px] px-3 py-2 text-base sm:text-sm border border-slate-200 rounded-[10px] bg-white"
           >
             <option value="">All countries</option>
             {countries.map((c) => (
@@ -74,7 +74,7 @@ export function VisaClient({
             ))}
           </select>
         </div>
-        <div className="lg:col-span-3">
+        <div className="lg:col-span-3 min-w-0">
           <label htmlFor="visa-type" className="block text-xs font-semibold text-[#12306B] mb-1">
             Visa Type
           </label>
@@ -82,7 +82,7 @@ export function VisaClient({
             id="visa-type"
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
-            className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm border border-slate-200 rounded-[10px] bg-white"
+            className="w-full min-w-0 min-h-[44px] px-3 py-2 text-base sm:text-sm border border-slate-200 rounded-[10px] bg-white"
           >
             <option value="">All visa types</option>
             <option value="tourist">Tourist</option>
@@ -94,7 +94,7 @@ export function VisaClient({
             <option value="other">Other</option>
           </select>
         </div>
-        <div className="lg:col-span-1">
+        <div className="lg:col-span-1 min-w-0">
           <button
             type="button"
             onClick={reset}

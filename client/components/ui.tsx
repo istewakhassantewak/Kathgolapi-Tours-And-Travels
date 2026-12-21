@@ -66,14 +66,18 @@ export function SafeNextImage({
   src,
   alt,
   className = '',
+  imgClassName = 'object-cover',
   sizes = '(max-width: 768px) 100vw, 33vw',
   priority = false,
+  disableZoom = false,
 }: {
   src?: string | null;
   alt: string;
   className?: string;
+  imgClassName?: string;
   sizes?: string;
   priority?: boolean;
+  disableZoom?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
 
@@ -81,10 +85,13 @@ export function SafeNextImage({
     setFailed(false);
   }, [src]);
 
+  const hasPositionClass = /\b(absolute|fixed|sticky|relative)\b/.test(className);
+  const positionClass = hasPositionClass ? '' : 'relative';
+
   if (!src || !isSafeUrl(src) || failed) {
     return (
       <div
-        className={`flex flex-col items-center justify-center bg-[#E8F1FB] text-[#12306B] p-4 text-center ${className}`}
+        className={`${positionClass} flex flex-col items-center justify-center bg-[#E8F1FB] text-[#12306B] p-4 text-center ${className}`.trim()}
         role="img"
         aria-label={alt}
       >
@@ -97,7 +104,7 @@ export function SafeNextImage({
   const resolvedSrc = assetUrl(src);
 
   return (
-    <div className={`relative overflow-hidden ${className}`}>
+    <div className={`${positionClass} overflow-hidden ${className}`.trim()}>
       <Image
         src={resolvedSrc}
         alt={alt}
@@ -106,7 +113,7 @@ export function SafeNextImage({
         priority={priority}
         unoptimized={isServerUploadUrl(resolvedSrc)}
         onError={() => setFailed(true)}
-        className="object-cover card-image-zoom"
+        className={`${imgClassName}${disableZoom ? '' : ' card-image-zoom'}`}
       />
     </div>
   );
@@ -300,7 +307,7 @@ export function ToastContainer() {
 
   return (
     <div
-      className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-50 flex flex-col gap-2.5 max-w-sm w-[calc(100%-2rem)]"
+      className="fixed top-[calc(72px+0.75rem)] sm:top-auto sm:bottom-[max(1rem,env(safe-area-inset-bottom))] left-[max(1rem,env(safe-area-inset-left))] right-[max(1rem,env(safe-area-inset-right))] sm:right-auto z-50 flex flex-col gap-2.5 sm:max-w-sm sm:w-full pointer-events-none"
       aria-live="polite"
     >
       {toasts.map((toast) => {
@@ -315,7 +322,7 @@ export function ToastContainer() {
         return (
           <div
             key={toast.id}
-            className="flex items-start gap-3 bg-white border border-slate-200 shadow-[0_8px_24px_rgba(18,48,107,0.14)] rounded-[12px] p-3.5 text-sm text-[#0F172A]"
+            className="pointer-events-auto flex items-start gap-3 bg-white border border-slate-200 shadow-[0_8px_24px_rgba(18,48,107,0.14)] rounded-[12px] p-3.5 text-sm text-[#0F172A]"
           >
             <Icon className={`w-4 h-4 mt-0.5 shrink-0 ${iconColor}`} />
             <p className="flex-1 leading-snug">{toast.message}</p>

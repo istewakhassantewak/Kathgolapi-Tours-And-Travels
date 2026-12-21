@@ -60,11 +60,11 @@ export default async function ContactPage() {
             )}
 
             {settings.contactEmail && (
-              <div className="flex items-start gap-3 text-sm">
+              <div className="flex items-start gap-3 text-sm min-w-0">
                 <Mail className="w-4 h-4 text-[#2B6CB0] mt-1 shrink-0" />
-                <div>
+                <div className="min-w-0">
                   <p className="text-xs font-semibold text-[#12306B] mb-0.5">Email</p>
-                  <a href={`mailto:${settings.contactEmail}`} className="text-[#64748B] hover:text-[#12306B]">
+                  <a href={`mailto:${settings.contactEmail}`} className="text-[#64748B] hover:text-[#12306B] break-all">
                     {settings.contactEmail}
                   </a>
                 </div>

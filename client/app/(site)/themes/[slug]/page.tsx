@@ -35,7 +35,7 @@ export default async function ThemeDetailPage({
 
   return (
     <div className="bg-[#F5F8FC] min-h-screen pb-16">
-      <div className="relative h-[280px] md:h-[340px] bg-[#12306B]">
+      <div className="relative h-[260px] sm:h-[300px] md:h-[360px] bg-[#12306B] overflow-hidden">
         {theme.image?.url && (
           <SafeNextImage
             src={theme.image.url}
@@ -43,6 +43,7 @@ export default async function ThemeDetailPage({
             className="w-full h-full"
             sizes="100vw"
             priority
+            disableZoom
           />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-[#0C2250]/90 via-[#12306B]/55 to-transparent" />
