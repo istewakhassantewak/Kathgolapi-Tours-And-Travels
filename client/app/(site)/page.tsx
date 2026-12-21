@@ -9,6 +9,7 @@ export default async function HomePage() {
     settings: EMPTY_SETTINGS,
     stats: [],
     services: [],
+    visaServices: [],
     airTicketServiceSlug: '',
     domesticPackages: [],
     internationalPackages: [],

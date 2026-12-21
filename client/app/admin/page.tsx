@@ -8,6 +8,7 @@ import {
   Briefcase,
   Building2,
   CalendarDays,
+  FileCheck2,
   HelpCircle,
   Image as ImageIcon,
   Inbox,
@@ -32,6 +33,7 @@ interface DashboardData {
     blogs: number;
     banners: number;
     services?: number;
+    visaServices?: number;
     popularRoutes?: number;
     airlines?: number;
     faqs: number;
@@ -88,6 +90,7 @@ export default function AdminDashboardPage() {
   const cards = [
     { label: 'Packages', value: data.counts.packages, href: '/admin/packages', icon: Package },
     { label: 'Services', value: data.counts.services ?? 0, href: '/admin/services', icon: Briefcase },
+    { label: 'Visa Processing', value: data.counts.visaServices ?? 0, href: '/admin/visa-services', icon: FileCheck2 },
     { label: 'Popular Routes', value: data.counts.popularRoutes ?? 0, href: '/admin/popular-routes', icon: Route },
     { label: 'Airlines', value: data.counts.airlines ?? 0, href: '/admin/airlines', icon: Plane },
     { label: 'Destinations', value: data.counts.destinations, href: '/admin/destinations', icon: MapPin },

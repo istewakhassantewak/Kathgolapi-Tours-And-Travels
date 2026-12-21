@@ -18,6 +18,7 @@ import {
   SiteSettings,
   Stat,
   Theme,
+  VisaService,
 } from '../models/index.js';
 import { optionalAuth } from '../middleware/auth.js';
 import { enquiryLimiter, verifyPublicFormProtection } from '../middleware/security.js';
@@ -28,6 +29,7 @@ import {
   createLeadSchema,
   hajjUmrahDetailsSchema,
   studentVisaDetailsSchema,
+  visaDetailsSchema,
 } from '../utils/validators.js';
 
 const router = Router();
@@ -86,15 +88,16 @@ router.get('/public/settings', async (_req, res, next) => {
 
 router.get('/public/navigation', async (_req, res, next) => {
   try {
-    const [settings, services, operators, blogs] = await Promise.all([
+    const [settings, services, visaServices, operators, blogs] = await Promise.all([
       getSettingsDoc(),
       Service.countDocuments({ published: true }),
+      VisaService.countDocuments({ published: true }),
       Operator.countDocuments({ published: true }),
       Blog.countDocuments({ published: true }),
     ]);
     res.json({
       settings,
-      counts: { services, operators, blogs },
+      counts: { services, visaServices, operators, blogs },
     });
   } catch (err) {
     next(err);
@@ -107,6 +110,7 @@ router.get('/public/home', async (_req, res, next) => {
       settings,
       stats,
       services,
+      visaServices,
       airTicketService,
       domesticPackages,
       internationalPackages,
@@ -122,6 +126,7 @@ router.get('/public/home', async (_req, res, next) => {
       getSettingsDoc(),
       Stat.find({ published: true }).sort({ sortOrder: 1, createdAt: 1 }).limit(8).lean(),
       Service.find({ published: true }).sort({ sortOrder: 1, featured: -1, createdAt: -1 }).limit(8).lean(),
+      VisaService.find({ published: true }).sort({ sortOrder: 1, featured: -1, createdAt: -1 }).limit(8).lean(),
       Service.findOne({ published: true, type: 'air-ticket' }).sort({ sortOrder: 1, featured: -1 }).select('slug').lean(),
       Package.find({ published: true, scope: 'domestic' }).sort({ featured: -1, createdAt: -1 }).limit(4).lean(),
       Package.find({ published: true, scope: 'international' }).sort({ featured: -1, createdAt: -1 }).limit(4).lean(),
@@ -139,6 +144,7 @@ router.get('/public/home', async (_req, res, next) => {
       settings,
       stats,
       services,
+      visaServices,
       airTicketServiceSlug: airTicketService?.slug || '',
       domesticPackages,
       internationalPackages,
@@ -370,6 +376,37 @@ router.get('/public/services/:slug', async (req, res, next) => {
   }
 });
 
+const VISA_TYPES = ['tourist', 'business', 'student', 'work', 'medical', 'umrah', 'other'];
+
+router.get('/public/visa', async (req, res, next) => {
+  try {
+    const filter = { published: true };
+    if (VISA_TYPES.includes(String(req.query.visaType))) {
+      filter.visaType = String(req.query.visaType);
+    }
+    if (typeof req.query.country === 'string' && req.query.country.trim()) {
+      filter.country = new RegExp(escapeRegex(req.query.country.trim().slice(0, 80)), 'i');
+    }
+    const [items, countries] = await Promise.all([
+      VisaService.find(filter).sort({ sortOrder: 1, featured: -1, createdAt: -1 }).limit(100).lean(),
+      VisaService.distinct('country', { published: true }),
+    ]);
+    res.json({ items, countries: countries.filter(Boolean).sort() });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/public/visa/:slug', async (req, res, next) => {
+  try {
+    const item = await VisaService.findOne({ slug: req.params.slug.toLowerCase(), published: true }).lean();
+    if (!item) return res.status(404).json({ error: 'Visa service not found.' });
+    res.json(item);
+  } catch (err) {
+    next(err);
+  }
+});
+
 router.get('/public/popular-routes', async (_req, res, next) => {
   try {
     const items = await PopularRoute.find({ published: true }).sort({ sortOrder: 1, createdAt: -1 }).limit(50).lean();
@@ -408,15 +445,16 @@ router.get('/public/stats', async (_req, res, next) => {
 
 router.get('/public/sitemap-data', async (_req, res, next) => {
   try {
-    const [packages, destinations, themes, operators, blogs, services] = await Promise.all([
+    const [packages, destinations, themes, operators, blogs, services, visaServices] = await Promise.all([
       Package.find({ published: true }).select('slug updatedAt').lean(),
       Destination.find({ published: true }).select('slug updatedAt').lean(),
       Theme.find({ published: true }).select('slug updatedAt').lean(),
       Operator.find({ published: true }).select('slug updatedAt').lean(),
       Blog.find({ published: true }).select('slug updatedAt').lean(),
       Service.find({ published: true }).select('slug updatedAt').lean(),
+      VisaService.find({ published: true }).select('slug updatedAt').lean(),
     ]);
-    res.json({ packages, destinations, themes, operators, blogs, services });
+    res.json({ packages, destinations, themes, operators, blogs, services, visaServices });
   } catch (err) {
     next(err);
   }
@@ -446,6 +484,15 @@ function sanitizeLeadDetails(serviceType, rawDetails) {
       pilgrims: p.pilgrims,
       hotelPreference: stripPlainText(p.hotelPreference),
       roomSharing: stripPlainText(p.roomSharing),
+    };
+  }
+  if (serviceType === 'visa') {
+    const p = visaDetailsSchema.parse(input);
+    return {
+      destinationCountry: stripPlainText(p.destinationCountry),
+      visaType: p.visaType,
+      expectedTravelDate: stripPlainText(p.expectedTravelDate),
+      passportAvailable: p.passportAvailable,
     };
   }
   if (serviceType === 'student-visa') {

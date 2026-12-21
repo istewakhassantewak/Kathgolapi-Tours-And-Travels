@@ -1,15 +1,11 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { Mail, MapPin, Phone } from 'lucide-react';
-import { assetUrl, DEFAULT_OFFICE_ADDRESS, isSafeUrl } from '@/lib/api';
+import { BrandLogo } from '@/components/ui';
+import { DEFAULT_OFFICE_ADDRESS } from '@/lib/api';
 import type { NavCounts, SiteSettings } from '@/lib/types';
 
 export function Footer({ settings, counts }: { settings: SiteSettings; counts?: NavCounts }) {
   const year = new Date().getFullYear();
-  const logoSrc =
-    settings.logo?.url && isSafeUrl(settings.logo.url)
-      ? assetUrl(settings.logo.url)
-      : '/logo-header.png';
   const address = settings.contactAddress || DEFAULT_OFFICE_ADDRESS;
 
   return (
@@ -18,8 +14,8 @@ export function Footer({ settings, counts }: { settings: SiteSettings; counts?: 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10">
           <div>
             <Link href="/" className="inline-flex items-center bg-white rounded-[12px] px-4 py-2.5 shadow-sm">
-              <Image
-                src={logoSrc}
+              <BrandLogo
+                src={settings.logo?.url}
                 alt={settings.brandName || 'Kathgolapi Tours and Travels'}
                 width={150}
                 height={56}
@@ -37,6 +33,9 @@ export function Footer({ settings, counts }: { settings: SiteSettings; counts?: 
               <li><Link href="/packages" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Packages</Link></li>
               {(!counts || counts.services > 0) && (
                 <li><Link href="/services" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Services</Link></li>
+              )}
+              {(!counts || counts.visaServices === undefined || counts.visaServices > 0) && (
+                <li><Link href="/visa" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Visa Processing</Link></li>
               )}
               <li><Link href="/destinations" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Destinations</Link></li>
               <li><Link href="/themes" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Travel Themes</Link></li>

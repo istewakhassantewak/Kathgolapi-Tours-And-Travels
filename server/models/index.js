@@ -173,6 +173,39 @@ const serviceSchema = new Schema(
   { timestamps: true }
 );
 
+const visaServiceSchema = new Schema(
+  {
+    country: { type: String, required: true, trim: true, maxlength: 120, index: true },
+    slug: { type: String, required: true, unique: true, lowercase: true, trim: true, index: true },
+    visaType: {
+      type: String,
+      enum: ['tourist', 'business', 'student', 'work', 'medical', 'umrah', 'other'],
+      default: 'other',
+      index: true,
+    },
+    summary: { type: String, default: '', trim: true, maxlength: 1000 },
+    requiredDocuments: { type: [String], default: [] },
+    processingTime: { type: String, default: '', trim: true, maxlength: 160 },
+    fee: { type: Number, default: null, min: 0, max: 10000000 },
+    notes: { type: String, default: '', trim: true, maxlength: 2000 },
+    image: { type: ImageAssetSchema, default: () => ({}) },
+    sortOrder: { type: Number, default: 0, index: true },
+    published: { type: Boolean, default: false, index: true },
+    featured: { type: Boolean, default: false, index: true },
+  },
+  { timestamps: true }
+);
+visaServiceSchema.index({ published: 1, visaType: 1, sortOrder: 1 });
+
+const seedMetaSchema = new Schema(
+  {
+    key: { type: String, required: true, unique: true, trim: true, maxlength: 80 },
+    seededAt: { type: Date, default: Date.now },
+    summary: { type: Schema.Types.Mixed, default: {} },
+  },
+  { timestamps: true }
+);
+
 const popularRouteSchema = new Schema(
   {
     from: { type: String, required: true, trim: true, maxlength: 100 },
@@ -258,7 +291,7 @@ const leadSchema = new Schema(
     phone: { type: String, required: true, trim: true, maxlength: 40 },
     serviceType: {
       type: String,
-      enum: ['tour', 'air-ticket', 'hajj', 'umrah', 'student-visa', 'other'],
+      enum: ['tour', 'air-ticket', 'hajj', 'umrah', 'visa', 'student-visa', 'other'],
       default: 'tour',
       index: true,
     },
@@ -342,6 +375,8 @@ export const Operator = mongoose.models.Operator || mongoose.model('Operator', o
 export const Blog = mongoose.models.Blog || mongoose.model('Blog', blogSchema);
 export const Banner = mongoose.models.Banner || mongoose.model('Banner', bannerSchema);
 export const Service = mongoose.models.Service || mongoose.model('Service', serviceSchema);
+export const VisaService = mongoose.models.VisaService || mongoose.model('VisaService', visaServiceSchema);
+export const SeedMeta = mongoose.models.SeedMeta || mongoose.model('SeedMeta', seedMetaSchema);
 export const PopularRoute = mongoose.models.PopularRoute || mongoose.model('PopularRoute', popularRouteSchema);
 export const Airline = mongoose.models.Airline || mongoose.model('Airline', airlineSchema);
 export const Faq = mongoose.models.Faq || mongoose.model('Faq', faqSchema);

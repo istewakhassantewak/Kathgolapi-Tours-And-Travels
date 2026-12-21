@@ -179,6 +179,25 @@ export const serviceSchema = z
   })
   .strict();
 
+export const visaServiceSchema = z
+  .object({
+    country: z.string().trim().min(2).max(120),
+    slug: slugSchema,
+    visaType: z
+      .enum(['tourist', 'business', 'student', 'work', 'medical', 'umrah', 'other'])
+      .default('other'),
+    summary: z.string().trim().max(1000).default(''),
+    requiredDocuments: z.array(z.string().trim().max(220)).max(40).default([]),
+    processingTime: z.string().trim().max(160).default(''),
+    fee: optionalPriceSchema,
+    notes: z.string().trim().max(2000).default(''),
+    image: imageAssetSchema.default({ url: '', publicId: '' }),
+    sortOrder: z.number().int().min(0).max(1000).default(0),
+    published: z.boolean().default(false),
+    featured: z.boolean().default(false),
+  })
+  .strict();
+
 export const popularRouteSchema = z
   .object({
     from: z.string().trim().min(2).max(100),
@@ -290,6 +309,17 @@ export const studentVisaDetailsSchema = z
   })
   .strict();
 
+export const visaDetailsSchema = z
+  .object({
+    destinationCountry: z.string().trim().min(2, 'Destination country is required.').max(120),
+    visaType: z
+      .enum(['tourist', 'business', 'student', 'work', 'medical', 'umrah', 'other'])
+      .default('other'),
+    expectedTravelDate: z.string().trim().max(40).default(''),
+    passportAvailable: z.enum(['yes', 'no']).default('yes'),
+  })
+  .strict();
+
 export const createLeadSchema = z
   .object({
     fullName: z.string().trim().min(2).max(120),
@@ -301,7 +331,7 @@ export const createLeadSchema = z
       .refine((v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), 'Invalid email address.')
       .default(''),
     phone: z.string().trim().min(6).max(40),
-    serviceType: z.enum(['tour', 'air-ticket', 'hajj', 'umrah', 'student-visa', 'other']).default('tour'),
+    serviceType: z.enum(['tour', 'air-ticket', 'hajj', 'umrah', 'visa', 'student-visa', 'other']).default('tour'),
     serviceTitle: z.string().trim().max(160).default(''),
     serviceSlug: z.string().trim().max(160).default(''),
     destination: z.string().trim().max(160).default(''),
@@ -332,6 +362,17 @@ export const createLeadSchema = z
       }
     } else if (val.serviceType === 'hajj' || val.serviceType === 'umrah') {
       const check = hajjUmrahDetailsSchema.safeParse(val.details || {});
+      if (!check.success) {
+        for (const issue of check.error.issues) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['details', ...issue.path],
+            message: issue.message,
+          });
+        }
+      }
+    } else if (val.serviceType === 'visa') {
+      const check = visaDetailsSchema.safeParse(val.details || {});
       if (!check.success) {
         for (const issue of check.error.issues) {
           ctx.addIssue({

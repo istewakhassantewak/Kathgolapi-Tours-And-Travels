@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { PackageCard } from '@/components/PackageCard';
 import { AnimatedNumber, CategoryIcon, EmptyState, SafeNextImage, SectionTitle } from '@/components/ui';
-import { formatBDT, SERVICE_TYPE_LABELS } from '@/lib/api';
+import { formatBDT, SERVICE_TYPE_LABELS, VISA_TYPE_LABELS } from '@/lib/api';
 import type { HomePayload, TravelScope } from '@/lib/types';
 
 export function HomeClient({ data }: { data: HomePayload }) {
@@ -322,14 +322,14 @@ export function HomeClient({ data }: { data: HomePayload }) {
       )}
 
       {/* Our Services (hidden when empty) */}
-      {data.services?.length > 0 && (
+      {data.services?.filter((s) => s.type !== 'student-visa' && s.slug !== 'student-visa').length > 0 && (
         <section className="py-14 sm:py-16 bg-white border-b border-slate-100">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
               <SectionTitle
                 eyebrow="Services"
                 title="Our Services"
-                subtitle="Air tickets, Hajj, Umrah, student visas, and complete travel assistance."
+                subtitle="Air tickets, Hajj, Umrah, tour packages, and complete travel assistance."
               />
               <Link
                 href="/services"
@@ -340,7 +340,9 @@ export function HomeClient({ data }: { data: HomePayload }) {
               </Link>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {data.services.map((service) => (
+              {data.services
+                .filter((s) => s.type !== 'student-visa' && s.slug !== 'student-visa')
+                .map((service) => (
                 <Link
                   key={service._id}
                   href={`/services/${service.slug}`}
@@ -380,6 +382,74 @@ export function HomeClient({ data }: { data: HomePayload }) {
                 </Link>
               ))}
             </div>
+          </div>
+        </section>
+      )}
+
+      {/* Visa Processing (hidden when empty) */}
+      {data.visaServices && data.visaServices.length > 0 && (
+        <section className="py-14 sm:py-16 bg-[#F5F8FC] border-b border-slate-100">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+              <SectionTitle
+                eyebrow="Visa Assistance"
+                title="Visa Processing"
+                subtitle="Support for student visas and international visa applications."
+              />
+              <Link
+                href="/visa"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2B6CB0] hover:text-[#D81B60] shrink-0 sm:mb-10"
+              >
+                All Visa Services
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {data.visaServices.map((visa) => (
+                <Link
+                  key={visa._id}
+                  href={`/visa/${visa.slug}`}
+                  className="group card-surface overflow-hidden flex flex-col"
+                >
+                  {visa.image?.url && (
+                    <div className="aspect-[16/10] bg-[#E8F1FB]">
+                      <SafeNextImage
+                        src={visa.image.thumbUrl || visa.image.url}
+                        alt={visa.visaType === 'student' && visa.country === 'Any' ? 'Student Visa Consultancy' : visa.country}
+                        className="w-full h-full"
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                      />
+                    </div>
+                  )}
+                  <div className="p-5 flex-1 flex flex-col">
+                    <span className="text-[11px] font-semibold text-[#2B6CB0] uppercase tracking-wider mb-1">
+                      {VISA_TYPE_LABELS[visa.visaType] || visa.visaType}
+                    </span>
+                    <h3 className="font-display text-base font-bold text-[#12306B] group-hover:text-[#D81B60]">
+                      {visa.visaType === 'student' && visa.country === 'Any'
+                        ? 'Student Visa Consultancy'
+                        : visa.country}
+                    </h3>
+                    {visa.summary && (
+                      <p className="mt-1.5 text-xs text-[#64748B] line-clamp-2 flex-1">
+                        {visa.summary}
+                      </p>
+                    )}
+                    <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                      <span className="font-semibold text-[#12306B]">
+                        {typeof visa.fee === 'number' && visa.fee > 0
+                          ? `From ${formatBDT(visa.fee)}`
+                          : 'View details'}
+                      </span>
+                      <ArrowRight className="w-3.5 h-3.5 text-[#D81B60]" />
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+            <p className="mt-5 text-xs text-[#64748B]">
+              Visa approval depends on the embassy or authority and is not guaranteed.
+            </p>
           </div>
         </section>
       )}

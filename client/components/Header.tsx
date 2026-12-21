@@ -1,12 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, User, X } from 'lucide-react';
+import { BrandLogo } from '@/components/ui';
 import { useAuth } from '@/context/AuthContext';
-import { assetUrl, isSafeUrl } from '@/lib/api';
 import type { NavCounts, SiteSettings } from '@/lib/types';
 
 export function Header({ settings, counts }: { settings: SiteSettings; counts?: NavCounts }) {
@@ -26,16 +25,16 @@ export function Header({ settings, counts }: { settings: SiteSettings; counts?: 
   const navItems = [
     { label: 'Packages', href: '/packages', show: true },
     { label: 'Services', href: '/services', show: !counts || counts.services > 0 },
+    {
+      label: 'Visa Processing',
+      href: '/visa',
+      show: !counts || counts.visaServices === undefined || counts.visaServices > 0,
+    },
     { label: 'Destinations', href: '/destinations', show: true },
     { label: 'Themes', href: '/themes', show: true },
     { label: 'Operators', href: '/operators', show: !counts || counts.operators > 0 },
     { label: 'Blog', href: '/blogs', show: !counts || counts.blogs > 0 },
   ].filter((item) => item.show);
-
-  const logoSrc =
-    settings.logo?.url && isSafeUrl(settings.logo.url)
-      ? assetUrl(settings.logo.url)
-      : '/logo-header.png';
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-slate-100">
@@ -46,8 +45,8 @@ export function Header({ settings, counts }: { settings: SiteSettings; counts?: 
           className="flex items-center shrink-0 whitespace-nowrap min-h-[44px]"
           aria-label={settings.brandName || 'Kathgolapi Tours and Travels'}
         >
-          <Image
-            src={logoSrc}
+          <BrandLogo
+            src={settings.logo?.url}
             alt={settings.brandName || 'Kathgolapi Tours and Travels'}
             width={160}
             height={56}

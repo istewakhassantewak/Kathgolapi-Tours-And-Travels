@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import {
   ArrowLeft,
   ArrowRight,
@@ -65,9 +65,15 @@ export default async function ServiceDetailPage({
   }>;
 }) {
   const { slug } = await params;
+  if (slug.toLowerCase() === 'student-visa') {
+    redirect('/visa/student-visa-consultancy');
+  }
   const sp = await searchParams;
   const service = await apiGet<ServiceItem>(`/api/public/services/${encodeURIComponent(slug)}`, 60);
   if (!service) notFound();
+  if (service.type === 'student-visa') {
+    redirect('/visa/student-visa-consultancy');
+  }
 
   const parsedPassengers = Number(sp.passengers);
   const adults =
@@ -216,28 +222,14 @@ export default async function ServiceDetailPage({
                 <h2 className="font-display text-xl font-bold text-[#12306B] mb-5">
                   Airlines We Book With
                 </h2>
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                <div className="flex flex-wrap gap-2.5">
                   {airlines.map((airline) => (
-                    <div
+                    <span
                       key={airline._id}
-                      className="border border-slate-100 bg-[#F5F8FC] rounded-[12px] p-4 flex flex-col items-center justify-center text-center gap-2.5"
+                      className="inline-flex items-center px-3.5 py-2 border border-slate-200 bg-[#F5F8FC] rounded-[10px] text-sm font-medium text-[#12306B]"
                     >
-                      {airline.logo?.url ? (
-                        <div className="w-16 h-10 flex items-center justify-center">
-                          <SafeNextImage
-                            src={airline.logo.thumbUrl || airline.logo.url}
-                            alt={airline.name}
-                            className="w-16 h-10 object-contain"
-                            sizes="64px"
-                          />
-                        </div>
-                      ) : (
-                        <Plane className="w-5 h-5 text-[#2B6CB0]" />
-                      )}
-                      <span className="text-xs font-semibold text-[#12306B] leading-snug">
-                        {airline.name}
-                      </span>
-                    </div>
+                      {airline.name}
+                    </span>
                   ))}
                 </div>
               </section>

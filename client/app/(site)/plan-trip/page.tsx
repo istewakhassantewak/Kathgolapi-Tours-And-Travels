@@ -17,6 +17,7 @@ const ALLOWED_SERVICE_TYPES: LeadServiceType[] = [
   'air-ticket',
   'hajj',
   'umrah',
+  'visa',
   'student-visa',
   'other',
 ];
@@ -44,14 +45,15 @@ export default async function PlanTripPage({
       ? requestedType
       : 'tour';
 
-  const [settingsRes, pkg, airlines] = await Promise.all([
+  const [settingsRes, pkg, airlinesRes] = await Promise.all([
     apiGet<SiteSettings>('/api/public/settings', 60),
     packageSlug ? apiGet<TourPackage>(`/api/public/packages/${encodeURIComponent(packageSlug)}`, 60) : Promise.resolve(null),
     defaultServiceType === 'air-ticket'
-      ? apiGet<Airline[]>('/api/public/airlines', 60)
-      : Promise.resolve([]),
+      ? apiGet<{ items: Airline[] }>('/api/public/airlines', 60)
+      : Promise.resolve(null),
   ]);
 
+  const airlines = Array.isArray(airlinesRes?.items) ? airlinesRes.items : [];
   const settings = settingsRes || EMPTY_SETTINGS;
   const address = settings.contactAddress || DEFAULT_OFFICE_ADDRESS;
   const defaultDestination =
@@ -94,7 +96,7 @@ export default async function PlanTripPage({
                 departureDate: sp.date?.trim() || undefined,
                 adults,
               }}
-              airlines={airlines || []}
+              airlines={airlines}
               source="plan-trip"
             />
           </div>

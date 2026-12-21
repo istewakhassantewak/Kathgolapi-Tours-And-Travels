@@ -30,6 +30,7 @@ import {
   Stat,
   Theme,
   User,
+  VisaService,
 } from '../models/index.js';
 import {
   csvSafeCell,
@@ -57,6 +58,7 @@ import {
   themeSchema,
   updateLeadSchema,
   userAdminUpdateSchema,
+  visaServiceSchema,
 } from '../utils/validators.js';
 
 const router = Router();
@@ -98,6 +100,7 @@ router.get('/dashboard', async (_req, res, next) => {
       blogs,
       banners,
       services,
+      visaServices,
       popularRoutes,
       airlines,
       faqs,
@@ -116,6 +119,7 @@ router.get('/dashboard', async (_req, res, next) => {
       Blog.countDocuments(),
       Banner.countDocuments(),
       Service.countDocuments(),
+      VisaService.countDocuments(),
       PopularRoute.countDocuments(),
       Airline.countDocuments(),
       Faq.countDocuments(),
@@ -136,6 +140,7 @@ router.get('/dashboard', async (_req, res, next) => {
         blogs,
         banners,
         services,
+        visaServices,
         popularRoutes,
         airlines,
         faqs,
@@ -370,13 +375,20 @@ registerCrudRoutes('services', Service, serviceSchema, 'title', (d) => d.title, 
   ...d,
   contentHtml: sanitizeRichText(d.contentHtml),
 }));
+registerCrudRoutes(
+  'visa-services',
+  VisaService,
+  visaServiceSchema,
+  'country',
+  (d) => `${d.country} (${d.visaType})`
+);
 registerCrudRoutes('popular-routes', PopularRoute, popularRouteSchema, 'from', (d) => `${d.from} - ${d.to}`);
 registerCrudRoutes('airlines', Airline, airlineSchema, 'name', (d) => d.name);
 registerCrudRoutes('faqs', Faq, faqSchema, 'question', (d) => d.question);
 registerCrudRoutes('monthly-guides', MonthlyGuide, monthlyGuideSchema, 'month', (d) => d.month);
 registerCrudRoutes('stats', Stat, statSchema, 'label', (d) => d.label);
 
-const ALLOWED_SERVICE_TYPES = ['tour', 'air-ticket', 'hajj', 'umrah', 'student-visa', 'other'];
+const ALLOWED_SERVICE_TYPES = ['tour', 'air-ticket', 'hajj', 'umrah', 'visa', 'student-visa', 'other'];
 
 function buildLeadFilter(query) {
   const filter = {};
@@ -398,6 +410,7 @@ function buildLeadFilter(query) {
       { 'details.from': rx },
       { 'details.to': rx },
       { 'details.preferredCountry': rx },
+      { 'details.destinationCountry': rx },
     ];
   }
   return filter;

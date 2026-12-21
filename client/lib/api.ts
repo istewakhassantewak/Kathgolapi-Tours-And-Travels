@@ -210,8 +210,19 @@ export const SERVICE_TYPE_LABELS: Record<string, string> = {
   'air-ticket': 'Air Ticket',
   hajj: 'Hajj',
   umrah: 'Umrah',
+  visa: 'Visa Processing',
   'student-visa': 'Student Visa',
   other: 'Other Service',
+};
+
+export const VISA_TYPE_LABELS: Record<string, string> = {
+  tourist: 'Tourist Visa',
+  business: 'Business Visa',
+  student: 'Student Visa',
+  work: 'Work Visa',
+  medical: 'Medical Visa',
+  umrah: 'Umrah Visa',
+  other: 'Other Visa',
 };
 
 export const PACKAGE_TYPE_LABELS: Record<string, string> = {

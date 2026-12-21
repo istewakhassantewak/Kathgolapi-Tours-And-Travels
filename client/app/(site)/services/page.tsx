@@ -28,7 +28,10 @@ function ServiceTypeIcon({ type }: { type: ServiceType }) {
 }
 
 export default async function ServicesPage() {
-  const services = (await apiGet<ServiceItem[]>('/api/public/services', 60)) || [];
+  const res = await apiGet<{ items: ServiceItem[] }>('/api/public/services', 60);
+  const services = (Array.isArray(res?.items) ? res.items : []).filter(
+    (s) => s.type !== 'student-visa' && s.slug !== 'student-visa'
+  );
 
   return (
     <div className="bg-[#F5F8FC] min-h-screen py-12 md:py-16">

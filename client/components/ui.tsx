@@ -17,6 +17,51 @@ import {
 import { useAuth } from '@/context/AuthContext';
 import { assetUrl, isSafeUrl } from '@/lib/api';
 
+function isServerUploadUrl(url: string): boolean {
+  return /\/uploads\//.test(url);
+}
+
+export function BrandLogo({
+  src,
+  alt,
+  width,
+  height,
+  className = '',
+  priority = false,
+}: {
+  src?: string | null;
+  alt: string;
+  width: number;
+  height: number;
+  className?: string;
+  priority?: boolean;
+}) {
+  const initialSrc =
+    src && isSafeUrl(src) ? assetUrl(src) : '/logo-header.png';
+  const [imgSrc, setImgSrc] = useState(initialSrc);
+
+  useEffect(() => {
+    setImgSrc(initialSrc);
+  }, [initialSrc]);
+
+  return (
+    <Image
+      src={imgSrc}
+      alt={alt}
+      width={width}
+      height={height}
+      className={className}
+      priority={priority}
+      unoptimized={isServerUploadUrl(imgSrc)}
+      onError={() => {
+        if (imgSrc !== '/logo-header.png') {
+          setImgSrc('/logo-header.png');
+        }
+      }}
+    />
+  );
+}
+
 export function SafeNextImage({
   src,
   alt,
@@ -30,7 +75,13 @@ export function SafeNextImage({
   sizes?: string;
   priority?: boolean;
 }) {
-  if (!src || !isSafeUrl(src)) {
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
+  if (!src || !isSafeUrl(src) || failed) {
     return (
       <div
         className={`flex flex-col items-center justify-center bg-[#E8F1FB] text-[#12306B] p-4 text-center ${className}`}
@@ -53,6 +104,8 @@ export function SafeNextImage({
         fill
         sizes={sizes}
         priority={priority}
+        unoptimized={isServerUploadUrl(resolvedSrc)}
+        onError={() => setFailed(true)}
         className="object-cover card-image-zoom"
       />
     </div>

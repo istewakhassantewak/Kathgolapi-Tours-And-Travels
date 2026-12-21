@@ -7,10 +7,10 @@ import type { NavigationPayload } from '@/lib/types';
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const nav = (await apiGet<NavigationPayload>('/api/public/navigation', 60)) || {
     settings: EMPTY_SETTINGS,
-    counts: { services: 0, operators: 0, blogs: 0 },
+    counts: { services: 0, visaServices: 0, operators: 0, blogs: 0 },
   };
   const settings = nav.settings || EMPTY_SETTINGS;
-  const counts = nav.counts || { services: 0, operators: 0, blogs: 0 };
+  const counts = nav.counts || { services: 0, visaServices: 0, operators: 0, blogs: 0 };
 
   return (
     <div className="min-h-screen flex flex-col bg-white">

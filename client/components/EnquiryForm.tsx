@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Loader2 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { apiRequest, SERVICE_TYPE_LABELS } from '@/lib/api';
-import type { Airline, LeadDetails, LeadServiceType } from '@/lib/types';
+import type { Airline, LeadDetails, LeadServiceType, VisaType } from '@/lib/types';
 import { getTurnstileConfig, TurnstileWidget } from './TurnstileWidget';
 
 interface EnquiryFormProps {
@@ -81,6 +81,14 @@ export function EnquiryForm({
   );
   const [intake, setIntake] = useState(defaultDetails?.intake || '');
 
+  // Visa processing fields (no passport numbers or file uploads)
+  const [visaCountry, setVisaCountry] = useState(defaultDetails?.destinationCountry || '');
+  const [visaType, setVisaType] = useState<VisaType>(defaultDetails?.visaType || 'student');
+  const [visaTravelDate, setVisaTravelDate] = useState(defaultDetails?.expectedTravelDate || '');
+  const [passportAvailable, setPassportAvailable] = useState<'yes' | 'no'>(
+    defaultDetails?.passportAvailable || 'yes'
+  );
+
   const [honeypot, setHoneypot] = useState('');
   const [captchaToken, setCaptchaToken] = useState('');
   const [turnstileResetKey, setTurnstileResetKey] = useState(0);
@@ -126,6 +134,7 @@ export function EnquiryForm({
 
   const isAirTicket = serviceType === 'air-ticket';
   const isHajjOrUmrah = serviceType === 'hajj' || serviceType === 'umrah';
+  const isVisa = serviceType === 'visa';
   const isStudentVisa = serviceType === 'student-visa';
   const isTour = serviceType === 'tour';
 
@@ -202,6 +211,20 @@ export function EnquiryForm({
       totalTravelers = Math.min(200, pCount);
       effectiveTravelDate = travelMonth.trim();
       effectiveDestination = effectiveDestination || (serviceType === 'hajj' ? 'Makkah & Madinah (Hajj)' : 'Makkah & Madinah (Umrah)');
+    } else if (isVisa) {
+      if (visaCountry.trim().length < 2) {
+        setError('Please enter your destination country.');
+        return;
+      }
+      details = {
+        destinationCountry: visaCountry.trim(),
+        visaType,
+        expectedTravelDate: visaTravelDate,
+        passportAvailable,
+      };
+      totalTravelers = 1;
+      effectiveTravelDate = visaTravelDate;
+      effectiveDestination = visaCountry.trim();
     } else if (isStudentVisa) {
       if (preferredCountry.trim().length < 2) {
         setError('Please enter your preferred study country.');
@@ -337,7 +360,7 @@ export function EnquiryForm({
             <option value="air-ticket">Air Ticket Request</option>
             <option value="hajj">Hajj Enquiry</option>
             <option value="umrah">Umrah Enquiry</option>
-            <option value="student-visa">Student Visa</option>
+            <option value="visa">Visa Processing</option>
             <option value="other">Other Service</option>
           </select>
         </div>
@@ -633,6 +656,77 @@ export function EnquiryForm({
               </select>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Visa Processing fields (no passport numbers or file uploads) */}
+      {isVisa && (
+        <div className="bg-[#F5F8FC] border border-slate-200/80 rounded-[12px] p-4 space-y-3.5">
+          <p className="text-xs font-bold text-[#12306B]">Visa Enquiry Details</p>
+          <div className={gridClass}>
+            <div>
+              <label className="block text-xs font-semibold text-[#12306B] mb-1.5" htmlFor={`enq-visa-country-${source}`}>
+                Destination Country *
+              </label>
+              <input
+                id={`enq-visa-country-${source}`}
+                type="text"
+                required
+                value={visaCountry}
+                onChange={(e) => setVisaCountry(e.target.value)}
+                placeholder="e.g., Malaysia, UK, Canada"
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#12306B] mb-1.5" htmlFor={`enq-visa-type-${source}`}>
+                Visa Type
+              </label>
+              <select
+                id={`enq-visa-type-${source}`}
+                value={visaType}
+                onChange={(e) => setVisaType(e.target.value as VisaType)}
+                className={inputClass}
+              >
+                <option value="tourist">Tourist</option>
+                <option value="business">Business</option>
+                <option value="student">Student</option>
+                <option value="work">Work</option>
+                <option value="medical">Medical</option>
+                <option value="umrah">Umrah</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#12306B] mb-1.5" htmlFor={`enq-visa-date-${source}`}>
+                Expected Travel Date
+              </label>
+              <input
+                id={`enq-visa-date-${source}`}
+                type="date"
+                value={visaTravelDate}
+                onChange={(e) => setVisaTravelDate(e.target.value)}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#12306B] mb-1.5" htmlFor={`enq-visa-passport-${source}`}>
+                Passport Available?
+              </label>
+              <select
+                id={`enq-visa-passport-${source}`}
+                value={passportAvailable}
+                onChange={(e) => setPassportAvailable(e.target.value === 'no' ? 'no' : 'yes')}
+                className={inputClass}
+              >
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+              </select>
+            </div>
+          </div>
+          <p className="text-[11px] text-[#64748B]">
+            Visa approval depends on the embassy or authority and is not guaranteed. Please do not enter passport numbers here.
+          </p>
         </div>
       )}
 

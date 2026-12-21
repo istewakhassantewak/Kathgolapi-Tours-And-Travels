@@ -1,7 +1,8 @@
 export type TravelScope = 'domestic' | 'international';
 export type PackageType = 'tour' | 'hajj' | 'umrah';
 export type ServiceType = 'air-ticket' | 'hajj' | 'umrah' | 'student-visa' | 'other';
-export type LeadServiceType = 'tour' | ServiceType;
+export type VisaType = 'tourist' | 'business' | 'student' | 'work' | 'medical' | 'umrah' | 'other';
+export type LeadServiceType = 'tour' | ServiceType | 'visa';
 export type LeadStatus = 'new' | 'contacted' | 'closed';
 export type UserRole = 'user' | 'admin';
 
@@ -171,6 +172,23 @@ export interface ServiceItem {
   airlines?: Airline[];
 }
 
+export interface VisaService {
+  _id: string;
+  country: string;
+  slug: string;
+  visaType: VisaType;
+  summary: string;
+  requiredDocuments: string[];
+  processingTime: string;
+  fee?: number | null;
+  notes: string;
+  image: ImageAsset;
+  sortOrder: number;
+  published: boolean;
+  featured: boolean;
+  updatedAt?: string;
+}
+
 export interface FaqItem {
   _id: string;
   question: string;
@@ -221,6 +239,10 @@ export interface LeadDetails {
   passingYear?: string;
   englishTestScore?: string;
   intake?: string;
+  destinationCountry?: string;
+  visaType?: VisaType;
+  expectedTravelDate?: string;
+  passportAvailable?: 'yes' | 'no';
 }
 
 export interface Lead {
@@ -280,6 +302,7 @@ export interface SiteSettings {
 
 export interface NavCounts {
   services: number;
+  visaServices?: number;
   operators: number;
   blogs: number;
 }
@@ -293,6 +316,7 @@ export interface HomePayload {
   settings: SiteSettings;
   stats: StatItem[];
   services: ServiceItem[];
+  visaServices?: VisaService[];
   airTicketServiceSlug?: string;
   domesticPackages: TourPackage[];
   internationalPackages: TourPackage[];

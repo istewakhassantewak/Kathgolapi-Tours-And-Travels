@@ -33,6 +33,10 @@ const DETAIL_LABELS: Record<string, string> = {
   passingYear: 'Passing Year',
   englishTestScore: 'English Test Score',
   intake: 'Intake',
+  destinationCountry: 'Destination Country',
+  visaType: 'Visa Type',
+  expectedTravelDate: 'Expected Travel Date',
+  passportAvailable: 'Passport Available',
 };
 
 export default function AdminLeadsPage() {
@@ -270,7 +274,8 @@ export default function AdminLeadsPage() {
             <option value="air-ticket">Air Ticket</option>
             <option value="hajj">Hajj</option>
             <option value="umrah">Umrah</option>
-            <option value="student-visa">Student Visa</option>
+            <option value="visa">Visa Processing</option>
+            <option value="student-visa">Student Visa (Legacy)</option>
             <option value="other">Other Service</option>
           </select>
           <select
