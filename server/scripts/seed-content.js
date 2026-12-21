@@ -296,7 +296,7 @@ async function seedSiteSettings() {
 }
 
 async function main() {
-  if (!env.mongoUri) {
+  if (!env.mongodbUri) {
     console.error('[ERROR] MONGODB_URI is not set in server/.env');
     process.exit(1);
   }
@@ -307,7 +307,7 @@ async function main() {
       : '\n[APPLY] Live write mode active — applying changes to MongoDB and image storage.\n'
   );
 
-  await mongoose.connect(env.mongoUri);
+  await mongoose.connect(env.mongodbUri);
   console.log(`[INFO] Connected to MongoDB. Storage mode: ${env.imageStorage}`);
 
   const existingV2 = await SeedMeta.findOne({ key: SEED_KEY }).lean();
