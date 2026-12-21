@@ -39,7 +39,7 @@ export default function AdminLoginPage() {
     const profile = await action();
     if (!profile || profile.role !== 'admin') {
       await logout();
-      setError('This account does not have admin access.');
+      setError('This account is not an admin account, so you were signed out.');
       return;
     }
     if (!profile.emailVerified) {
@@ -120,7 +120,7 @@ export default function AdminLoginPage() {
             {forgotMode ? 'Reset Admin Password' : 'Admin Sign In'}
           </h1>
           <p className="mt-1.5 text-xs text-[#64748B]">
-            Restricted access. Admin roles are verified on the server.
+            Restricted access. Admin roles are verified on the server. Signing in with a non-admin account will sign you out across all open browser tabs.
           </p>
         </div>
 

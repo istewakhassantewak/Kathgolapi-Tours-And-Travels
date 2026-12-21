@@ -63,7 +63,11 @@ export async function apiRequest<T>(
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error(data?.error || 'Request failed. Please try again.');
+    const err = new Error(data?.error || 'Request failed. Please try again.') as Error & {
+      status?: number;
+    };
+    err.status = res.status;
+    throw err;
   }
   return data as T;
 }

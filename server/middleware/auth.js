@@ -7,6 +7,9 @@ function extractBearer(req) {
   return header.slice('Bearer '.length).trim();
 }
 
+const EMAIL_CONFLICT_MESSAGE =
+  'This email is already linked to another sign-in method. Please sign in the same way you signed up.';
+
 async function resolveUserFromToken(token) {
   const auth = getFirebaseAuth();
   const decoded = await auth.verifyIdToken(token, true);
@@ -15,31 +18,39 @@ async function resolveUserFromToken(token) {
   }
 
   const emailLower = decoded.email.toLowerCase();
-  let user = await User.findOne({ firebaseUid: decoded.uid });
+  const displayName = decoded.name || emailLower.split('@')[0];
+  let user;
 
-  if (!user) {
-    // Always assign least-privilege "user" role on first sign-in. Admin role is granted ONLY by server script or an existing admin.
-    user = await User.create({
-      firebaseUid: decoded.uid,
-      email: emailLower,
-      displayName: decoded.name || emailLower.split('@')[0],
-      role: 'user',
-      emailVerified: Boolean(decoded.email_verified),
-      lastLoginAt: new Date(),
-    });
-  } else {
-    let dirty = false;
-    if (user.emailVerified !== Boolean(decoded.email_verified)) {
-      user.emailVerified = Boolean(decoded.email_verified);
-      dirty = true;
+  try {
+    // Atomic upsert prevents duplicate User records during concurrent sign-in requests.
+    // Least-privilege role "user" is set ONLY on insert and never modified here.
+    user = await User.findOneAndUpdate(
+      { firebaseUid: decoded.uid },
+      {
+        $setOnInsert: {
+          firebaseUid: decoded.uid,
+          email: emailLower,
+          displayName,
+          role: 'user',
+        },
+        $set: {
+          emailVerified: Boolean(decoded.email_verified),
+          lastLoginAt: new Date(),
+        },
+      },
+      { upsert: true, returnDocument: 'after' }
+    );
+  } catch (err) {
+    if (err?.code === 11000) {
+      user = await User.findOne({ firebaseUid: decoded.uid });
+      if (!user) {
+        const conflict = new Error(EMAIL_CONFLICT_MESSAGE);
+        conflict.status = 409;
+        throw conflict;
+      }
+    } else {
+      throw err;
     }
-    if (user.email !== emailLower) {
-      user.email = emailLower;
-      dirty = true;
-    }
-    user.lastLoginAt = new Date();
-    dirty = true;
-    if (dirty) await user.save();
   }
 
   return { user, decoded };
@@ -79,7 +90,11 @@ export async function requireAuth(req, res, next) {
     req.user = resolved.user;
     req.firebaseUser = resolved.decoded;
     next();
-  } catch {
+  } catch (err) {
+    if (err?.status === 409) {
+      res.status(409).json({ error: EMAIL_CONFLICT_MESSAGE });
+      return;
+    }
     res.status(401).json({ error: 'Your session expired. Please sign in again.' });
   }
 }

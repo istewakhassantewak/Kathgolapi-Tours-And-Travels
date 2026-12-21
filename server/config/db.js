@@ -1,5 +1,19 @@
 import mongoose from 'mongoose';
+import * as models from '../models/index.js';
 import { env } from './env.js';
+
+export async function ensureModelIndexes() {
+  const entries = Object.entries(models).filter(([, model]) => typeof model?.createIndexes === 'function');
+  const results = await Promise.allSettled(entries.map(([, model]) => model.createIndexes()));
+  results.forEach((result, idx) => {
+    if (result.status === 'rejected') {
+      const [name] = entries[idx];
+      console.warn(
+        `[WARNING] Could not create MongoDB indexes for ${name}: ${result.reason?.message || result.reason}`
+      );
+    }
+  });
+}
 
 export async function connectDatabase() {
   if (!env.mongodbUri) {
@@ -15,6 +29,7 @@ export async function connectDatabase() {
   });
 
   console.log('MongoDB Atlas connected successfully.');
+  await ensureModelIndexes();
 }
 
 export function isDatabaseReady() {

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
   createUserWithEmailAndPassword,
   onAuthStateChanged,
@@ -48,6 +48,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const inFlightSyncRef = useRef<Map<string, Promise<UserProfile | null>>>(new Map());
 
   const pushToast = useCallback((type: ToastMessage['type'], message: string) => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -62,16 +63,36 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const syncWithBackend = useCallback(async (fbUser: User): Promise<UserProfile | null> => {
-    try {
-      const token = await fbUser.getIdToken(false);
-      const data = await apiRequest<UserProfile>('/api/auth/sync', { method: 'POST' }, token);
-      setProfile(data);
-      return data;
-    } catch {
-      setProfile(null);
-      return null;
+    const existing = inFlightSyncRef.current.get(fbUser.uid);
+    if (existing) {
+      return existing;
     }
-  }, []);
+
+    const syncPromise = (async () => {
+      try {
+        const token = await fbUser.getIdToken(false);
+        const data = await apiRequest<UserProfile>('/api/auth/sync', { method: 'POST' }, token);
+        setProfile(data);
+        return data;
+      } catch (err) {
+        const apiErr = err as Error & { status?: number };
+        if (apiErr?.status === 409 && apiErr.message) {
+          pushToast('error', apiErr.message);
+        }
+        setProfile(null);
+        return null;
+      }
+    })();
+
+    inFlightSyncRef.current.set(fbUser.uid, syncPromise);
+    try {
+      return await syncPromise;
+    } finally {
+      if (inFlightSyncRef.current.get(fbUser.uid) === syncPromise) {
+        inFlightSyncRef.current.delete(fbUser.uid);
+      }
+    }
+  }, [pushToast]);
 
   useEffect(() => {
     if (!firebaseReady) {
