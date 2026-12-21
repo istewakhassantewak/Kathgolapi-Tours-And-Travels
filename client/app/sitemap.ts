@@ -43,10 +43,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       blogs?: SitemapEntry[];
     };
 
-    const mapEntries = (items: SitemapEntry[] | undefined, prefix: string, priority: number) =>
+    const mapEntries = (items: SitemapEntry[] | undefined, prefix: string, priority: number): MetadataRoute.Sitemap =>
       (items || []).map((item) => ({
         url: `${SITE_URL}${prefix}/${item.slug}`,
         lastModified: item.updatedAt ? new Date(item.updatedAt) : undefined,
+        changeFrequency: 'weekly',
         priority,
       }));
 

@@ -1,15 +1,18 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CategoryIcon, EmptyState, SafeNextImage, SectionTitle } from '@/components/ui';
+import { buildPageMetadata } from '@/lib/seo';
 import { serverApiGet } from '@/lib/server-api';
 import type { Theme } from '@/lib/types';
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'Tour Themes',
-  description: 'Explore travel experiences by theme at Kathgolapi Tours and Travels.',
-};
+  description:
+    'Explore travel experiences by style including beach holidays, religious trips, and family tours with Kathgolapi Tours and Travels.',
+  path: '/themes',
+});
 
 export default async function ThemesPage() {
   const res = await serverApiGet<{ items: Theme[] }>('/api/public/themes', 60);

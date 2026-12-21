@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { PackageCard } from '@/components/PackageCard';
 import { CategoryIcon, EmptyState, SafeNextImage, SectionTitle } from '@/components/ui';
+import { assetUrl } from '@/lib/api';
+import { buildBreadcrumbJsonLd, buildPageMetadata, safeJsonLd } from '@/lib/seo';
 import { serverApiGet, serverMetadataGet } from '@/lib/server-api';
 import type { Theme } from '@/lib/types';
 
@@ -16,10 +18,13 @@ export async function generateMetadata({
   const { slug } = await params;
   const theme = await serverMetadataGet<Theme>(`/api/public/themes/${encodeURIComponent(slug)}`, 60);
   if (!theme) return { title: 'Theme Not Found' };
-  return {
+  const description = theme.description?.slice(0, 155) || `Explore ${theme.name} tour packages.`;
+  return buildPageMetadata({
     title: `${theme.name} Tours`,
-    description: theme.description?.slice(0, 150) || `Explore ${theme.name} tour packages.`,
-  };
+    description,
+    path: `/themes/${theme.slug}`,
+    image: theme.image?.url ? assetUrl(theme.image.url) : undefined,
+  });
 }
 
 export default async function ThemeDetailPage({
@@ -33,8 +38,15 @@ export default async function ThemeDetailPage({
 
   const packages = theme.packages || [];
 
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: 'Home', path: '/' },
+    { name: 'Themes', path: '/themes' },
+    { name: `${theme.name} Tours`, path: `/themes/${theme.slug}` },
+  ]);
+
   return (
     <div className="bg-[#F5F8FC] min-h-screen pb-16">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }} />
       <div className="relative h-[260px] sm:h-[300px] md:h-[360px] bg-[#12306B] overflow-hidden">
         {theme.image?.url && (
           <SafeNextImage

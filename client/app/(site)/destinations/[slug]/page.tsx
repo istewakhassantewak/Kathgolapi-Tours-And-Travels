@@ -4,7 +4,8 @@ import { notFound } from 'next/navigation';
 import { Calendar, Check } from 'lucide-react';
 import { PackageCard } from '@/components/PackageCard';
 import { SafeNextImage, SectionTitle } from '@/components/ui';
-import { formatBDT } from '@/lib/api';
+import { assetUrl, formatBDT, SITE_URL } from '@/lib/api';
+import { buildBreadcrumbJsonLd, buildPageMetadata, safeJsonLd } from '@/lib/seo';
 import { serverApiGet, serverMetadataGet } from '@/lib/server-api';
 import type { Destination } from '@/lib/types';
 
@@ -14,7 +15,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const dest = await serverMetadataGet<Destination>(`/api/public/destinations/${encodeURIComponent(slug)}`, 60);
   if (!dest) return { title: 'Destination Not Found' };
-  return { title: dest.name, description: dest.tagline || dest.description.slice(0, 150) };
+  const description = dest.tagline || dest.description.slice(0, 155);
+  return buildPageMetadata({
+    title: dest.name,
+    description,
+    path: `/destinations/${dest.slug}`,
+    image: dest.image?.url ? assetUrl(dest.image.url) : undefined,
+  });
 }
 
 export default async function DestinationDetailPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -22,8 +29,28 @@ export default async function DestinationDetailPage({ params }: { params: Promis
   const dest = await serverApiGet<Destination>(`/api/public/destinations/${encodeURIComponent(slug)}`, 60);
   if (!dest) notFound();
 
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'TouristDestination',
+        name: dest.name,
+        description: dest.tagline || dest.description,
+        url: `${SITE_URL}/destinations/${dest.slug}`,
+        ...(dest.image?.url ? { image: [assetUrl(dest.image.url)] } : {}),
+        ...(dest.country ? { address: { '@type': 'PostalAddress', addressCountry: dest.country } } : {}),
+      },
+      buildBreadcrumbJsonLd([
+        { name: 'Home', path: '/' },
+        { name: 'Destinations', path: '/destinations' },
+        { name: dest.name, path: `/destinations/${dest.slug}` },
+      ]),
+    ],
+  };
+
   return (
     <div className="bg-[#F5F8FC] min-h-screen pb-16">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />
       <div className="relative h-[300px] sm:h-[340px] md:h-[400px] bg-[#12306B] overflow-hidden">
         {dest.image?.url && <SafeNextImage src={dest.image.url} alt={dest.name} className="w-full h-full" sizes="100vw" priority disableZoom />}
         <div className="absolute inset-0 bg-gradient-to-t from-[#0C2250]/90 via-[#12306B]/45 to-transparent" />

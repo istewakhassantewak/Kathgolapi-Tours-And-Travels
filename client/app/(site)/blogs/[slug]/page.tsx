@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, Calendar, Clock, User } from 'lucide-react';
 import { SafeNextImage } from '@/components/ui';
 import { assetUrl, sanitizeDisplayHtml, SITE_URL } from '@/lib/api';
+import { buildBreadcrumbJsonLd, buildPageMetadata, safeJsonLd } from '@/lib/seo';
 import { serverApiGet, serverMetadataGet } from '@/lib/server-api';
 import type { BlogPost } from '@/lib/types';
 
@@ -17,17 +18,14 @@ export async function generateMetadata({
   const { slug } = await params;
   const post = await serverMetadataGet<BlogPost>(`/api/public/blogs/${encodeURIComponent(slug)}`, 60);
   if (!post) return { title: 'Article Not Found' };
-  return {
+  const description = post.excerpt?.slice(0, 155) || post.title;
+  return buildPageMetadata({
     title: post.title,
-    description: post.excerpt?.slice(0, 155) || post.title,
-    openGraph: {
-      title: post.title,
-      description: post.excerpt?.slice(0, 155) || post.title,
-      type: 'article',
-      url: `${SITE_URL}/blogs/${post.slug}`,
-      ...(post.coverImage?.url ? { images: [{ url: assetUrl(post.coverImage.url) }] } : {}),
-    },
-  };
+    description,
+    path: `/blogs/${post.slug}`,
+    image: post.coverImage?.url ? assetUrl(post.coverImage.url) : undefined,
+    type: 'article',
+  });
 }
 
 export default async function BlogDetailPage({
@@ -42,26 +40,33 @@ export default async function BlogDetailPage({
   const safeHtml = sanitizeDisplayHtml(post.contentHtml);
   const articleJsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'Article',
-    headline: post.title,
-    description: post.excerpt || post.title,
-    mainEntityOfPage: `${SITE_URL}/blogs/${post.slug}`,
-    ...(post.coverImage?.url ? { image: [assetUrl(post.coverImage.url)] } : {}),
-    ...(post.author ? { author: { '@type': 'Person', name: post.author } } : {}),
-    ...(post.publishedAt ? { datePublished: post.publishedAt } : {}),
-    ...(post.updatedAt ? { dateModified: post.updatedAt } : {}),
-    publisher: {
-      '@type': 'Organization',
-      name: 'Kathgolapi Tours and Travels',
-      url: SITE_URL,
-    },
+    '@graph': [
+      {
+        '@type': 'Article',
+        headline: post.title,
+        description: post.excerpt || post.title,
+        mainEntityOfPage: `${SITE_URL}/blogs/${post.slug}`,
+        ...(post.coverImage?.url ? { image: [assetUrl(post.coverImage.url)] } : {}),
+        ...(post.author ? { author: { '@type': 'Person', name: post.author } } : {}),
+        ...(post.publishedAt ? { datePublished: post.publishedAt } : {}),
+        ...(post.updatedAt ? { dateModified: post.updatedAt } : {}),
+        publisher: {
+          '@id': `${SITE_URL}/#organization`,
+        },
+      },
+      buildBreadcrumbJsonLd([
+        { name: 'Home', path: '/' },
+        { name: 'Blog', path: '/blogs' },
+        { name: post.title, path: `/blogs/${post.slug}` },
+      ]),
+    ],
   };
 
   return (
     <article className="bg-[#F5F8FC] min-h-screen py-10 md:py-14">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(articleJsonLd) }}
       />
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <Link

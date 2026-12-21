@@ -2,15 +2,18 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Calendar, Clock } from 'lucide-react';
 import { EmptyState, SafeNextImage, SectionTitle } from '@/components/ui';
+import { buildPageMetadata } from '@/lib/seo';
 import { serverApiGet } from '@/lib/server-api';
 import type { BlogPost } from '@/lib/types';
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'Travel Stories & Guides',
-  description: 'Read travel tips, guides, and stories from Kathgolapi Tours and Travels.',
-};
+  description:
+    'Read practical travel guides, Umrah preparation tips, air ticket booking advice, and destination guides from Kathgolapi Tours and Travels.',
+  path: '/blogs',
+});
 
 interface BlogsResponse {
   items: BlogPost[];

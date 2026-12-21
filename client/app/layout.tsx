@@ -35,12 +35,57 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  applicationName: 'Kathgolapi Tours and Travels',
   title: {
-    default: 'Kathgolapi Tours and Travels',
+    default: 'Kathgolapi Tours and Travels – Tours, Air Tickets, Hajj & Umrah',
     template: '%s | Kathgolapi Tours and Travels',
   },
   description:
-    'Plan domestic and international tours, explore destinations, connect with verified operators, and request custom holiday quotes with Kathgolapi Tours and Travels.',
+    'Kathgolapi Tours and Travels in Bashundhara R/A, Dhaka offers domestic and international air tickets, tour packages, Hajj & Umrah, and student visa consultancy.',
+  keywords: [
+    'Kathgolapi Tours and Travels',
+    'kathgolapitoursandtravels',
+    'Kathgolapi Travels',
+    'Kathgolapi Tours & Travels',
+    'travel agency Dhaka',
+    'travel agency Bashundhara R/A',
+    'tour packages Bangladesh',
+    'domestic tour packages Bangladesh',
+    'international tour packages from Dhaka',
+    'air ticket booking Dhaka',
+    'domestic and international air tickets Bangladesh',
+    'Umrah package from Bangladesh',
+    'Hajj package Bangladesh',
+    'student visa consultancy Dhaka',
+    'visa processing Bangladesh',
+    'Maldives Sri Lanka tour package',
+    'Dubai London Riyadh flight Dhaka',
+    'Coxs Bazar Sylhet Chattogram tour',
+  ],
+  authors: [{ name: 'Kathgolapi Tours and Travels', url: SITE_URL }],
+  creator: 'Kathgolapi Tours and Travels',
+  publisher: 'Kathgolapi Tours and Travels',
+  category: 'travel',
+  alternates: {
+    canonical: '/',
+  },
+  manifest: '/manifest.webmanifest',
+  formatDetection: {
+    telephone: true,
+    email: true,
+    address: true,
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+      'max-video-preview': -1,
+    },
+  },
   icons: {
     icon: [
       { url: '/favicon.ico', sizes: 'any' },
@@ -51,34 +96,23 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: 'website',
+    locale: 'en_US',
+    alternateLocale: ['bn_BD'],
     siteName: 'Kathgolapi Tours and Travels',
-    title: 'Kathgolapi Tours and Travels',
+    title: 'Kathgolapi Tours and Travels – Tours, Air Tickets, Hajj & Umrah',
     description:
-      'Discover tour packages, destinations, travel themes, and personalized quotes from Kathgolapi Tours and Travels.',
+      'Book domestic and international air tickets, tour packages, Hajj & Umrah packages, and student visa consultancy with Kathgolapi Tours and Travels in Dhaka.',
     url: SITE_URL,
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Kathgolapi Tours and Travels',
-    description: 'Explore domestic and international tour packages and custom trip planning.',
+    title: 'Kathgolapi Tours and Travels – Tours, Air Tickets, Hajj & Umrah',
+    description:
+      'Air tickets, tour packages, Hajj & Umrah, and student visa consultancy from Kathgolapi Tours and Travels in Bashundhara R/A, Dhaka.',
   },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'TravelAgency',
-    name: 'Kathgolapi Tours and Travels',
-    url: SITE_URL,
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: DEFAULT_OFFICE_ADDRESS,
-      addressLocality: 'Dhaka',
-      postalCode: '1229',
-      addressCountry: 'BD',
-    },
-  };
-
   return (
     <html lang="en" className={`${poppins.variable} ${inter.variable} ${hindSiliguri.variable}`} suppressHydrationWarning>
       <body className="bg-white text-[#0F172A] antialiased min-h-screen flex flex-col" suppressHydrationWarning>
@@ -88,10 +122,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to main content
         </a>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
         <AuthProvider>
           {children}
           <ToastContainer />

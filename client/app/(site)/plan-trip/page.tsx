@@ -3,15 +3,18 @@ import { Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { EnquiryForm } from '@/components/EnquiryForm';
 import { SectionTitle } from '@/components/ui';
 import { DEFAULT_OFFICE_ADDRESS, EMPTY_SETTINGS, getPackageDestinationLabel } from '@/lib/api';
+import { buildPageMetadata } from '@/lib/seo';
 import { serverApiGet } from '@/lib/server-api';
 import type { Airline, LeadServiceType, SiteSettings, TourPackage } from '@/lib/types';
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'Plan My Trip',
-  description: 'Request a custom quote from Kathgolapi Tours and Travels.',
-};
+  description:
+    'Request a custom quote for tour packages, air tickets, Hajj, Umrah, or visa consultancy from Kathgolapi Tours and Travels in Dhaka.',
+  path: '/plan-trip',
+});
 
 const ALLOWED_SERVICE_TYPES: LeadServiceType[] = [
   'tour',

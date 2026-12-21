@@ -8,7 +8,7 @@ import { BrandLogo } from '@/components/ui';
 import { useAuth } from '@/context/AuthContext';
 import type { NavCounts, SiteSettings } from '@/lib/types';
 
-export function Header({ settings, counts }: { settings: SiteSettings; counts?: NavCounts }) {
+export function Header({ settings }: { settings: SiteSettings; counts?: NavCounts }) {
   const pathname = usePathname();
   const { user, isAdmin } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -23,22 +23,18 @@ export function Header({ settings, counts }: { settings: SiteSettings; counts?: 
   }, [mobileOpen]);
 
   const navItems = [
-    { label: 'Packages', href: '/packages', show: true },
-    { label: 'Services', href: '/services', show: !counts || counts.services > 0 },
-    {
-      label: 'Visa Processing',
-      href: '/visa',
-      show: !counts || counts.visaServices === undefined || counts.visaServices > 0,
-    },
-    { label: 'Destinations', href: '/destinations', show: true },
-    { label: 'Themes', href: '/themes', show: true },
-    { label: 'Operators', href: '/operators', show: !counts || counts.operators > 0 },
-    { label: 'Blog', href: '/blogs', show: !counts || counts.blogs > 0 },
-  ].filter((item) => item.show);
+    { label: 'Packages', href: '/packages' },
+    { label: 'Services', href: '/services' },
+    { label: 'Visa Processing', href: '/visa' },
+    { label: 'Destinations', href: '/destinations' },
+    { label: 'Themes', href: '/themes' },
+    { label: 'Operators', href: '/operators' },
+    { label: 'Blog', href: '/blogs' },
+  ];
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-slate-100">
-      <div className="max-w-7xl mx-auto pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-3 xl:gap-6">
+      <div className="max-w-7xl mx-auto pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-6 lg:px-6 xl:px-8 h-[72px] flex items-center justify-between gap-2.5 xl:gap-6">
         <Link
           href="/"
           onClick={() => setMobileOpen(false)}
@@ -50,19 +46,19 @@ export function Header({ settings, counts }: { settings: SiteSettings; counts?: 
             alt={settings.brandName || 'Kathgolapi Tours and Travels'}
             width={160}
             height={56}
-            className="h-11 sm:h-14 w-auto max-w-[140px] sm:max-w-[168px] object-contain"
+            className="h-11 sm:h-12 xl:h-14 w-auto max-w-[132px] sm:max-w-[152px] xl:max-w-[168px] object-contain"
             priority
           />
         </Link>
 
-        <nav className="hidden lg:flex items-center gap-4 xl:gap-7 min-w-0" aria-label="Main navigation">
+        <nav className="hidden lg:flex items-center gap-3.5 xl:gap-6 min-w-0" aria-label="Main navigation">
           {navItems.map((item) => {
             const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`min-h-[44px] inline-flex items-center text-sm font-medium whitespace-nowrap shrink-0 border-b-2 transition-colors ${
+                className={`min-h-[44px] inline-flex items-center text-[13px] xl:text-sm font-medium whitespace-nowrap shrink-0 border-b-2 transition-colors ${
                   active
                     ? 'text-[#12306B] border-[#D81B60]'
                     : 'text-[#12306B] border-transparent hover:border-[#D81B60]'

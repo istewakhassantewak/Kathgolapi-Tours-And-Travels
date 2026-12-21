@@ -1,13 +1,16 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { EmptyState, SafeNextImage, SectionTitle } from '@/components/ui';
+import { buildPageMetadata } from '@/lib/seo';
 import { serverApiGet } from '@/lib/server-api';
 import type { Destination } from '@/lib/types';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'Destinations',
-  description: 'Explore domestic and international destinations offered by Kathgolapi Tours and Travels.',
-};
+  description:
+    'Explore domestic and international destinations including Maldives, Sri Lanka, Dubai, London, Riyadh, Sylhet, and Cox’s Bazar with Kathgolapi Tours and Travels.',
+  path: '/destinations',
+});
 
 export const revalidate = 60;
 

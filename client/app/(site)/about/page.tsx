@@ -3,15 +3,18 @@ import Link from 'next/link';
 import { MapPin } from 'lucide-react';
 import { SectionTitle } from '@/components/ui';
 import { DEFAULT_OFFICE_ADDRESS, EMPTY_SETTINGS } from '@/lib/api';
+import { buildPageMetadata } from '@/lib/seo';
 import { serverApiGet } from '@/lib/server-api';
 import type { SiteSettings } from '@/lib/types';
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'About Us',
-  description: 'Learn about Kathgolapi Tours and Travels and our Dhaka office.',
-};
+  description:
+    'Learn about Kathgolapi Tours and Travels in Bashundhara R/A, Dhaka — offering air ticketing, student visa consultancy, tour packages, and Hajj & Umrah packages.',
+  path: '/about',
+});
 
 export default async function AboutPage() {
   const settings = (await serverApiGet<SiteSettings>('/api/public/settings', 60)) || EMPTY_SETTINGS;

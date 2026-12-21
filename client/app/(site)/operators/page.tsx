@@ -2,15 +2,18 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BadgeCheck, Clock, MapPin, Star } from 'lucide-react';
 import { EmptyState, SafeNextImage, SectionTitle } from '@/components/ui';
+import { buildPageMetadata } from '@/lib/seo';
 import { serverApiGet } from '@/lib/server-api';
 import type { Operator } from '@/lib/types';
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'Tour Operators',
-  description: 'Meet verified tour operators working with Kathgolapi Tours and Travels.',
-};
+  description:
+    'Meet tour operators including Kathgolapi Tours and Travels in Bashundhara R/A, Dhaka, Bangladesh.',
+  path: '/operators',
+});
 
 export default async function OperatorsPage() {
   const res = await serverApiGet<{ items: Operator[] }>('/api/public/operators', 60);

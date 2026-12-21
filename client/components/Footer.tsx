@@ -4,7 +4,7 @@ import { BrandLogo } from '@/components/ui';
 import { DEFAULT_OFFICE_ADDRESS } from '@/lib/api';
 import type { NavCounts, SiteSettings } from '@/lib/types';
 
-export function Footer({ settings, counts }: { settings: SiteSettings; counts?: NavCounts }) {
+export function Footer({ settings }: { settings: SiteSettings; counts?: NavCounts }) {
   const year = new Date().getFullYear();
   const address = settings.contactAddress || DEFAULT_OFFICE_ADDRESS;
 
@@ -31,20 +31,12 @@ export function Footer({ settings, counts }: { settings: SiteSettings; counts?: 
             <h3 className="font-display text-sm font-semibold text-white mb-3 sm:mb-4">Explore</h3>
             <ul className="space-y-1 sm:space-y-2.5 text-base sm:text-sm text-slate-300">
               <li><Link href="/packages" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Packages</Link></li>
-              {(!counts || counts.services > 0) && (
-                <li><Link href="/services" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Services</Link></li>
-              )}
-              {(!counts || counts.visaServices === undefined || counts.visaServices > 0) && (
-                <li><Link href="/visa" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Visa Processing</Link></li>
-              )}
+              <li><Link href="/services" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Services</Link></li>
+              <li><Link href="/visa" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Visa Processing</Link></li>
               <li><Link href="/destinations" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Destinations</Link></li>
               <li><Link href="/themes" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Travel Themes</Link></li>
-              {(!counts || counts.operators > 0) && (
-                <li><Link href="/operators" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Tour Operators</Link></li>
-              )}
-              {(!counts || counts.blogs > 0) && (
-                <li><Link href="/blogs" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Blog</Link></li>
-              )}
+              <li><Link href="/operators" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Tour Operators</Link></li>
+              <li><Link href="/blogs" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Blog</Link></li>
             </ul>
           </div>
 

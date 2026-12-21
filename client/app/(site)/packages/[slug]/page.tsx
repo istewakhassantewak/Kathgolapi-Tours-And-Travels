@@ -13,6 +13,7 @@ import {
   sanitizeDisplayHtml,
   SITE_URL,
 } from '@/lib/api';
+import { buildBreadcrumbJsonLd, buildPageMetadata, safeJsonLd } from '@/lib/seo';
 import { serverApiGet, serverMetadataGet } from '@/lib/server-api';
 import type { TourPackage } from '@/lib/types';
 
@@ -26,15 +27,13 @@ export async function generateMetadata({
   const { slug } = await params;
   const pkg = await serverMetadataGet<TourPackage>(`/api/public/packages/${encodeURIComponent(slug)}`, 60);
   if (!pkg) return { title: 'Package Not Found' };
-  return {
+  const description = pkg.summary || `${pkg.days} Days / ${pkg.nights} Nights tour package from Kathgolapi Tours and Travels.`;
+  return buildPageMetadata({
     title: pkg.title,
-    description: pkg.summary || `${pkg.days} Days / ${pkg.nights} Nights tour package.`,
-    openGraph: {
-      title: pkg.title,
-      description: pkg.summary,
-      images: pkg.coverImage?.url ? [assetUrl(pkg.coverImage.url)] : undefined,
-    },
-  };
+    description,
+    path: `/packages/${pkg.slug}`,
+    image: pkg.coverImage?.url ? assetUrl(pkg.coverImage.url) : undefined,
+  });
 }
 
 export default async function PackageDetailPage({
@@ -51,21 +50,36 @@ export default async function PackageDetailPage({
 
   const jsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'TouristTrip',
-    name: pkg.title,
-    description: pkg.summary,
-    url: `${SITE_URL}/packages/${pkg.slug}`,
-    ...(pkg.coverImage?.url ? { image: [assetUrl(pkg.coverImage.url)] } : {}),
-    offers: {
-      '@type': 'Offer',
-      price: pkg.priceFrom,
-      priceCurrency: 'BDT',
-    },
+    '@graph': [
+      {
+        '@type': 'TouristTrip',
+        name: pkg.title,
+        description: pkg.summary || `${pkg.days} Days / ${pkg.nights} Nights tour package.`,
+        url: `${SITE_URL}/packages/${pkg.slug}`,
+        ...(pkg.coverImage?.url ? { image: [assetUrl(pkg.coverImage.url)] } : {}),
+        provider: { '@id': `${SITE_URL}/#organization` },
+        ...(pkg.priceFrom > 0
+          ? {
+              offers: {
+                '@type': 'Offer',
+                price: pkg.priceFrom,
+                priceCurrency: 'BDT',
+                url: `${SITE_URL}/packages/${pkg.slug}`,
+              },
+            }
+          : {}),
+      },
+      buildBreadcrumbJsonLd([
+        { name: 'Home', path: '/' },
+        { name: 'Tour Packages', path: '/packages' },
+        { name: pkg.title, path: `/packages/${pkg.slug}` },
+      ]),
+    ],
   };
 
   return (
     <div className="bg-[#F5F8FC] min-h-screen py-10 md:py-14">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-8 min-w-0 space-y-8">

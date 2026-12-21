@@ -4,6 +4,8 @@ import { notFound } from 'next/navigation';
 import { BadgeCheck, Clock, MapPin, Star } from 'lucide-react';
 import { PackageCard } from '@/components/PackageCard';
 import { SafeNextImage, SectionTitle } from '@/components/ui';
+import { assetUrl } from '@/lib/api';
+import { buildBreadcrumbJsonLd, buildPageMetadata, safeJsonLd } from '@/lib/seo';
 import { serverApiGet, serverMetadataGet } from '@/lib/server-api';
 import type { Operator } from '@/lib/types';
 
@@ -17,10 +19,13 @@ export async function generateMetadata({
   const { slug } = await params;
   const op = await serverMetadataGet<Operator>(`/api/public/operators/${encodeURIComponent(slug)}`, 60);
   if (!op) return { title: 'Operator Not Found' };
-  return {
+  const description = op.bio?.slice(0, 155) || `${op.name} tour packages and details.`;
+  return buildPageMetadata({
     title: op.name,
-    description: op.bio?.slice(0, 150) || `${op.name} tour packages and details.`,
-  };
+    description,
+    path: `/operators/${op.slug}`,
+    image: op.logo?.url ? assetUrl(op.logo.url) : undefined,
+  });
 }
 
 export default async function OperatorDetailPage({
@@ -34,8 +39,15 @@ export default async function OperatorDetailPage({
 
   const packages = op.packages || [];
 
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: 'Home', path: '/' },
+    { name: 'Tour Operators', path: '/operators' },
+    { name: op.name, path: `/operators/${op.slug}` },
+  ]);
+
   return (
     <div className="bg-[#F5F8FC] min-h-screen py-12 md:py-16">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }} />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         <div className="bg-white rounded-[16px] p-6 md:p-8 shadow-[0_4px_20px_rgba(18,48,107,0.08)] flex flex-col md:flex-row gap-6 md:items-center justify-between">
           <div className="flex flex-col sm:flex-row gap-5 sm:items-center">
