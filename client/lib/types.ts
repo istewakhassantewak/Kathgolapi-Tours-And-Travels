@@ -5,6 +5,9 @@ export type UserRole = 'user' | 'admin';
 export interface ImageAsset {
   url: string;
   publicId: string;
+  thumbUrl?: string;
+  storage?: 'local' | 'cloudinary' | '';
+  path?: string;
 }
 
 export interface ItineraryDay {

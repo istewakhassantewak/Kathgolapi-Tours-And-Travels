@@ -15,10 +15,10 @@ export function applySecurityMiddleware(app) {
         directives: {
           defaultSrc: ["'none'"],
           frameAncestors: ["'none'"],
-          imgSrc: ["'self'", 'https://res.cloudinary.com'],
+          imgSrc: ["'self'", 'https://res.cloudinary.com', env.apiUrl].filter(Boolean),
         },
       },
-      crossOriginResourcePolicy: { policy: 'cross-origin' },
+      crossOriginResourcePolicy: { policy: 'same-site' },
     })
   );
 

@@ -5,7 +5,7 @@ import { Loader2, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import { GalleryUploader, ImageUploader } from '@/components/admin/ImageUploader';
 import { ConfirmModal, EmptyState } from '@/components/ui';
 import { useAuth } from '@/context/AuthContext';
-import { apiRequest, slugify } from '@/lib/api';
+import { apiRequest, normalizeImageAsset, slugify } from '@/lib/api';
 import type {
   Destination,
   ImageAsset,
@@ -58,7 +58,7 @@ const EMPTY_FORM: PackageFormState = {
   priceFrom: 0,
   rating: 0,
   reviewCount: 0,
-  coverImage: { url: '', publicId: '' },
+  coverImage: { url: '', publicId: '', thumbUrl: '', storage: '', path: '' },
   gallery: [],
   summary: '',
   overviewHtml: '',
@@ -169,10 +169,8 @@ export default function AdminPackagesPage() {
       priceFrom: pkg.priceFrom ?? 0,
       rating: pkg.rating ?? 0,
       reviewCount: pkg.reviewCount ?? 0,
-      coverImage: pkg.coverImage?.url
-        ? { url: pkg.coverImage.url, publicId: pkg.coverImage.publicId || '' }
-        : { url: '', publicId: '' },
-      gallery: (pkg.gallery || []).map((g) => ({ url: g.url, publicId: g.publicId || '' })),
+      coverImage: normalizeImageAsset(pkg.coverImage),
+      gallery: (pkg.gallery || []).map((g) => normalizeImageAsset(g)).filter((g) => g.url),
       summary: pkg.summary || '',
       overviewHtml: pkg.overviewHtml || '',
       itinerary: (pkg.itinerary || []).map((d) => ({
@@ -245,13 +243,10 @@ export default function AdminPackagesPage() {
       currency: 'BDT',
       rating: Math.min(5, Math.max(0, Number(form.rating) || 0)),
       reviewCount: Math.max(0, Number(form.reviewCount) || 0),
-      coverImage: {
-        url: form.coverImage.url || '',
-        publicId: form.coverImage.publicId || '',
-      },
+      coverImage: normalizeImageAsset(form.coverImage),
       gallery: form.gallery
-        .filter((g) => g.url)
-        .map((g) => ({ url: g.url, publicId: g.publicId || '' })),
+        .map((g) => normalizeImageAsset(g))
+        .filter((g) => g.url),
       summary: form.summary.trim(),
       overviewHtml: form.overviewHtml,
       itinerary: cleanItinerary,
@@ -844,7 +839,7 @@ export default function AdminPackagesPage() {
       <ConfirmModal
         open={Boolean(deleteTarget)}
         title="Delete Package?"
-        message="This will remove the package and delete its cover and gallery images from Cloudinary."
+        message="This will remove the package and delete its cover and gallery images."
         confirmLabel="Delete"
         onCancel={() => setDeleteTarget(null)}
         onConfirm={() => void handleDelete()}

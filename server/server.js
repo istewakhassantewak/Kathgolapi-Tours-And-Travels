@@ -21,6 +21,23 @@ app.get('/', (_req, res) => {
   });
 });
 
+app.use(
+  env.publicUploadPath,
+  (_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    next();
+  },
+  express.static(env.uploadDir, {
+    index: false,
+    dotfiles: 'ignore',
+    fallthrough: true,
+    maxAge: '365d',
+    immutable: true,
+  })
+);
+
 app.use('/api', publicRoutes);
 app.use('/api', userRoutes);
 app.use('/api/admin', adminRoutes);

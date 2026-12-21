@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { Loader2, Save } from 'lucide-react';
 import { ImageUploader } from '@/components/admin/ImageUploader';
 import { useAuth } from '@/context/AuthContext';
-import { apiRequest, DEFAULT_OFFICE_ADDRESS, EMPTY_SETTINGS } from '@/lib/api';
+import { apiRequest, DEFAULT_OFFICE_ADDRESS, EMPTY_SETTINGS, normalizeImageAsset } from '@/lib/api';
 import type { SiteSettings } from '@/lib/types';
 
 export default function AdminSettingsPage() {
@@ -23,12 +23,10 @@ export default function AdminSettingsPage() {
         if (active && data) {
           setForm({
             brandName: data.brandName || 'Kathgolapi Tours and Travels',
-            logo: data.logo?.url ? { url: data.logo.url, publicId: data.logo.publicId || '' } : { url: '', publicId: '' },
+            logo: normalizeImageAsset(data.logo),
             heroTitle: data.heroTitle || '',
             heroSubtitle: data.heroSubtitle || '',
-            heroImage: data.heroImage?.url
-              ? { url: data.heroImage.url, publicId: data.heroImage.publicId || '' }
-              : { url: '', publicId: '' },
+            heroImage: normalizeImageAsset(data.heroImage),
             contactEmail: data.contactEmail || '',
             contactPhone: data.contactPhone || '',
             contactAddress: data.contactAddress || DEFAULT_OFFICE_ADDRESS,
@@ -60,10 +58,10 @@ export default function AdminSettingsPage() {
       const token = await getIdToken(false);
       const payload = {
         brandName: form.brandName.trim(),
-        logo: { url: form.logo.url || '', publicId: form.logo.publicId || '' },
+        logo: normalizeImageAsset(form.logo),
         heroTitle: form.heroTitle.trim(),
         heroSubtitle: form.heroSubtitle.trim(),
-        heroImage: { url: form.heroImage.url || '', publicId: form.heroImage.publicId || '' },
+        heroImage: normalizeImageAsset(form.heroImage),
         contactEmail: form.contactEmail.trim(),
         contactPhone: form.contactPhone.trim(),
         contactAddress: form.contactAddress.trim(),

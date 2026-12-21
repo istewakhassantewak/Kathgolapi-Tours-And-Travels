@@ -68,9 +68,12 @@ Open `http://localhost:3000`.
 | `FIREBASE_CLIENT_EMAIL` | Firebase Admin service account email |
 | `FIREBASE_PRIVATE_KEY` | Firebase Admin private key (keep `\n` escapes intact) |
 | `FIRST_ADMIN_EMAIL` | Email promoted once by `npm run create-admin` |
-| `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name |
-| `CLOUDINARY_API_KEY` | Cloudinary API key |
-| `CLOUDINARY_API_SECRET` | Cloudinary API secret |
+| `IMAGE_STORAGE` | `local` (default, saves to server disk) or `cloudinary` |
+| `UPLOAD_DIR` | Folder path for local uploads (default `./uploads`; can be any absolute path) |
+| `PUBLIC_UPLOAD_PATH` | Public URL prefix for served uploads (default `/uploads`) |
+| `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name (only when `IMAGE_STORAGE=cloudinary`) |
+| `CLOUDINARY_API_KEY` | Cloudinary API key (only when `IMAGE_STORAGE=cloudinary`) |
+| `CLOUDINARY_API_SECRET` | Cloudinary API secret (only when `IMAGE_STORAGE=cloudinary`) |
 | `CLOUDINARY_FOLDER` | Upload folder prefix (default `kathgolapi`) |
 | `CAPTCHA_PROVIDER` | `turnstile`, `recaptcha`, or `none` |
 | `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile secret (when enabled) |
@@ -121,6 +124,17 @@ In **Firebase Console → Authentication → Settings → Authorized domains**, 
 
 ---
 
+## Image Storage on Hostinger
+
+By default (`IMAGE_STORAGE=local`), uploaded images are saved on the backend server disk inside `UPLOAD_DIR/YYYY/MM/` and served at `https://api.kathgolapitoursandtravels.com/uploads/...`. Old Cloudinary image links keep working.
+
+- **Important Hostinger note:** When you redeploy a Node.js Web App, Hostinger may clear files inside the app folder. If Hostinger provides a persistent folder outside the deployed app folder, set `UPLOAD_DIR` in `/server/.env` to that full path (for example, `/home/<user>/kathgolapi-uploads`).
+- **How to test persistence:** Upload a test image in `/admin`, confirm it opens on the website, then redeploy `/server` and refresh the page to confirm the image is still there. Also check `https://api.kathgolapitoursandtravels.com/api/health` and verify `"imageStorage": "local"` and `"uploadsWritable": true`.
+- **Backup uploads:** Run `cd server && npm run backup-uploads` to create a timestamped backup archive inside `backups/` next to `UPLOAD_DIR`.
+- **Switch back to Cloudinary:** Set `IMAGE_STORAGE=cloudinary` along with `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` in `/server/.env`, then restart `/server`.
+
+---
+
 ## Troubleshooting
 
 - **`NEXT_PUBLIC_*` variables must be set before building `/client`:** Next.js embeds these values into the frontend bundle during `npm run build`. If you add or change any `NEXT_PUBLIC_*` variable later, rebuild and redeploy `/client`.
@@ -139,7 +153,7 @@ In **Firebase Console → Authentication → Settings → Authorized domains**, 
 - [x] `helmet` with Content Security Policy and `X-Powered-By` disabled (`poweredByHeader: false` in Next.js too).
 - [x] Strict CORS allow-list (`www.`, apex, `http://localhost:3000`) — never `*`.
 - [x] Rate limiting on auth, uploads, and public form endpoints + honeypot & real Cloudflare Turnstile widget (`NEXT_PUBLIC_CAPTCHA_PROVIDER=turnstile` + `NEXT_PUBLIC_TURNSTILE_SITE_KEY`; server logs a startup warning if `CAPTCHA_PROVIDER` is `turnstile`/`recaptcha` without its secret key).
-- [x] Backend-only Cloudinary uploads (admin only, JPG/PNG/WebP, max 5 MB) with automatic cleanup on replace/delete.
+- [x] Admin-only image uploads (`IMAGE_STORAGE=local` default or `cloudinary`), checked by real file bytes (JPG/PNG/WebP, max 5 MB), random filenames inside `UPLOAD_DIR/YYYY/MM/`, path-traversal protection, optional `sharp` WebP resizing + thumbnails, and automatic cleanup on replace/delete.
 - [x] Package currency is locked to `BDT` (`৳`) on both admin UI and server; numbers and animated counters use `en-IN` grouping.
 - [x] Admin audit log recording every create, update, delete, and upload action.
 - [x] `.env*` (except `.env.example`) and service account keys excluded in `.gitignore`.

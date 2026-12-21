@@ -13,6 +13,7 @@
     "build": "node --check server.js",
     "create-admin": "node scripts/create-admin.js",
     "fix-duplicate-users": "node scripts/fix-duplicate-users.js",
+    "backup-uploads": "node scripts/backup-uploads.js",
     "lint": "node --check server.js"
   },
   "dependencies": {
@@ -28,6 +29,9 @@
     "multer": "^2.5.0",
     "sanitize-html": "^2.14.0",
     "zod": "^4.6.7"
+  },
+  "optionalDependencies": {
+    "sharp": "^0.33.5"
   },
   "overrides": {
     "uuid": "^11.1.1"

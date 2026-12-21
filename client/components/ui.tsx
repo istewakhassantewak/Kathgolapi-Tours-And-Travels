@@ -15,7 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { isSafeUrl } from '@/lib/api';
+import { assetUrl, isSafeUrl } from '@/lib/api';
 
 export function SafeNextImage({
   src,
@@ -43,10 +43,12 @@ export function SafeNextImage({
     );
   }
 
+  const resolvedSrc = assetUrl(src);
+
   return (
     <div className={`relative overflow-hidden ${className}`}>
       <Image
-        src={src}
+        src={resolvedSrc}
         alt={alt}
         fill
         sizes={sizes}

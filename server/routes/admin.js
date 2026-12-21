@@ -1,8 +1,16 @@
 import { Router } from 'express';
 import multer from 'multer';
 import { z } from 'zod';
-import { deleteImageByPublicId, isValidImageFile, MAX_IMAGE_BYTES, uploadImageBuffer } from '../config/cloudinary.js';
-import { DEFAULT_OFFICE_ADDRESS } from '../config/env.js';
+import { DEFAULT_OFFICE_ADDRESS, env } from '../config/env.js';
+import {
+  assetKey,
+  deleteLocalImage,
+  deleteStoredImage,
+  isValidImageBuffer,
+  MAX_IMAGE_BYTES,
+  saveUploadedImage,
+} from '../config/storage.js';
+import { deleteImageByPublicId } from '../config/cloudinary.js';
 import { requireAdmin } from '../middleware/auth.js';
 import { uploadLimiter } from '../middleware/security.js';
 import {
@@ -50,22 +58,24 @@ const upload = multer({
   limits: { fileSize: MAX_IMAGE_BYTES, files: 1 },
 });
 
-function collectPublicIds(resourceName, doc) {
-  const ids = [];
-  if (!doc) return ids;
+function collectAssets(resourceName, doc) {
+  const assets = [];
+  if (!doc) return assets;
   if (resourceName === 'packages') {
-    if (doc.coverImage?.publicId) ids.push(doc.coverImage.publicId);
-    for (const g of doc.gallery || []) {
-      if (g?.publicId) ids.push(g.publicId);
+    if (doc.coverImage?.url || doc.coverImage?.publicId || doc.coverImage?.path) {
+      assets.push(doc.coverImage);
     }
-  } else if (doc.image?.publicId) {
-    ids.push(doc.image.publicId);
-  } else if (doc.coverImage?.publicId) {
-    ids.push(doc.coverImage.publicId);
-  } else if (doc.logo?.publicId) {
-    ids.push(doc.logo.publicId);
+    for (const g of doc.gallery || []) {
+      if (g?.url || g?.publicId || g?.path) assets.push(g);
+    }
+  } else if (doc.image?.url || doc.image?.publicId || doc.image?.path) {
+    assets.push(doc.image);
+  } else if (doc.coverImage?.url || doc.coverImage?.publicId || doc.coverImage?.path) {
+    assets.push(doc.coverImage);
+  } else if (doc.logo?.url || doc.logo?.publicId || doc.logo?.path) {
+    assets.push(doc.logo);
   }
-  return ids;
+  return assets;
 }
 
 // Dashboard counts
@@ -125,17 +135,27 @@ router.get('/dashboard', async (_req, res, next) => {
   }
 });
 
-// Cloudinary backend-only image upload (JPG/PNG/WebP, max 5 MB)
+// Admin image upload (local disk by default, or Cloudinary when IMAGE_STORAGE=cloudinary)
+// Validates real file bytes (magic numbers), JPG/PNG/WebP, max 5 MB
 router.post('/upload', uploadLimiter, upload.single('image'), async (req, res, next) => {
   try {
-    if (!req.file || !isValidImageFile(req.file)) {
-      return res.status(400).json({ error: 'Upload a JPG, PNG, or WebP image under 5 MB.' });
+    if (!req.file || !isValidImageBuffer(req.file.buffer)) {
+      return res.status(400).json({ error: 'Upload a valid JPG, PNG, or WebP image under 5 MB.' });
     }
     const folder = typeof req.body?.folder === 'string' ? req.body.folder : 'general';
-    const asset = await uploadImageBuffer(req.file.buffer, folder);
-    await writeAuditLog(req, 'upload', 'cloudinary', asset.publicId, `Uploaded image to ${folder}`);
+    const asset = await saveUploadedImage(req.file, folder);
+    await writeAuditLog(
+      req,
+      'upload',
+      asset.storage || env.imageStorage,
+      asset.path || asset.publicId || asset.url,
+      `Uploaded image to ${folder}`
+    );
     res.status(201).json(asset);
   } catch (err) {
+    if (err?.status === 400) {
+      return res.status(400).json({ error: err.message });
+    }
     next(err);
   }
 });
@@ -143,8 +163,21 @@ router.post('/upload', uploadLimiter, upload.single('image'), async (req, res, n
 router.delete('/upload', async (req, res, next) => {
   try {
     const publicId = typeof req.body?.publicId === 'string' ? req.body.publicId.trim() : '';
+    const relPath = typeof req.body?.path === 'string' ? req.body.path.trim() : '';
+    const url = typeof req.body?.url === 'string' ? req.body.url.trim() : '';
+
+    if (relPath || (url && (url.startsWith(`${env.publicUploadPath}/`) || url.startsWith('/uploads/')))) {
+      const target = { path: relPath, url, storage: 'local' };
+      const deleted = await deleteLocalImage(target);
+      if (!deleted) {
+        return res.status(400).json({ error: 'Valid uploaded image path is required.' });
+      }
+      await writeAuditLog(req, 'delete', 'local', relPath || url, 'Deleted local image asset');
+      return res.json({ ok: true });
+    }
+
     if (!publicId || publicId.length > 240) {
-      return res.status(400).json({ error: 'Valid image publicId is required.' });
+      return res.status(400).json({ error: 'Valid image path or publicId is required.' });
     }
     await deleteImageByPublicId(publicId);
     await writeAuditLog(req, 'delete', 'cloudinary', publicId, 'Deleted image asset');
@@ -213,14 +246,17 @@ function registerCrudRoutes(pathName, Model, schema, searchField, labelFn, sanit
       const existing = await Model.findById(req.params.id);
       if (!existing) return res.status(404).json({ error: 'Item not found.' });
 
-      const oldIds = new Set(collectPublicIds(pathName, existing));
+      const oldAssets = collectAssets(pathName, existing);
       const data = sanitizeFn ? sanitizeFn(parsed.data) : parsed.data;
       Object.assign(existing, data);
       await existing.save();
 
-      const newIds = new Set(collectPublicIds(pathName, existing));
-      for (const oldId of oldIds) {
-        if (!newIds.has(oldId)) await deleteImageByPublicId(oldId);
+      const newKeys = new Set(collectAssets(pathName, existing).map(assetKey).filter(Boolean));
+      for (const oldAsset of oldAssets) {
+        const key = assetKey(oldAsset);
+        if (key && !newKeys.has(key)) {
+          await deleteStoredImage(oldAsset);
+        }
       }
 
       await writeAuditLog(req, 'update', pathName, existing._id, labelFn(existing));
@@ -238,8 +274,8 @@ function registerCrudRoutes(pathName, Model, schema, searchField, labelFn, sanit
       const removed = await Model.findByIdAndDelete(req.params.id);
       if (!removed) return res.status(404).json({ error: 'Item not found.' });
 
-      for (const publicId of collectPublicIds(pathName, removed)) {
-        await deleteImageByPublicId(publicId);
+      for (const asset of collectAssets(pathName, removed)) {
+        await deleteStoredImage(asset);
       }
       await writeAuditLog(req, 'delete', pathName, removed._id, labelFn(removed));
       res.json({ ok: true });
@@ -400,8 +436,8 @@ router.put('/settings', async (req, res, next) => {
     }
 
     const existing = await SiteSettings.findOne({ key: 'main' });
-    const oldLogoId = existing?.logo?.publicId;
-    const oldHeroId = existing?.heroImage?.publicId;
+    const oldLogo = existing?.logo ? existing.logo.toObject?.() || existing.logo : null;
+    const oldHero = existing?.heroImage ? existing.heroImage.toObject?.() || existing.heroImage : null;
 
     const clean = {
       ...parsed.data,
@@ -415,8 +451,13 @@ router.put('/settings', async (req, res, next) => {
       { returnDocument: 'after', upsert: true }
     );
 
-    if (oldLogoId && oldLogoId !== updated.logo?.publicId) await deleteImageByPublicId(oldLogoId);
-    if (oldHeroId && oldHeroId !== updated.heroImage?.publicId) await deleteImageByPublicId(oldHeroId);
+    const oldLogoKey = assetKey(oldLogo);
+    const newLogoKey = assetKey(updated.logo);
+    if (oldLogoKey && oldLogoKey !== newLogoKey) await deleteStoredImage(oldLogo);
+
+    const oldHeroKey = assetKey(oldHero);
+    const newHeroKey = assetKey(updated.heroImage);
+    if (oldHeroKey && oldHeroKey !== newHeroKey) await deleteStoredImage(oldHero);
 
     await writeAuditLog(req, 'update', 'settings', 'main', 'Updated site settings');
     res.json(updated);

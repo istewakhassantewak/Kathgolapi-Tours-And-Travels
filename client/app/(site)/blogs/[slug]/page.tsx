@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, Calendar, Clock, User } from 'lucide-react';
 import { SafeNextImage } from '@/components/ui';
-import { apiGet, sanitizeDisplayHtml, SITE_URL } from '@/lib/api';
+import { apiGet, assetUrl, sanitizeDisplayHtml, SITE_URL } from '@/lib/api';
 import type { BlogPost } from '@/lib/types';
 
 export const revalidate = 60;
@@ -24,7 +24,7 @@ export async function generateMetadata({
       description: post.excerpt?.slice(0, 155) || post.title,
       type: 'article',
       url: `${SITE_URL}/blogs/${post.slug}`,
-      ...(post.coverImage?.url ? { images: [{ url: post.coverImage.url }] } : {}),
+      ...(post.coverImage?.url ? { images: [{ url: assetUrl(post.coverImage.url) }] } : {}),
     },
   };
 }
@@ -45,7 +45,7 @@ export default async function BlogDetailPage({
     headline: post.title,
     description: post.excerpt || post.title,
     mainEntityOfPage: `${SITE_URL}/blogs/${post.slug}`,
-    ...(post.coverImage?.url ? { image: [post.coverImage.url] } : {}),
+    ...(post.coverImage?.url ? { image: [assetUrl(post.coverImage.url)] } : {}),
     ...(post.author ? { author: { '@type': 'Person', name: post.author } } : {}),
     ...(post.publishedAt ? { datePublished: post.publishedAt } : {}),
     ...(post.updatedAt ? { dateModified: post.updatedAt } : {}),

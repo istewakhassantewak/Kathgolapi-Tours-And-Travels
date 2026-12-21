@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { isDatabaseReady } from '../config/db.js';
 import { DEFAULT_OFFICE_ADDRESS, env, isCloudinaryConfigured, isFirebaseConfigured } from '../config/env.js';
+import { ensureUploadDirWritable } from '../config/storage.js';
 import {
   Banner,
   Blog,
@@ -44,13 +45,16 @@ async function getSettingsDoc() {
   };
 }
 
-router.get('/health', (_req, res) => {
+router.get('/health', async (_req, res) => {
+  const uploadsWritable = await ensureUploadDirWritable();
   res.json({
     ok: true,
     service: 'Kathgolapi Tours and Travels API',
     databaseReady: isDatabaseReady(),
     firebaseConfigured: isFirebaseConfigured(),
     cloudinaryConfigured: isCloudinaryConfigured(),
+    imageStorage: env.imageStorage,
+    uploadsWritable,
     captchaProvider: env.captchaProvider,
   });
 });

@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Loader2, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import { ConfirmModal, EmptyState } from '@/components/ui';
 import { useAuth } from '@/context/AuthContext';
-import { apiRequest, slugify } from '@/lib/api';
+import { apiRequest, normalizeImageAsset, slugify } from '@/lib/api';
 import type { ImageAsset } from '@/lib/types';
 import { ImageUploader } from './ImageUploader';
 
@@ -95,10 +95,7 @@ export function CrudManager<T extends { _id: string; published?: boolean; featur
       for (const f of fields) {
         const raw = source?.[f.name];
         if (f.type === 'image') {
-          const asset = raw as ImageAsset | undefined;
-          next[f.name] = asset && typeof asset.url === 'string'
-            ? { url: asset.url, publicId: asset.publicId || '' }
-            : { url: '', publicId: '' };
+          next[f.name] = normalizeImageAsset(raw as ImageAsset | undefined);
         } else if (f.type === 'string-list') {
           next[f.name] = Array.isArray(raw) ? raw.join('\n') : '';
         } else if (f.type === 'checkbox') {
@@ -190,8 +187,7 @@ export function CrudManager<T extends { _id: string; published?: boolean; featur
       } else if (f.type === 'checkbox') {
         payload[f.name] = Boolean(val);
       } else if (f.type === 'image') {
-        const img = (val as ImageAsset) || { url: '', publicId: '' };
-        payload[f.name] = { url: img.url || '', publicId: img.publicId || '' };
+        payload[f.name] = normalizeImageAsset(val as ImageAsset | undefined);
       } else if (f.type === 'string-list') {
         payload[f.name] = String(val || '')
           .split(/\r?\n|,/)
@@ -428,7 +424,7 @@ export function CrudManager<T extends { _id: string; published?: boolean; featur
                         <ImageUploader
                           label={f.label}
                           folder={f.folder || endpoint}
-                          value={(formState[f.name] as ImageAsset) || { url: '', publicId: '' }}
+                          value={normalizeImageAsset(formState[f.name] as ImageAsset | undefined)}
                           onChange={(asset) => updateField(f.name, asset)}
                         />
                       </div>
@@ -544,7 +540,7 @@ export function CrudManager<T extends { _id: string; published?: boolean; featur
       <ConfirmModal
         open={Boolean(deleteTarget)}
         title={`Delete ${itemLabel}?`}
-        message="This will permanently remove the item and clean up any uploaded image from Cloudinary."
+        message="This will permanently remove the item and delete any uploaded image file."
         confirmLabel="Delete"
         onCancel={() => setDeleteTarget(null)}
         onConfirm={() => void handleDelete()}

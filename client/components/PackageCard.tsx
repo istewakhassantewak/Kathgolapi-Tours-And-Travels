@@ -15,7 +15,7 @@ export function PackageCard({ pkg }: { pkg: TourPackage }) {
       <div className="relative">
         <Link href={`/packages/${pkg.slug}`} className="block aspect-[4/3] bg-[#F5F8FC]">
           <SafeNextImage
-            src={pkg.coverImage?.url}
+            src={pkg.coverImage?.thumbUrl || pkg.coverImage?.url}
             alt={pkg.title}
             className="w-full h-full"
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"

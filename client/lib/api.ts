@@ -1,5 +1,5 @@
 import sanitizeHtml from 'sanitize-html';
-import type { SiteSettings } from './types';
+import type { ImageAsset, SiteSettings } from './types';
 
 export const DEFAULT_OFFICE_ADDRESS =
   'JCX Business Tower, 5th Floor, Japan Street, Block-I, Bashundhara R/A, Dhaka-1229, Bangladesh';
@@ -11,6 +11,35 @@ export const SITE_URL = (
 export const API_URL = (
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'
 ).replace(/\/+$/, '');
+
+export const PUBLIC_UPLOAD_PATH = (
+  process.env.NEXT_PUBLIC_UPLOAD_PATH || '/uploads'
+).replace(/\/+$/, '');
+
+export function assetUrl(url: string | undefined | null): string {
+  if (!url) return '';
+  const trimmed = url.trim();
+  if (!trimmed) return '';
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (trimmed.startsWith(`${PUBLIC_UPLOAD_PATH}/`) || trimmed.startsWith('/uploads/')) {
+    return `${API_URL}${trimmed}`;
+  }
+  return trimmed;
+}
+
+export function normalizeImageAsset(asset?: Partial<ImageAsset> | null): ImageAsset {
+  if (!asset || typeof asset.url !== 'string' || !asset.url.trim()) {
+    return { url: '', publicId: '', thumbUrl: '', storage: '', path: '' };
+  }
+  return {
+    url: asset.url.trim(),
+    thumbUrl: typeof asset.thumbUrl === 'string' ? asset.thumbUrl.trim() : '',
+    storage:
+      asset.storage === 'local' || asset.storage === 'cloudinary' ? asset.storage : '',
+    path: typeof asset.path === 'string' ? asset.path.trim() : '',
+    publicId: typeof asset.publicId === 'string' ? asset.publicId.trim() : '',
+  };
+}
 
 export const EMPTY_SETTINGS: SiteSettings = {
   brandName: 'Kathgolapi Tours and Travels',

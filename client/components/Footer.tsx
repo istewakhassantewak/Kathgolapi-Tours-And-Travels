@@ -1,12 +1,15 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { Mail, MapPin, Phone } from 'lucide-react';
-import { DEFAULT_OFFICE_ADDRESS, isSafeUrl } from '@/lib/api';
+import { assetUrl, DEFAULT_OFFICE_ADDRESS, isSafeUrl } from '@/lib/api';
 import type { SiteSettings } from '@/lib/types';
 
 export function Footer({ settings }: { settings: SiteSettings }) {
   const year = new Date().getFullYear();
-  const logoSrc = settings.logo?.url && isSafeUrl(settings.logo.url) ? settings.logo.url : '/logo-header.png';
+  const logoSrc =
+    settings.logo?.url && isSafeUrl(settings.logo.url)
+      ? assetUrl(settings.logo.url)
+      : '/logo-header.png';
   const address = settings.contactAddress || DEFAULT_OFFICE_ADDRESS;
 
   return (

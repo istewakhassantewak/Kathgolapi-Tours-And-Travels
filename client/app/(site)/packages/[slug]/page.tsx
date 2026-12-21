@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { Check, Clock, MapPin, ShieldCheck, Star, X } from 'lucide-react';
 import { EnquiryForm } from '@/components/EnquiryForm';
 import { SafeNextImage } from '@/components/ui';
-import { apiGet, sanitizeDisplayHtml, SITE_URL } from '@/lib/api';
+import { apiGet, assetUrl, sanitizeDisplayHtml, SITE_URL } from '@/lib/api';
 import type { TourPackage } from '@/lib/types';
 
 export const revalidate = 60;
@@ -23,7 +23,7 @@ export async function generateMetadata({
     openGraph: {
       title: pkg.title,
       description: pkg.summary,
-      images: pkg.coverImage?.url ? [pkg.coverImage.url] : undefined,
+      images: pkg.coverImage?.url ? [assetUrl(pkg.coverImage.url)] : undefined,
     },
   };
 }
@@ -43,6 +43,7 @@ export default async function PackageDetailPage({
     name: pkg.title,
     description: pkg.summary,
     url: `${SITE_URL}/packages/${pkg.slug}`,
+    ...(pkg.coverImage?.url ? { image: [assetUrl(pkg.coverImage.url)] } : {}),
     offers: {
       '@type': 'Offer',
       price: pkg.priceFrom,
@@ -67,8 +68,8 @@ export default async function PackageDetailPage({
               {pkg.gallery?.length > 0 && (
                 <div className="p-4 grid grid-cols-3 sm:grid-cols-4 gap-3">
                   {pkg.gallery.map((img, i) => (
-                    <div key={`${img.publicId || img.url}-${i}`} className="aspect-[4/3] rounded-[10px] overflow-hidden bg-[#F5F8FC]">
-                      <SafeNextImage src={img.url} alt={`${pkg.title} photo ${i + 1}`} className="w-full h-full" sizes="180px" />
+                    <div key={`${img.path || img.publicId || img.url}-${i}`} className="aspect-[4/3] rounded-[10px] overflow-hidden bg-[#F5F8FC]">
+                      <SafeNextImage src={img.thumbUrl || img.url} alt={`${pkg.title} photo ${i + 1}`} className="w-full h-full" sizes="180px" />
                     </div>
                   ))}
                 </div>

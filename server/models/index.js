@@ -4,6 +4,9 @@ import { DEFAULT_OFFICE_ADDRESS } from '../config/env.js';
 const ImageAssetSchema = new Schema(
   {
     url: { type: String, default: '', trim: true, maxlength: 600 },
+    thumbUrl: { type: String, default: '', trim: true, maxlength: 600 },
+    storage: { type: String, enum: ['', 'local', 'cloudinary'], default: '' },
+    path: { type: String, default: '', trim: true, maxlength: 400 },
     publicId: { type: String, default: '', trim: true, maxlength: 240 },
   },
   { _id: false }

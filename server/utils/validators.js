@@ -20,6 +20,9 @@ const safeUrl = z
 const imageAssetSchema = z
   .object({
     url: safeUrl.default(''),
+    thumbUrl: safeUrl.default(''),
+    storage: z.enum(['', 'local', 'cloudinary']).default(''),
+    path: z.string().trim().max(400).default(''),
     publicId: z.string().trim().max(240).default(''),
   })
   .strict();

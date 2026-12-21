@@ -1,6 +1,11 @@
 import dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
 dotenv.config();
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const serverRoot = path.resolve(__dirname, '..');
 
 const isProd = process.env.NODE_ENV === 'production';
 
@@ -10,6 +15,26 @@ const PROD_ORIGINS = [
 ];
 
 const DEFAULT_ORIGINS = isProd ? PROD_ORIGINS : [...PROD_ORIGINS, 'http://localhost:3000'];
+
+function normalizePublicPath(raw) {
+  const cleaned = String(raw || '/uploads')
+    .trim()
+    .replace(/\\/g, '/')
+    .replace(/\/+/g, '/')
+    .replace(/\/+$/, '');
+  if (!cleaned || cleaned === '/') return '/uploads';
+  return cleaned.startsWith('/') ? cleaned : `/${cleaned}`;
+}
+
+function resolveUploadDir(raw) {
+  const trimmed = String(raw || './uploads').trim();
+  if (!trimmed) return path.resolve(serverRoot, 'uploads');
+  return path.isAbsolute(trimmed)
+    ? path.resolve(trimmed)
+    : path.resolve(serverRoot, trimmed);
+}
+
+const rawImageStorage = String(process.env.IMAGE_STORAGE || 'local').trim().toLowerCase();
 
 export const DEFAULT_OFFICE_ADDRESS =
   'JCX Business Tower, 5th Floor, Japan Street, Block-I, Bashundhara R/A, Dhaka-1229, Bangladesh';
@@ -34,6 +59,9 @@ export const env = {
   firebaseClientEmail: process.env.FIREBASE_CLIENT_EMAIL || '',
   firebasePrivateKey: (process.env.FIREBASE_PRIVATE_KEY || '').replace(/\\n/g, '\n'),
   firstAdminEmail: (process.env.FIRST_ADMIN_EMAIL || '').trim().toLowerCase(),
+  imageStorage: rawImageStorage === 'cloudinary' ? 'cloudinary' : 'local',
+  uploadDir: resolveUploadDir(process.env.UPLOAD_DIR),
+  publicUploadPath: normalizePublicPath(process.env.PUBLIC_UPLOAD_PATH),
   cloudinaryCloudName: process.env.CLOUDINARY_CLOUD_NAME || '',
   cloudinaryApiKey: process.env.CLOUDINARY_API_KEY || '',
   cloudinaryApiSecret: process.env.CLOUDINARY_API_SECRET || '',

@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, User, X } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { isSafeUrl } from '@/lib/api';
+import { assetUrl, isSafeUrl } from '@/lib/api';
 import type { SiteSettings } from '@/lib/types';
 
 export function Header({ settings }: { settings: SiteSettings }) {
@@ -22,7 +22,10 @@ export function Header({ settings }: { settings: SiteSettings }) {
     { label: 'Blog', href: '/blogs' },
   ];
 
-  const logoSrc = settings.logo?.url && isSafeUrl(settings.logo.url) ? settings.logo.url : '/logo-header.png';
+  const logoSrc =
+    settings.logo?.url && isSafeUrl(settings.logo.url)
+      ? assetUrl(settings.logo.url)
+      : '/logo-header.png';
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-slate-100">

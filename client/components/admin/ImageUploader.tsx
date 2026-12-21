@@ -3,7 +3,7 @@
 import React, { useRef, useState } from 'react';
 import { ImagePlus, Loader2, Trash2, UploadCloud } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { apiRequest, isSafeUrl } from '@/lib/api';
+import { apiRequest, assetUrl, isSafeUrl } from '@/lib/api';
 import type { ImageAsset } from '@/lib/types';
 
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -24,7 +24,7 @@ export function ImageUploader({
   folder,
   value,
   onChange,
-  helperText = 'JPG, PNG, or WebP (max 5 MB). Uploaded securely to Cloudinary.',
+  helperText = 'JPG, PNG, or WebP (max 5 MB). Saved securely on the server.',
 }: {
   label: string;
   folder: string;
@@ -72,7 +72,7 @@ export function ImageUploader({
   };
 
   const handleRemove = () => {
-    onChange({ url: '', publicId: '' });
+    onChange({ url: '', publicId: '', thumbUrl: '', storage: '', path: '' });
   };
 
   return (
@@ -94,7 +94,7 @@ export function ImageUploader({
         <div className="relative rounded-[12px] overflow-hidden border border-slate-200 bg-[#F5F8FC] h-40">
           {/* Using native img inside admin uploader avoids unconfigured domain errors during preview */}
           <img
-            src={value.url}
+            src={assetUrl(value.thumbUrl || value.url)}
             alt={label}
             className="w-full h-full object-cover"
           />
@@ -238,10 +238,10 @@ export function GalleryUploader({
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {value.map((asset, idx) => (
             <div
-              key={`${asset.publicId || asset.url}-${idx}`}
+              key={`${asset.path || asset.publicId || asset.url}-${idx}`}
               className="relative group rounded-[10px] overflow-hidden border border-slate-200 h-24 bg-[#F5F8FC]"
             >
-              <img src={asset.url} alt={`Gallery ${idx + 1}`} className="w-full h-full object-cover" />
+              <img src={assetUrl(asset.thumbUrl || asset.url)} alt={`Gallery ${idx + 1}`} className="w-full h-full object-cover" />
               <button
                 type="button"
                 onClick={() => handleRemove(idx)}
