@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "npm --prefix client run dev",
+    "dev": "sh -c '[ -x client/node_modules/.bin/next ] || npm --prefix client install --no-audit --no-fund; exec npm --prefix client run dev'",
     "build": "npm --prefix client run build",
     "start": "npm --prefix client run start",
     "lint": "npm --prefix client run lint",
