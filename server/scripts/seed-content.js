@@ -1,3 +1,56 @@
+/**
+ * ============================================================================
+ * KATHGOLAPI ONE-TIME CONTENT SEED (content-v2) — REVIEW FACTS BEFORE --apply
+ * ============================================================================
+ *
+ * SAFETY:
+ * - Default mode is --dry-run (prints what would change; writes NOTHING).
+ * - To actually write to MongoDB and upload images, pass --apply:
+ *     npm run seed:content:apply
+ * - Never overwrites non-empty fields you edited in the Admin Panel.
+ * - Never re-creates v1 items you deleted (checks SeedMeta "content-v1").
+ * - Never uploads demo/placeholder images. If a poster image is missing from
+ *   server/seed-assets/, the image field is left empty.
+ *
+ * FACTS WRITTEN INTO THE DATABASE (check every line before running --apply):
+ * - Brand Name:       Kathgolapi Tours and Travels
+ * - Phone Numbers:    01600412502, 01600412503
+ * - WhatsApp Numbers: 8801600412502, 8801600412503
+ * - Email:            kathgolapitravels@gmail.com
+ * - Office Address:   JCX Business Tower, Plot-1136/A, 5th Floor, Japan Street,
+ *                     Block-I, Bashundhara R/A, Vatara, Dhaka-1229
+ * - Package Prices:
+ *     • maldives-sri-lanka-5-days (5 days / 4 nights): ৳79,900 per person
+ *     • maldives-sri-lanka-7-days (7 days / 6 nights): ৳99,900 per person
+ *     • Inclusions for both: Air ticket, Hotel, Breakfast, Transport, Sightseeing
+ * - FAQ Answers about prices, inclusions, contact, and visa policy:
+ *     • Services offered: air ticketing, tour packages, Hajj & Umrah, student visa
+ *     • Umrah inclusions: air ticket, hotel in Makkah & Madinah, local transport,
+ *       Umrah visa assistance, guided support
+ *     • Maldives & Sri Lanka: 5D/4N ৳79,900 and 7D/6N ৳99,900 (air ticket, hotel,
+ *       breakfast, transport, sightseeing)
+ *     • Flights: domestic (Sylhet, Cox's Bazar, Chattogram) & international
+ *       (London, Dubai, Riyadh)
+ *     • Contact: 01600412502 / 01600412503, WhatsApp +8801600412502 /
+ *       +8801600412503, kathgolapitravels@gmail.com, office address above
+ *     • Visa approval: NOT guaranteed; depends on the embassy or authority
+ * - Stats (exact 3 items only):
+ *     • 4   — Main Services
+ *     • 24/7 — Assistance
+ *     • 2   — Phone Lines
+ * - Left intentionally EMPTY (fill from Admin Panel):
+ *     • Site Settings: officeHours, facebookUrl, instagramUrl, youtubeUrl, termsText
+ *     • Services: priceFrom, requiredDocuments, Hajj features
+ *     • Visa Processing: processingTime, fee, requiredDocuments
+ *     • Packages: exclusions, rating, reviewCount
+ *     • Destinations: startingPrice
+ *     • Popular Routes: fare (all 6 routes)
+ *     • Airlines: logo (all 16 airlines)
+ *     • Banners: startDate, endDate ("Victory Day Offer" stays unpublished draft)
+ *     • Operator: rating, yearsActive, toursCompleted, responseTime, verified
+ * ============================================================================
+ */
+
 import fs from 'fs/promises';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -26,21 +79,26 @@ import { makeSlug } from '../utils/sanitize.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+const HAS_DRY_RUN = process.argv.includes('--dry-run');
+const HAS_APPLY = process.argv.includes('--apply');
+// Fail-safe: dry-run is the default, and --dry-run overrides --apply if both are passed.
+const IS_DRY_RUN = HAS_DRY_RUN || !HAS_APPLY;
+
 const V1_SEED_KEY = 'content-v1';
 const SEED_KEY = 'content-v2';
 const ASSETS_DIR = path.resolve(__dirname, '../seed-assets');
-const DEMO_DIR = path.join(ASSETS_DIR, 'demo');
 const CLIENT_LOGO_FALLBACK = path.resolve(__dirname, '../../client/public/logo-header.png');
 
 const OFFICE_ADDRESS =
   'JCX Business Tower, Plot-1136/A, 5th Floor, Japan Street, Block-I, Bashundhara R/A, Vatara, Dhaka-1229';
+
+const EMPTY_ASSET = { url: '', thumbUrl: '', storage: '', path: '', publicId: '' };
 
 const report = {
   created: [],
   updatedEmptyFields: [],
   skipped: [],
   missingPosterFiles: [],
-  demoImagesUsed: [],
 };
 
 const uploadedCache = new Map();
@@ -74,6 +132,10 @@ async function findPosterFile(prefix, rootFiles) {
 }
 
 async function uploadFromFile(absPath, folder, label) {
+  if (IS_DRY_RUN) {
+    console.log(`  [DRY RUN] Would upload ${label} from ${path.basename(absPath)} -> ${folder}/`);
+    return { ...EMPTY_ASSET, dryRunFile: path.basename(absPath) };
+  }
   if (uploadedCache.has(absPath)) {
     return uploadedCache.get(absPath);
   }
@@ -84,28 +146,18 @@ async function uploadFromFile(absPath, folder, label) {
   return asset;
 }
 
-async function resolveAndUploadImage({ posterPrefix, demoFile, folder, label, rootFiles }) {
+async function resolveAndUploadImage({ posterPrefix, folder, label, rootFiles }) {
   if (posterPrefix) {
     const posterPath = await findPosterFile(posterPrefix, rootFiles);
     if (posterPath) {
       return uploadFromFile(posterPath, folder, label);
     }
-    report.missingPosterFiles.push(`${posterPrefix}*.jpg (for ${label})`);
+    report.missingPosterFiles.push(`${posterPrefix}*.jpg (for ${label} — leaving image empty)`);
     console.warn(
-      `  [MISSING] Poster file matching "${posterPrefix}*" not found in server/seed-assets/ — using demo fallback.`
+      `  [MISSING] Poster file matching "${posterPrefix}*" not found in server/seed-assets/ — leaving image empty (no demo fallback).`
     );
   }
-  if (demoFile) {
-    const demoPath = path.join(DEMO_DIR, demoFile);
-    try {
-      await fs.access(demoPath);
-      report.demoImagesUsed.push(`${label} -> demo/${demoFile}`);
-      return uploadFromFile(demoPath, folder, `${label} (demo)`);
-    } catch {
-      console.warn(`  [MISSING] Demo image "${demoFile}" not found in server/seed-assets/demo/.`);
-    }
-  }
-  return { url: '', thumbUrl: '', storage: '', path: '', publicId: '' };
+  return { ...EMPTY_ASSET };
 }
 
 /**
@@ -146,11 +198,15 @@ async function upsertEmptyOnly({
       if (asset?.url) {
         existing[emptyImageField] = asset;
         filledFields.push(emptyImageField);
+      } else if (IS_DRY_RUN && asset?.dryRunFile) {
+        filledFields.push(`${emptyImageField} (from ${asset.dryRunFile})`);
       }
     }
 
     if (filledFields.length > 0) {
-      await existing.save();
+      if (!IS_DRY_RUN) {
+        await existing.save();
+      }
       report.updatedEmptyFields.push(`${label}: ${normalizedSlug} (filled: ${filledFields.join(', ')})`);
     } else {
       report.skipped.push(`${label}: ${normalizedSlug} (already populated)`);
@@ -164,11 +220,13 @@ async function upsertEmptyOnly({
   }
 
   const data = await buildDoc();
-  await Model.create({ ...data, slug: normalizedSlug });
+  if (!IS_DRY_RUN) {
+    await Model.create({ ...data, slug: normalizedSlug });
+  }
   report.created.push(`${label}: ${normalizedSlug}`);
 }
 
-async function seedSiteSettings(rootFiles) {
+async function seedSiteSettings() {
   let doc = await SiteSettings.findOne({ key: 'main' });
   const isNew = !doc;
   if (!doc) {
@@ -205,20 +263,6 @@ async function seedSiteSettings(rootFiles) {
     }
   }
 
-  if (!hasAsset(doc.heroImage)) {
-    const heroAsset = await resolveAndUploadImage({
-      demoFile: 'hero.jpg',
-      folder: 'settings',
-      label: 'Site Hero Image',
-      rootFiles,
-    });
-    if (heroAsset.url) {
-      doc.heroImage = heroAsset;
-      changed = true;
-      filled.push('heroImage');
-    }
-  }
-
   if (!hasAsset(doc.logo)) {
     try {
       await fs.access(CLIENT_LOGO_FALLBACK);
@@ -231,6 +275,9 @@ async function seedSiteSettings(rootFiles) {
         doc.logo = logoAsset;
         changed = true;
         filled.push('logo');
+      } else if (IS_DRY_RUN && logoAsset.dryRunFile) {
+        changed = true;
+        filled.push(`logo (from ${logoAsset.dryRunFile})`);
       }
     } catch {
       console.warn('  [MISSING] client/public/logo-header.png not found for logo fallback.');
@@ -238,10 +285,10 @@ async function seedSiteSettings(rootFiles) {
   }
 
   if (isNew) {
-    await doc.save();
+    if (!IS_DRY_RUN) await doc.save();
     report.created.push('SiteSettings: main');
   } else if (changed) {
-    await doc.save();
+    if (!IS_DRY_RUN) await doc.save();
     report.updatedEmptyFields.push(`SiteSettings: main (filled: ${filled.join(', ')})`);
   } else {
     report.skipped.push('SiteSettings: main (already populated)');
@@ -253,6 +300,12 @@ async function main() {
     console.error('[ERROR] MONGODB_URI is not set in server/.env');
     process.exit(1);
   }
+
+  console.log(
+    IS_DRY_RUN
+      ? '\n[DRY RUN] Preview mode active — NO database changes or image uploads will be made.\n'
+      : '\n[APPLY] Live write mode active — applying changes to MongoDB and image storage.\n'
+  );
 
   await mongoose.connect(env.mongoUri);
   console.log(`[INFO] Connected to MongoDB. Storage mode: ${env.imageStorage}`);
@@ -609,21 +662,7 @@ async function main() {
       label: 'Package Maldives and Sri Lanka',
       rootFiles,
     });
-  const pkgGallery = async () => {
-    const g1 = await resolveAndUploadImage({
-      demoFile: 'pkg-gallery-maldives.jpg',
-      folder: 'packages',
-      label: 'Package Gallery Maldives',
-      rootFiles,
-    });
-    const g2 = await resolveAndUploadImage({
-      demoFile: 'pkg-gallery-srilanka.jpg',
-      folder: 'packages',
-      label: 'Package Gallery Sri Lanka',
-      rootFiles,
-    });
-    return [g1, g2].filter((g) => g.url);
-  };
+  const pkgGallery = async () => [];
 
   const packages = [
     {
@@ -1329,34 +1368,41 @@ async function main() {
     });
   }
 
-  // Save one-time seeded marker so subsequent runs do nothing
-  await SeedMeta.create({
-    key: SEED_KEY,
-    seededAt: new Date(),
-    summary: {
-      createdCount: report.created.length,
-      updatedEmptyFieldsCount: report.updatedEmptyFields.length,
-      skippedCount: report.skipped.length,
-      missingPosterCount: report.missingPosterFiles.length,
-    },
-  });
+  // Save one-time seeded marker only in --apply mode
+  if (!IS_DRY_RUN) {
+    await SeedMeta.create({
+      key: SEED_KEY,
+      seededAt: new Date(),
+      summary: {
+        createdCount: report.created.length,
+        updatedEmptyFieldsCount: report.updatedEmptyFields.length,
+        skippedCount: report.skipped.length,
+        missingPosterCount: report.missingPosterFiles.length,
+      },
+    });
+  }
 
   console.log('\n========================================');
-  console.log('SEED SUMMARY');
+  console.log(IS_DRY_RUN ? 'SEED DRY-RUN PLAN (NO CHANGES WRITTEN)' : 'SEED SUMMARY (APPLIED)');
   console.log('========================================');
-  console.log(`Created (${report.created.length}):`);
+  console.log(`${IS_DRY_RUN ? 'Would create' : 'Created'} (${report.created.length}):`);
   report.created.forEach((x) => console.log(`  + ${x}`));
   if (report.updatedEmptyFields.length > 0) {
-    console.log(`\nFilled empty fields (${report.updatedEmptyFields.length}):`);
+    console.log(`\n${IS_DRY_RUN ? 'Would fill empty fields' : 'Filled empty fields'} (${report.updatedEmptyFields.length}):`);
     report.updatedEmptyFields.forEach((x) => console.log(`  ~ ${x}`));
   }
   console.log(`\nSkipped (${report.skipped.length}):`);
   report.skipped.forEach((x) => console.log(`  = ${x}`));
   if (report.missingPosterFiles.length > 0) {
-    console.log(`\nMissing poster files — fell back to demo images (${report.missingPosterFiles.length}):`);
+    console.log(`\nMissing poster files — left empty (${report.missingPosterFiles.length}):`);
     report.missingPosterFiles.forEach((x) => console.log(`  ! ${x}`));
   }
-  console.log(`\nMarker saved: "${SEED_KEY}" (running again will do nothing).`);
+  if (IS_DRY_RUN) {
+    console.log('\n[DRY RUN] Nothing was written to MongoDB or image storage.');
+    console.log('Review the facts at the top of this file, then run: npm run seed:content:apply');
+  } else {
+    console.log(`\nMarker saved: "${SEED_KEY}" (running again will do nothing).`);
+  }
 
   await mongoose.disconnect();
 }

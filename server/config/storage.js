@@ -8,6 +8,12 @@ export { MAX_IMAGE_BYTES };
 
 const MAX_WIDTH = 1920;
 const THUMB_WIDTH = 480;
+const MAX_INPUT_PIXELS = 40_000_000;
+
+function isPixelLimitError(err) {
+  const msg = String(err?.message || '');
+  return /input image exceeds pixel limit|pixel limit|exceeds pixel limit/i.test(msg);
+}
 
 const EXT_BY_TYPE = {
   jpeg: '.jpg',
@@ -207,13 +213,13 @@ export async function saveLocalImage(buffer) {
     }
 
     try {
-      const mainBuf = await sharp(buffer)
+      const mainBuf = await sharp(buffer, { limitInputPixels: MAX_INPUT_PIXELS })
         .rotate()
         .resize({ width: MAX_WIDTH, withoutEnlargement: true })
         .webp({ quality: 82 })
         .toBuffer();
 
-      const thumbBuf = await sharp(buffer)
+      const thumbBuf = await sharp(buffer, { limitInputPixels: MAX_INPUT_PIXELS })
         .rotate()
         .resize({ width: THUMB_WIDTH, withoutEnlargement: true })
         .webp({ quality: 78 })
@@ -230,8 +236,13 @@ export async function saveLocalImage(buffer) {
         publicId: '',
       };
     } catch (err) {
-      // Remove any partial output before falling back to original bytes
+      // Remove any partial output before handling error
       await Promise.allSettled([fs.unlink(mainAbs), fs.unlink(thumbAbs)]);
+      if (isPixelLimitError(err)) {
+        const sizeErr = new Error('This image is too large. Please use a smaller image.');
+        sizeErr.status = 400;
+        throw sizeErr;
+      }
       console.warn(
         `[WARNING] Image optimization failed (${err?.message || 'unknown error'}). Saving original validated file instead.`
       );
