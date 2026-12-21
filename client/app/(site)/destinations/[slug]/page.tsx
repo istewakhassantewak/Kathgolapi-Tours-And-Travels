@@ -4,21 +4,22 @@ import { notFound } from 'next/navigation';
 import { Calendar, Check } from 'lucide-react';
 import { PackageCard } from '@/components/PackageCard';
 import { SafeNextImage, SectionTitle } from '@/components/ui';
-import { apiGet, formatBDT } from '@/lib/api';
+import { formatBDT } from '@/lib/api';
+import { serverApiGet, serverMetadataGet } from '@/lib/server-api';
 import type { Destination } from '@/lib/types';
 
 export const revalidate = 60;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const dest = await apiGet<Destination>(`/api/public/destinations/${encodeURIComponent(slug)}`, 60);
+  const dest = await serverMetadataGet<Destination>(`/api/public/destinations/${encodeURIComponent(slug)}`, 60);
   if (!dest) return { title: 'Destination Not Found' };
   return { title: dest.name, description: dest.tagline || dest.description.slice(0, 150) };
 }
 
 export default async function DestinationDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const dest = await apiGet<Destination>(`/api/public/destinations/${encodeURIComponent(slug)}`, 60);
+  const dest = await serverApiGet<Destination>(`/api/public/destinations/${encodeURIComponent(slug)}`, 60);
   if (!dest) notFound();
 
   return (

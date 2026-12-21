@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { BadgeCheck, Clock, MapPin, Star } from 'lucide-react';
 import { PackageCard } from '@/components/PackageCard';
 import { SafeNextImage, SectionTitle } from '@/components/ui';
-import { apiGet } from '@/lib/api';
+import { serverApiGet, serverMetadataGet } from '@/lib/server-api';
 import type { Operator } from '@/lib/types';
 
 export const revalidate = 60;
@@ -15,7 +15,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const op = await apiGet<Operator>(`/api/public/operators/${encodeURIComponent(slug)}`, 60);
+  const op = await serverMetadataGet<Operator>(`/api/public/operators/${encodeURIComponent(slug)}`, 60);
   if (!op) return { title: 'Operator Not Found' };
   return {
     title: op.name,
@@ -29,7 +29,7 @@ export default async function OperatorDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const op = await apiGet<Operator>(`/api/public/operators/${encodeURIComponent(slug)}`, 60);
+  const op = await serverApiGet<Operator>(`/api/public/operators/${encodeURIComponent(slug)}`, 60);
   if (!op) notFound();
 
   const packages = op.packages || [];

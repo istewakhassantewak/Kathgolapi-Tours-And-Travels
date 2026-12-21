@@ -5,7 +5,6 @@ import { Check, Clock, Globe2, MapPin, ShieldCheck, Star, Tag, Wallet, X } from 
 import { EnquiryForm } from '@/components/EnquiryForm';
 import { SafeNextImage } from '@/components/ui';
 import {
-  apiGet,
   assetUrl,
   formatBDT,
   formatNumber,
@@ -14,6 +13,7 @@ import {
   sanitizeDisplayHtml,
   SITE_URL,
 } from '@/lib/api';
+import { serverApiGet, serverMetadataGet } from '@/lib/server-api';
 import type { TourPackage } from '@/lib/types';
 
 export const revalidate = 60;
@@ -24,7 +24,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const pkg = await apiGet<TourPackage>(`/api/public/packages/${encodeURIComponent(slug)}`, 60);
+  const pkg = await serverMetadataGet<TourPackage>(`/api/public/packages/${encodeURIComponent(slug)}`, 60);
   if (!pkg) return { title: 'Package Not Found' };
   return {
     title: pkg.title,
@@ -43,7 +43,7 @@ export default async function PackageDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const pkg = await apiGet<TourPackage>(`/api/public/packages/${encodeURIComponent(slug)}`, 60);
+  const pkg = await serverApiGet<TourPackage>(`/api/public/packages/${encodeURIComponent(slug)}`, 60);
   if (!pkg) notFound();
   const destLabel = getPackageDestinationLabel(pkg);
   const showTypeBadge = pkg.packageType && pkg.packageType !== 'tour';

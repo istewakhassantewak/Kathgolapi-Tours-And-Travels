@@ -1,14 +1,15 @@
 import { FloatingContactButtons } from '@/components/FloatingContactButtons';
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
-import { apiGet, EMPTY_SETTINGS } from '@/lib/api';
+import { EMPTY_SETTINGS } from '@/lib/api';
+import { serverApiGet } from '@/lib/server-api';
 import type { NavigationPayload } from '@/lib/types';
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const nav = (await apiGet<NavigationPayload>('/api/public/navigation', 60)) || {
-    settings: EMPTY_SETTINGS,
-    counts: { services: 0, visaServices: 0, operators: 0, blogs: 0 },
-  };
+  const nav = await serverApiGet<NavigationPayload>('/api/public/navigation', 60);
+  if (!nav) {
+    throw new Error('Navigation data could not be loaded.');
+  }
   const settings = nav.settings || EMPTY_SETTINGS;
   const counts = nav.counts || { services: 0, visaServices: 0, operators: 0, blogs: 0 };
 

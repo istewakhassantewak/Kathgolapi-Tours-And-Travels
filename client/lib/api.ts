@@ -73,16 +73,75 @@ export const EMPTY_SETTINGS: SiteSettings = {
   termsText: '',
 };
 
-export async function apiGet<T>(path: string, revalidate = 60): Promise<T | null> {
-  try {
-    const res = await fetch(`${API_URL}${path}`, {
-      next: { revalidate },
-    });
-    if (!res.ok) return null;
-    return (await res.json()) as T;
-  } catch {
-    return null;
+export class ApiError extends Error {
+  status?: number;
+  constructor(message: string, status?: number) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
   }
+}
+
+const API_GET_TIMEOUT_MS = 8000;
+const API_GET_RETRIES = 2;
+const RETRY_DELAYS_MS = [300, 800];
+
+function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+export async function apiGet<T>(path: string, revalidate = 60): Promise<T | null> {
+  let lastError: unknown;
+
+  for (let attempt = 0; attempt <= API_GET_RETRIES; attempt += 1) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), API_GET_TIMEOUT_MS);
+
+    try {
+      const res = await fetch(`${API_URL}${path}`, {
+        next: { revalidate },
+        signal: controller.signal,
+      });
+
+      if (res.status === 404) {
+        return null;
+      }
+
+      if (res.ok) {
+        return (await res.json()) as T;
+      }
+
+      const isRetryable = res.status >= 500 || res.status === 429;
+      lastError = new ApiError(
+        `API request failed (${res.status}) for ${path}`,
+        res.status
+      );
+
+      if (!isRetryable || attempt === API_GET_RETRIES) {
+        throw lastError;
+      }
+    } catch (err) {
+      if (err instanceof ApiError && err.status !== undefined && err.status < 500 && err.status !== 429) {
+        throw err;
+      }
+      lastError =
+        err instanceof Error
+          ? err.name === 'AbortError'
+            ? new ApiError(`API request timed out for ${path}`)
+            : err
+          : new ApiError(`Network error requesting ${path}`);
+
+      if (attempt === API_GET_RETRIES) {
+        throw lastError;
+      }
+    } finally {
+      clearTimeout(timer);
+    }
+
+    await wait(RETRY_DELAYS_MS[attempt] ?? 800);
+  }
+
+  throw lastError instanceof Error ? lastError : new ApiError(`API request failed for ${path}`);
 }
 
 export async function apiRequest<T>(

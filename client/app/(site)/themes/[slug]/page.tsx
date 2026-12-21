@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { PackageCard } from '@/components/PackageCard';
 import { CategoryIcon, EmptyState, SafeNextImage, SectionTitle } from '@/components/ui';
-import { apiGet } from '@/lib/api';
+import { serverApiGet, serverMetadataGet } from '@/lib/server-api';
 import type { Theme } from '@/lib/types';
 
 export const revalidate = 60;
@@ -14,7 +14,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const theme = await apiGet<Theme>(`/api/public/themes/${encodeURIComponent(slug)}`, 60);
+  const theme = await serverMetadataGet<Theme>(`/api/public/themes/${encodeURIComponent(slug)}`, 60);
   if (!theme) return { title: 'Theme Not Found' };
   return {
     title: `${theme.name} Tours`,
@@ -28,7 +28,7 @@ export default async function ThemeDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const theme = await apiGet<Theme>(`/api/public/themes/${encodeURIComponent(slug)}`, 60);
+  const theme = await serverApiGet<Theme>(`/api/public/themes/${encodeURIComponent(slug)}`, 60);
   if (!theme) notFound();
 
   const packages = theme.packages || [];

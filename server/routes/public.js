@@ -22,6 +22,7 @@ import {
 } from '../models/index.js';
 import { optionalAuth } from '../middleware/auth.js';
 import { enquiryLimiter, verifyPublicFormProtection } from '../middleware/security.js';
+import { publicCacheMiddleware } from '../utils/cache.js';
 import { sendNewLeadNotification } from '../utils/mailer.js';
 import { activeBannerFilter, escapeRegex, parsePagination, stripPlainText } from '../utils/sanitize.js';
 import {
@@ -76,6 +77,14 @@ router.get('/health', async (_req, res) => {
     uploadsWritable,
     captchaProvider: env.captchaProvider,
   });
+});
+
+const publicGetCache = publicCacheMiddleware(45_000);
+router.use('/public', (req, res, next) => {
+  if (req.method === 'GET') {
+    return publicGetCache(req, res, next);
+  }
+  return next();
 });
 
 router.get('/public/settings', async (_req, res, next) => {
@@ -247,14 +256,17 @@ router.get('/public/destinations', async (req, res, next) => {
 
 router.get('/public/destinations/:slug', async (req, res, next) => {
   try {
-    const item = await Destination.findOne({ slug: req.params.slug.toLowerCase(), published: true }).lean();
+    const slug = req.params.slug.toLowerCase();
+    const [item, packages] = await Promise.all([
+      Destination.findOne({ slug, published: true }).lean(),
+      Package.find({
+        published: true,
+        $or: [{ destinationSlug: slug }, { destinationSlugs: slug }],
+      })
+        .limit(24)
+        .lean(),
+    ]);
     if (!item) return res.status(404).json({ error: 'Destination not found.' });
-    const packages = await Package.find({
-      published: true,
-      $or: [{ destinationSlug: item.slug }, { destinationSlugs: item.slug }],
-    })
-      .limit(24)
-      .lean();
     res.json({ ...item, packages });
   } catch (err) {
     next(err);
@@ -272,9 +284,12 @@ router.get('/public/themes', async (_req, res, next) => {
 
 router.get('/public/themes/:slug', async (req, res, next) => {
   try {
-    const item = await Theme.findOne({ slug: req.params.slug.toLowerCase(), published: true }).lean();
+    const slug = req.params.slug.toLowerCase();
+    const [item, packages] = await Promise.all([
+      Theme.findOne({ slug, published: true }).lean(),
+      Package.find({ categorySlug: slug, published: true }).limit(24).lean(),
+    ]);
     if (!item) return res.status(404).json({ error: 'Theme not found.' });
-    const packages = await Package.find({ categorySlug: item.slug, published: true }).limit(24).lean();
     res.json({ ...item, packages });
   } catch (err) {
     next(err);
@@ -292,9 +307,12 @@ router.get('/public/operators', async (_req, res, next) => {
 
 router.get('/public/operators/:slug', async (req, res, next) => {
   try {
-    const item = await Operator.findOne({ slug: req.params.slug.toLowerCase(), published: true }).lean();
+    const slug = req.params.slug.toLowerCase();
+    const [item, packages] = await Promise.all([
+      Operator.findOne({ slug, published: true }).lean(),
+      Package.find({ operatorSlug: slug, published: true }).limit(24).lean(),
+    ]);
     if (!item) return res.status(404).json({ error: 'Operator not found.' });
-    const packages = await Package.find({ operatorSlug: item.slug, published: true }).limit(24).lean();
     res.json({ ...item, packages });
   } catch (err) {
     next(err);

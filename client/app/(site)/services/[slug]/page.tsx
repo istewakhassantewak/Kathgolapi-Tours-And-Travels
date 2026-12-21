@@ -14,7 +14,8 @@ import {
 } from 'lucide-react';
 import { EnquiryForm } from '@/components/EnquiryForm';
 import { SafeNextImage } from '@/components/ui';
-import { apiGet, assetUrl, formatBDT, sanitizeDisplayHtml, SERVICE_TYPE_LABELS } from '@/lib/api';
+import { assetUrl, formatBDT, sanitizeDisplayHtml, SERVICE_TYPE_LABELS } from '@/lib/api';
+import { serverApiGet, serverMetadataGet } from '@/lib/server-api';
 import type { ServiceItem, ServiceType } from '@/lib/types';
 
 export const revalidate = 60;
@@ -25,7 +26,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const service = await apiGet<ServiceItem>(`/api/public/services/${encodeURIComponent(slug)}`, 60);
+  const service = await serverMetadataGet<ServiceItem>(`/api/public/services/${encodeURIComponent(slug)}`, 60);
   if (!service) return { title: 'Service Not Found' };
   return {
     title: service.title,
@@ -69,7 +70,7 @@ export default async function ServiceDetailPage({
     redirect('/visa/student-visa-consultancy');
   }
   const sp = await searchParams;
-  const service = await apiGet<ServiceItem>(`/api/public/services/${encodeURIComponent(slug)}`, 60);
+  const service = await serverApiGet<ServiceItem>(`/api/public/services/${encodeURIComponent(slug)}`, 60);
   if (!service) notFound();
   if (service.type === 'student-visa') {
     redirect('/visa/student-visa-consultancy');

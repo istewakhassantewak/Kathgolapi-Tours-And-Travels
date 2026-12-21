@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { PackagesClient } from '@/components/PackagesClient';
-import { apiGet } from '@/lib/api';
+import { CardGridSkeleton } from '@/components/Skeletons';
+import { serverApiGet } from '@/lib/server-api';
 import type { Theme } from '@/lib/types';
 
 export const metadata: Metadata = {
@@ -12,9 +13,9 @@ export const metadata: Metadata = {
 export const revalidate = 60;
 
 export default async function PackagesPage() {
-  const res = await apiGet<{ items: Theme[] }>('/api/public/themes', 120);
+  const res = await serverApiGet<{ items: Theme[] }>('/api/public/themes', 120);
   return (
-    <Suspense fallback={<div className="py-20 text-center text-sm text-[#64748B]">Loading...</div>}>
+    <Suspense fallback={<CardGridSkeleton columns={3} cards={6} withSidebar />}>
       <PackagesClient themes={res?.items || []} />
     </Suspense>
   );

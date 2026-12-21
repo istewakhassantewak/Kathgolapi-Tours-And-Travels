@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { EnquiryForm } from '@/components/EnquiryForm';
 import { SectionTitle } from '@/components/ui';
-import { apiGet, DEFAULT_OFFICE_ADDRESS, EMPTY_SETTINGS, getPackageDestinationLabel } from '@/lib/api';
+import { DEFAULT_OFFICE_ADDRESS, EMPTY_SETTINGS, getPackageDestinationLabel } from '@/lib/api';
+import { serverApiGet } from '@/lib/server-api';
 import type { Airline, LeadServiceType, SiteSettings, TourPackage } from '@/lib/types';
 
 export const revalidate = 60;
@@ -46,10 +47,10 @@ export default async function PlanTripPage({
       : 'tour';
 
   const [settingsRes, pkg, airlinesRes] = await Promise.all([
-    apiGet<SiteSettings>('/api/public/settings', 60),
-    packageSlug ? apiGet<TourPackage>(`/api/public/packages/${encodeURIComponent(packageSlug)}`, 60) : Promise.resolve(null),
+    serverApiGet<SiteSettings>('/api/public/settings', 60),
+    packageSlug ? serverApiGet<TourPackage>(`/api/public/packages/${encodeURIComponent(packageSlug)}`, 60) : Promise.resolve(null),
     defaultServiceType === 'air-ticket'
-      ? apiGet<{ items: Airline[] }>('/api/public/airlines', 60)
+      ? serverApiGet<{ items: Airline[] }>('/api/public/airlines', 60)
       : Promise.resolve(null),
   ]);
 

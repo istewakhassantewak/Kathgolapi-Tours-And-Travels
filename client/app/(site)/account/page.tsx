@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AlertCircle, Heart, Loader2, LogOut, MailCheck, Trash2, User } from 'lucide-react';
+import { AccountListSkeleton } from '@/components/Skeletons';
 import { EmptyState, SafeNextImage } from '@/components/ui';
 import { useAuth } from '@/context/AuthContext';
 import { apiRequest, formatBDT, formatNumber } from '@/lib/api';
@@ -210,8 +211,15 @@ export default function AccountPage() {
         )}
 
         {dataError && (
-          <div className="bg-red-50 border border-red-200 text-[#DC2626] rounded-[12px] p-4 text-sm">
-            {dataError}
+          <div className="bg-red-50 border border-red-200 text-[#DC2626] rounded-[12px] p-4 text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <span>{dataError}</span>
+            <button
+              type="button"
+              onClick={() => void loadAccountData()}
+              className="min-h-[38px] px-4 py-1.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-xs font-semibold rounded-[8px] shrink-0"
+            >
+              Try again
+            </button>
           </div>
         )}
 
@@ -284,9 +292,9 @@ export default function AccountPage() {
               </div>
 
               {loadingData ? (
-                <div className="py-8 flex justify-center">
-                  <Loader2 className="w-5 h-5 animate-spin text-[#2B6CB0]" />
-                </div>
+                <AccountListSkeleton rows={2} />
+              ) : dataError ? (
+                <p className="text-sm text-[#64748B] py-4">Saved packages could not be loaded. Use Try again above.</p>
               ) : savedPackages.length === 0 ? (
                 <EmptyState
                   title="No saved packages yet"
@@ -343,9 +351,9 @@ export default function AccountPage() {
               </div>
 
               {loadingData ? (
-                <div className="py-8 flex justify-center">
-                  <Loader2 className="w-5 h-5 animate-spin text-[#2B6CB0]" />
-                </div>
+                <AccountListSkeleton rows={3} />
+              ) : dataError ? (
+                <p className="text-sm text-[#64748B] py-4">Your enquiries could not be loaded. Use Try again above.</p>
               ) : enquiries.length === 0 ? (
                 <EmptyState
                   title="No trip requests yet"

@@ -191,7 +191,19 @@ export function PackagesClient({ themes }: { themes: Theme[] }) {
             </p>
 
             {error ? (
-              <EmptyState title="Unable to load packages" description={error} />
+              <EmptyState
+                title="Unable to load packages"
+                description={error}
+                action={
+                  <button
+                    type="button"
+                    onClick={() => void load()}
+                    className="inline-block px-5 py-2.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px]"
+                  >
+                    Try again
+                  </button>
+                }
+              />
             ) : loading ? (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                 {Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)}

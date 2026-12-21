@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { VisaClient } from '@/components/VisaClient';
 import { SectionTitle } from '@/components/ui';
-import { apiGet } from '@/lib/api';
+import { serverApiGet } from '@/lib/server-api';
 import type { VisaService } from '@/lib/types';
 
 export const revalidate = 60;
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 export default async function VisaPage() {
-  const res = await apiGet<{ items: VisaService[]; countries: string[] }>('/api/public/visa', 60);
+  const res = await serverApiGet<{ items: VisaService[]; countries: string[] }>('/api/public/visa', 60);
   const items = Array.isArray(res?.items) ? res.items : [];
   const countries = Array.isArray(res?.countries) ? res.countries : [];
 

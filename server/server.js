@@ -1,3 +1,4 @@
+import compression from 'compression';
 import express from 'express';
 import { connectDatabase } from './config/db.js';
 import { env } from './config/env.js';
@@ -9,6 +10,7 @@ import userRoutes from './routes/user.js';
 const app = express();
 
 applySecurityMiddleware(app);
+app.use(compression());
 app.use(express.json({ limit: '512kb' }));
 app.use(express.urlencoded({ extended: false, limit: '256kb' }));
 app.use('/api', globalLimiter);

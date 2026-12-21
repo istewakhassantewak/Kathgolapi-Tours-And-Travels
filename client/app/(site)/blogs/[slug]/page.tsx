@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, Calendar, Clock, User } from 'lucide-react';
 import { SafeNextImage } from '@/components/ui';
-import { apiGet, assetUrl, sanitizeDisplayHtml, SITE_URL } from '@/lib/api';
+import { assetUrl, sanitizeDisplayHtml, SITE_URL } from '@/lib/api';
+import { serverApiGet, serverMetadataGet } from '@/lib/server-api';
 import type { BlogPost } from '@/lib/types';
 
 export const revalidate = 60;
@@ -14,7 +15,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const post = await apiGet<BlogPost>(`/api/public/blogs/${encodeURIComponent(slug)}`, 60);
+  const post = await serverMetadataGet<BlogPost>(`/api/public/blogs/${encodeURIComponent(slug)}`, 60);
   if (!post) return { title: 'Article Not Found' };
   return {
     title: post.title,
@@ -35,7 +36,7 @@ export default async function BlogDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const post = await apiGet<BlogPost>(`/api/public/blogs/${encodeURIComponent(slug)}`, 60);
+  const post = await serverApiGet<BlogPost>(`/api/public/blogs/${encodeURIComponent(slug)}`, 60);
   if (!post) notFound();
 
   const safeHtml = sanitizeDisplayHtml(post.contentHtml);

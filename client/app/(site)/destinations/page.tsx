@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { EmptyState, SafeNextImage, SectionTitle } from '@/components/ui';
-import { apiGet } from '@/lib/api';
+import { serverApiGet } from '@/lib/server-api';
 import type { Destination } from '@/lib/types';
 
 export const metadata: Metadata = {
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export const revalidate = 60;
 
 export default async function DestinationsPage() {
-  const res = await apiGet<{ items: Destination[] }>('/api/public/destinations', 60);
+  const res = await serverApiGet<{ items: Destination[] }>('/api/public/destinations', 60);
   const items = res?.items || [];
 
   return (

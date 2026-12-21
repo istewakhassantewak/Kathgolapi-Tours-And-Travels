@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Calendar, Clock } from 'lucide-react';
 import { EmptyState, SafeNextImage, SectionTitle } from '@/components/ui';
-import { apiGet } from '@/lib/api';
+import { serverApiGet } from '@/lib/server-api';
 import type { BlogPost } from '@/lib/types';
 
 export const revalidate = 60;
@@ -27,7 +27,7 @@ export default async function BlogsPage({
 }) {
   const sp = await searchParams;
   const page = Math.max(1, Number(sp.page) || 1);
-  const res = await apiGet<BlogsResponse>(`/api/public/blogs?page=${page}&limit=9`, 60);
+  const res = await serverApiGet<BlogsResponse>(`/api/public/blogs?page=${page}&limit=9`, 60);
   const posts = res?.items || [];
   const totalPages = res?.totalPages || 1;
 

@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { EnquiryForm } from '@/components/EnquiryForm';
 import { SectionTitle } from '@/components/ui';
-import { apiGet, DEFAULT_OFFICE_ADDRESS, EMPTY_SETTINGS } from '@/lib/api';
+import { DEFAULT_OFFICE_ADDRESS, EMPTY_SETTINGS } from '@/lib/api';
+import { serverApiGet } from '@/lib/server-api';
 import type { SiteSettings } from '@/lib/types';
 
 export const revalidate = 60;
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ContactPage() {
-  const settings = (await apiGet<SiteSettings>('/api/public/settings', 60)) || EMPTY_SETTINGS;
+  const settings = (await serverApiGet<SiteSettings>('/api/public/settings', 60)) || EMPTY_SETTINGS;
   const address = settings.contactAddress || DEFAULT_OFFICE_ADDRESS;
   const whatsappClean = settings.whatsappNumber ? settings.whatsappNumber.replace(/[^\d]/g, '') : '';
   const whatsappClean2 = settings.whatsappNumber2 ? settings.whatsappNumber2.replace(/[^\d]/g, '') : '';

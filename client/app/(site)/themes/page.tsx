@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CategoryIcon, EmptyState, SafeNextImage, SectionTitle } from '@/components/ui';
-import { apiGet } from '@/lib/api';
+import { serverApiGet } from '@/lib/server-api';
 import type { Theme } from '@/lib/types';
 
 export const revalidate = 60;
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ThemesPage() {
-  const res = await apiGet<{ items: Theme[] }>('/api/public/themes', 60);
+  const res = await serverApiGet<{ items: Theme[] }>('/api/public/themes', 60);
   const themes = res?.items || [];
 
   return (

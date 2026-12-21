@@ -32,6 +32,7 @@ import {
   User,
   VisaService,
 } from '../models/index.js';
+import { clearPublicCache } from '../utils/cache.js';
 import {
   csvSafeCell,
   escapeRegex,
@@ -63,6 +64,16 @@ import {
 
 const router = Router();
 router.use(requireAdmin);
+router.use((req, res, next) => {
+  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {
+    res.on('finish', () => {
+      if (res.statusCode >= 200 && res.statusCode < 400) {
+        clearPublicCache();
+      }
+    });
+  }
+  next();
+});
 
 const upload = multer({
   storage: multer.memoryStorage(),

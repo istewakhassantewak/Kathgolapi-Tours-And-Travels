@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { SectionTitle } from '@/components/ui';
-import { apiGet, DEFAULT_OFFICE_ADDRESS, EMPTY_SETTINGS } from '@/lib/api';
+import { DEFAULT_OFFICE_ADDRESS, EMPTY_SETTINGS } from '@/lib/api';
+import { serverApiGet } from '@/lib/server-api';
 import type { SiteSettings } from '@/lib/types';
 
 export const revalidate = 60;
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default async function TermsPage() {
-  const settings = (await apiGet<SiteSettings>('/api/public/settings', 60)) || EMPTY_SETTINGS;
+  const settings = (await serverApiGet<SiteSettings>('/api/public/settings', 60)) || EMPTY_SETTINGS;
   const address = settings.contactAddress || DEFAULT_OFFICE_ADDRESS;
 
   return (

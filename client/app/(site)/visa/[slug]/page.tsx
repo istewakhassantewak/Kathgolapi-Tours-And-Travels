@@ -4,7 +4,8 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, Clock, FileCheck2, FileText, Info, Wallet } from 'lucide-react';
 import { EnquiryForm } from '@/components/EnquiryForm';
 import { SafeNextImage } from '@/components/ui';
-import { apiGet, assetUrl, formatBDT, VISA_TYPE_LABELS } from '@/lib/api';
+import { assetUrl, formatBDT, VISA_TYPE_LABELS } from '@/lib/api';
+import { serverApiGet, serverMetadataGet } from '@/lib/server-api';
 import type { VisaService } from '@/lib/types';
 
 export const revalidate = 60;
@@ -22,7 +23,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const item = await apiGet<VisaService>(`/api/public/visa/${encodeURIComponent(slug)}`, 60);
+  const item = await serverMetadataGet<VisaService>(`/api/public/visa/${encodeURIComponent(slug)}`, 60);
   if (!item) return { title: 'Visa Service Not Found' };
   const title = getDisplayTitle(item);
   return {
@@ -42,7 +43,7 @@ export default async function VisaDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const item = await apiGet<VisaService>(`/api/public/visa/${encodeURIComponent(slug)}`, 60);
+  const item = await serverApiGet<VisaService>(`/api/public/visa/${encodeURIComponent(slug)}`, 60);
   if (!item) notFound();
 
   const title = getDisplayTitle(item);

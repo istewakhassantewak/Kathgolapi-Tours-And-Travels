@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, Briefcase, GraduationCap, Landmark, Plane } from 'lucide-react';
 import { EmptyState, SafeNextImage, SectionTitle } from '@/components/ui';
-import { apiGet, formatBDT, SERVICE_TYPE_LABELS } from '@/lib/api';
+import { formatBDT, SERVICE_TYPE_LABELS } from '@/lib/api';
+import { serverApiGet } from '@/lib/server-api';
 import type { ServiceItem, ServiceType } from '@/lib/types';
 
 export const revalidate = 60;
@@ -28,7 +29,7 @@ function ServiceTypeIcon({ type }: { type: ServiceType }) {
 }
 
 export default async function ServicesPage() {
-  const res = await apiGet<{ items: ServiceItem[] }>('/api/public/services', 60);
+  const res = await serverApiGet<{ items: ServiceItem[] }>('/api/public/services', 60);
   const services = (Array.isArray(res?.items) ? res.items : []).filter(
     (s) => s.type !== 'student-visa' && s.slug !== 'student-visa'
   );
