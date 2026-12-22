@@ -1,10 +1,43 @@
+import { env } from '../config/env.js';
 import { getFirebaseAuth } from '../config/firebase.js';
-import { User } from '../models/index.js';
+import { AdminSession, User } from '../models/index.js';
+import {
+  evaluateSessionValidity,
+  extractAdminSessionToken,
+  getAdminCookieName,
+  isAdminOrOwnerRole,
+  isPasswordResetAfterSession,
+  isReauthRecent,
+  serializeAdminCookie,
+  SESSION_ACTIVITY_TOUCH_MS,
+  sha256Hex,
+  verifyCsrfHeader,
+  verifyOriginStrict,
+  WRITE_METHODS,
+} from '../utils/adminAuth.js';
 
 function extractBearer(req) {
   const header = req.headers.authorization;
   if (!header || !header.startsWith('Bearer ')) return '';
   return header.slice('Bearer '.length).trim();
+}
+
+export function getAdminCookieSettings() {
+  const isLocalDevCookie = !env.isProd && env.isLocalAdminOrigin;
+  return {
+    name: getAdminCookieName({ isProd: env.isProd, isLocalAdminOrigin: env.isLocalAdminOrigin }),
+    secure: !isLocalDevCookie,
+  };
+}
+
+export function clearAdminCookieHeader(res) {
+  const { name, secure } = getAdminCookieSettings();
+  res.setHeader('Set-Cookie', serializeAdminCookie(name, '', { secure, clear: true }));
+}
+
+export function setAdminCookieHeader(res, rawSessionId) {
+  const { name, secure } = getAdminCookieSettings();
+  res.setHeader('Set-Cookie', serializeAdminCookie(name, rawSessionId, { secure, clear: false }));
 }
 
 const EMAIL_CONFLICT_MESSAGE =
@@ -99,16 +132,130 @@ export async function requireAuth(req, res, next) {
   }
 }
 
-export async function requireAdmin(req, res, next) {
-  await requireAuth(req, res, () => {
-    if (!req.user?.emailVerified) {
-      res.status(403).json({ error: 'Please verify your email address before accessing the admin panel.' });
-      return;
-    }
-    if (req.user.role !== 'admin') {
-      res.status(403).json({ error: 'Admin access is required for this action.' });
-      return;
-    }
-    next();
+export function requireAdminOrigin(req, res, next) {
+  if (!verifyOriginStrict(req.headers.origin, env.adminOrigin)) {
+    res.status(403).json({ error: 'Request origin is not permitted.' });
+    return;
+  }
+  next();
+}
+
+export async function revokeUserAdminSessions(firebaseUid) {
+  if (!firebaseUid) return;
+  await AdminSession.deleteMany({ firebaseUid });
+  try {
+    const auth = getFirebaseAuth();
+    await auth.revokeRefreshTokens(firebaseUid);
+  } catch {
+    // Continue even if Firebase revocation fails transiently
+  }
+}
+
+export async function requireAdminSession(req, res, next) {
+  // Admin routes strictly reject Bearer tokens and require the HttpOnly session cookie.
+  const rawToken = extractAdminSessionToken(req.headers.cookie, {
+    isProd: env.isProd,
+    isLocalAdminOrigin: env.isLocalAdminOrigin,
   });
+
+  if (!rawToken) {
+    res.status(401).json({ error: 'Please sign in to the admin panel.' });
+    return;
+  }
+
+  try {
+    const tokenHash = sha256Hex(rawToken);
+    const session = await AdminSession.findOne({ tokenHash });
+    const nowMs = Date.now();
+    const validity = evaluateSessionValidity(session, nowMs);
+    if (!validity.ok) {
+      if (session) {
+        await AdminSession.deleteOne({ _id: session._id });
+      }
+      clearAdminCookieHeader(res);
+      res.status(401).json({ error: 'Your admin session expired. Please sign in again.' });
+      return;
+    }
+
+    const user = await User.findOne({ firebaseUid: session.firebaseUid });
+    if (!user || !isAdminOrOwnerRole(user.role) || user.disabled) {
+      await AdminSession.deleteMany({ firebaseUid: session.firebaseUid });
+      clearAdminCookieHeader(res);
+      res.status(403).json({ error: 'Admin access is not allowed for this account.' });
+      return;
+    }
+
+    // Re-check Firebase disabled state & tokensValidAfterTime (detects password resets/revocations)
+    const auth = getFirebaseAuth();
+    let fbUser;
+    try {
+      fbUser = await auth.getUser(user.firebaseUid);
+    } catch {
+      await AdminSession.deleteOne({ _id: session._id });
+      clearAdminCookieHeader(res);
+      res.status(401).json({ error: 'Your session could not be verified. Please sign in again.' });
+      return;
+    }
+
+    if (fbUser.disabled) {
+      await AdminSession.deleteMany({ firebaseUid: user.firebaseUid });
+      clearAdminCookieHeader(res);
+      res.status(403).json({ error: 'This account has been disabled.' });
+      return;
+    }
+
+    if (isPasswordResetAfterSession(fbUser.tokensValidAfterTime, session.createdAt)) {
+      await AdminSession.deleteOne({ _id: session._id });
+      clearAdminCookieHeader(res);
+      res.status(401).json({ error: 'Your password was changed. Please sign in again.' });
+      return;
+    }
+
+    if (WRITE_METHODS.has(req.method)) {
+      if (!verifyOriginStrict(req.headers.origin, env.adminOrigin)) {
+        res.status(403).json({ error: 'Request origin is not permitted.' });
+        return;
+      }
+      if (!verifyCsrfHeader(req.headers['x-csrf-token'], session.csrfToken)) {
+        res.status(403).json({ error: 'Security check failed. Please refresh and try again.' });
+        return;
+      }
+    }
+
+    // Refresh idle activity timestamp (throttled to reduce unnecessary writes)
+    if (nowMs - new Date(session.lastActivityAt).getTime() >= SESSION_ACTIVITY_TOUCH_MS) {
+      session.lastActivityAt = new Date(nowMs);
+      if (session.role !== user.role) session.role = user.role;
+      await session.save();
+    }
+
+    req.user = user;
+    req.adminSession = session;
+    next();
+  } catch {
+    res.status(401).json({ error: 'Could not verify your admin session. Please sign in again.' });
+  }
+}
+
+export async function requireAdmin(req, res, next) {
+  return requireAdminSession(req, res, next);
+}
+
+export function requireOwner(req, res, next) {
+  if (!req.user || req.user.role !== 'owner') {
+    res.status(403).json({ error: 'Only the owner can perform this action.' });
+    return;
+  }
+  next();
+}
+
+export function requireRecentReauth(req, res, next) {
+  if (!req.adminSession || !isReauthRecent(req.adminSession.reauthAt)) {
+    res.status(403).json({
+      error: 'Please enter your password again to continue.',
+      code: 'REAUTH_REQUIRED',
+    });
+    return;
+  }
+  next();
 }

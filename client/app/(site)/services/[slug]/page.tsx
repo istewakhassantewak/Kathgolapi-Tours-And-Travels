@@ -10,11 +10,10 @@ import {
   GraduationCap,
   Landmark,
   Plane,
-  Wallet,
 } from 'lucide-react';
 import { EnquiryForm } from '@/components/EnquiryForm';
 import { SafeNextImage } from '@/components/ui';
-import { assetUrl, formatBDT, sanitizeDisplayHtml, SERVICE_TYPE_LABELS, SITE_URL } from '@/lib/api';
+import { assetUrl, sanitizeDisplayHtml, SERVICE_TYPE_LABELS, SITE_URL } from '@/lib/api';
 import { buildBreadcrumbJsonLd, buildPageMetadata, safeJsonLd } from '@/lib/seo';
 import { serverApiGet, serverMetadataGet } from '@/lib/server-api';
 import type { ServiceItem, ServiceType } from '@/lib/types';
@@ -146,13 +145,6 @@ export default async function ServiceDetailPage({
                   {service.title}
                 </h1>
 
-                {typeof service.priceFrom === 'number' && service.priceFrom > 0 && (
-                  <p className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-[#2B6CB0] tabular-nums">
-                    <Wallet className="w-4 h-4" />
-                    Starting from {formatBDT(service.priceFrom)}
-                  </p>
-                )}
-
                 {service.summary && (
                   <p className="mt-4 text-base sm:text-[15px] text-[#0F172A] leading-relaxed">
                     {service.summary}
@@ -230,9 +222,6 @@ export default async function ServiceDetailPage({
                           </p>
                           <p className="mt-1 text-xs text-[#64748B]">
                             {route.scope === 'domestic' ? 'Domestic' : 'International'}
-                            {typeof route.fare === 'number' && route.fare > 0
-                              ? ` · From ${formatBDT(route.fare)}`
-                              : ''}
                           </p>
                         </div>
                         <Plane className="w-4 h-4 text-[#2B6CB0] group-hover:text-[#D81B60] shrink-0" />
@@ -271,9 +260,18 @@ export default async function ServiceDetailPage({
             </h2>
             <p className="text-xs text-[#64748B] mb-4">
               {isAirTicket
-                ? 'Enquiry only — our team will call or message you with the best available fare.'
+                ? 'Enquiry only — our team will call or message you with available options.'
                 : 'Share your details and our team will contact you shortly.'}
             </p>
+            {isAirTicket && (
+              <Link
+                href="/air-ticket"
+                className="mb-4 w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-[#E8F1FB] hover:bg-[#DCE9F8] text-[#12306B] text-xs font-semibold rounded-[10px] transition-colors"
+              >
+                Open Full Air Ticket Form
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            )}
             <EnquiryForm
               compact
               defaultServiceType={service.type}

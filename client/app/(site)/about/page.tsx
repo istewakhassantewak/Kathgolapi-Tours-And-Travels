@@ -26,7 +26,7 @@ export default async function AboutPage() {
         <SectionTitle
           eyebrow="About"
           title={settings.brandName || 'Kathgolapi Tours and Travels'}
-          subtitle="Clear pricing, thoughtful itineraries, and dependable support for every journey."
+          subtitle="Clear details, thoughtful itineraries, and dependable support for every journey."
         />
 
         <div className="bg-white rounded-[16px] p-5 sm:p-6 md:p-10 shadow-[0_4px_20px_rgba(18,48,107,0.08)] space-y-6">

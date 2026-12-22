@@ -48,11 +48,6 @@ export default async function DestinationsPage() {
                   </p>
                   <h2 className="mt-1 font-display text-lg font-bold text-[#12306B] group-hover:text-[#D81B60]">{dest.name}</h2>
                   {dest.tagline && <p className="mt-1.5 text-xs text-[#64748B] flex-1">{dest.tagline}</p>}
-                  {dest.startingPrice > 0 && (
-                    <p className="mt-3 pt-3 border-t border-slate-100 text-xs font-semibold text-[#12306B] tabular-nums">
-                      From ৳{Math.round(dest.startingPrice).toLocaleString('en-IN')}
-                    </p>
-                  )}
                 </div>
               </Link>
             ))}

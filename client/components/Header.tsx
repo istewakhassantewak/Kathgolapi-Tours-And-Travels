@@ -10,7 +10,7 @@ import type { NavCounts, SiteSettings } from '@/lib/types';
 
 export function Header({ settings }: { settings: SiteSettings; counts?: NavCounts }) {
   const pathname = usePathname();
-  const { user, isAdmin } = useAuth();
+  const { user } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
@@ -22,8 +22,20 @@ export function Header({ settings }: { settings: SiteSettings; counts?: NavCount
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [mobileOpen]);
 
-  const navItems = [
+  const desktopNavItems = [
     { label: 'Packages', href: '/packages' },
+    { label: 'Air Ticket', href: '/air-ticket' },
+    { label: 'Hotel Booking', href: '/hotel-booking' },
+    { label: 'Services', href: '/services' },
+    { label: 'Visa', href: '/visa' },
+    { label: 'Destinations', href: '/destinations' },
+    { label: 'Blog', href: '/blogs' },
+  ];
+
+  const mobileNavItems = [
+    { label: 'Packages', href: '/packages' },
+    { label: 'Air Ticket', href: '/air-ticket' },
+    { label: 'Hotel Booking', href: '/hotel-booking' },
     { label: 'Services', href: '/services' },
     { label: 'Visa Processing', href: '/visa' },
     { label: 'Destinations', href: '/destinations' },
@@ -51,8 +63,8 @@ export function Header({ settings }: { settings: SiteSettings; counts?: NavCount
           />
         </Link>
 
-        <nav className="hidden lg:flex items-center gap-3.5 xl:gap-6 min-w-0" aria-label="Main navigation">
-          {navItems.map((item) => {
+        <nav className="hidden lg:flex items-center gap-3 xl:gap-5 min-w-0" aria-label="Main navigation">
+          {desktopNavItems.map((item) => {
             const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
             return (
               <Link
@@ -72,11 +84,11 @@ export function Header({ settings }: { settings: SiteSettings; counts?: NavCount
 
         <div className="flex items-center gap-2 sm:gap-2.5 xl:gap-3 shrink-0">
           <Link
-            href={isAdmin ? '/admin' : user ? '/account' : '/login'}
+            href={user ? '/account' : '/login'}
             className="hidden sm:inline-flex items-center gap-1.5 min-h-[44px] text-sm font-medium text-[#12306B] hover:text-[#D81B60] px-2 xl:px-2.5 whitespace-nowrap"
           >
             <User className="w-4 h-4 shrink-0" />
-            <span>{isAdmin ? 'Admin' : user ? 'Account' : 'Sign In'}</span>
+            <span>{user ? 'Account' : 'Sign In'}</span>
           </Link>
           <Link
             href="/plan-trip"
@@ -99,7 +111,7 @@ export function Header({ settings }: { settings: SiteSettings; counts?: NavCount
       {mobileOpen && (
         <div className="lg:hidden border-t border-slate-100 bg-white pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] py-4 shadow-lg max-h-[calc(100dvh-72px)] overflow-y-auto pb-[max(1rem,env(safe-area-inset-bottom))]">
           <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
-            {navItems.map((item) => {
+            {mobileNavItems.map((item) => {
               const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
               return (
                 <Link
@@ -129,11 +141,11 @@ export function Header({ settings }: { settings: SiteSettings; counts?: NavCount
               Contact
             </Link>
             <Link
-              href={isAdmin ? '/admin' : user ? '/account' : '/login'}
+              href={user ? '/account' : '/login'}
               onClick={() => setMobileOpen(false)}
               className="min-h-[44px] flex items-center px-3 py-2.5 rounded-[10px] text-base font-medium text-[#2B6CB0] hover:bg-[#F5F8FC]"
             >
-              {isAdmin ? 'Admin Panel' : user ? 'My Account' : 'Sign In'}
+              {user ? 'My Account' : 'Sign In'}
             </Link>
             <Link
               href="/plan-trip"

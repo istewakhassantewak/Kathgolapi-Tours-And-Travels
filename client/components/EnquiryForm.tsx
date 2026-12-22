@@ -1,10 +1,28 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import { CheckCircle2, Loader2 } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { ArrowLeftRight, CheckCircle2, Loader2 } from 'lucide-react';
+import { AirportSelect } from '@/components/AirportSelect';
+import { CountrySelect } from '@/components/CountrySelect';
 import { useAuth } from '@/context/AuthContext';
 import { apiRequest, SERVICE_TYPE_LABELS } from '@/lib/api';
-import type { Airline, LeadDetails, LeadServiceType, VisaType } from '@/lib/types';
+import {
+  addDaysIso,
+  DOMESTIC_AIRPORTS,
+  extractAirportCode,
+  findAirportByInput,
+  formatAirportLabel,
+  getTodayDhakaIso,
+} from '@/lib/airports';
+import { DEFAULT_COUNTRY_CODE, getCountryByCode, getCountryName } from '@/lib/countries';
+import type {
+  Airline,
+  HotelCategory,
+  LeadDetails,
+  LeadServiceType,
+  TravelScope,
+} from '@/lib/types';
 import { getTurnstileConfig, TurnstileWidget } from './TurnstileWidget';
 
 interface EnquiryFormProps {
@@ -21,7 +39,6 @@ interface EnquiryFormProps {
 }
 
 export function EnquiryForm({
-  defaultDestination = '',
   defaultPackageTitle = '',
   defaultPackageSlug = '',
   defaultServiceType = 'tour',
@@ -32,29 +49,36 @@ export function EnquiryForm({
   source = 'website',
   compact = false,
 }: EnquiryFormProps) {
-  const { user, profile, getIdToken, pushToast } = useAuth();
-  const [fullName, setFullName] = useState(profile?.displayName || '');
-  const [email, setEmail] = useState(profile?.email || '');
-  const [phone, setPhone] = useState(profile?.phone || '');
-  const [serviceType, setServiceType] = useState<LeadServiceType>(defaultServiceType);
-  const [destination, setDestination] = useState(defaultDestination);
-  const [travelDate, setTravelDate] = useState('');
-  const [duration, setDuration] = useState('4-6 nights');
-  const [travelers, setTravelers] = useState(2);
-  const [budget, setBudget] = useState('');
-  const [message, setMessage] = useState('');
+  const { authReady, user, profile, getIdToken, refreshProfile, pushToast } = useAuth();
+  const todayIso = useMemo(() => getTodayDhakaIso(), []);
 
-  // Air ticket fields
-  const [airFrom, setAirFrom] = useState(defaultDetails?.from || '');
-  const [airTo, setAirTo] = useState(defaultDetails?.to || '');
+  const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [city, setCity] = useState('');
+  const [countryCode, setCountryCode] = useState(DEFAULT_COUNTRY_CODE);
+  const [serviceType, setServiceType] = useState<LeadServiceType>(defaultServiceType);
+
+  // Air ticket trip fields
+  const initialAirScope: TravelScope =
+    defaultDetails?.scope === 'domestic' ? 'domestic' : 'international';
+  const [airScope, setAirScope] = useState<TravelScope>(initialAirScope);
+  const [airFrom, setAirFrom] = useState(() => {
+    const matched = findAirportByInput(defaultDetails?.from, initialAirScope);
+    return matched ? formatAirportLabel(matched) : '';
+  });
+  const [airTo, setAirTo] = useState(() => {
+    const matched = findAirportByInput(defaultDetails?.to, initialAirScope);
+    return matched ? formatAirportLabel(matched) : '';
+  });
   const [tripType, setTripType] = useState<'one-way' | 'round-trip'>(
-    defaultDetails?.tripType || 'one-way'
+    defaultDetails?.tripType === 'round-trip' ? 'round-trip' : 'one-way'
   );
   const [departureDate, setDepartureDate] = useState(defaultDetails?.departureDate || '');
   const [returnDate, setReturnDate] = useState(defaultDetails?.returnDate || '');
-  const [adults, setAdults] = useState(defaultDetails?.adults ?? 1);
-  const [children, setChildren] = useState(defaultDetails?.children ?? 0);
-  const [infants, setInfants] = useState(defaultDetails?.infants ?? 0);
+  const [adults, setAdults] = useState(Math.max(1, defaultDetails?.adults ?? 1));
+  const [children, setChildren] = useState(Math.max(0, defaultDetails?.children ?? 0));
+  const [infants, setInfants] = useState(Math.max(0, defaultDetails?.infants ?? 0));
   const [cabinClass, setCabinClass] = useState<
     'economy' | 'premium-economy' | 'business' | 'first'
   >(defaultDetails?.cabinClass || 'economy');
@@ -62,31 +86,22 @@ export function EnquiryForm({
     defaultDetails?.preferredAirline || ''
   );
 
-  // Hajj / Umrah fields
-  const [travelMonth, setTravelMonth] = useState(defaultDetails?.travelMonth || '');
-  const [pilgrims, setPilgrims] = useState(defaultDetails?.pilgrims ?? 1);
-  const [hotelPreference, setHotelPreference] = useState(
-    defaultDetails?.hotelPreference || ''
-  );
-  const [roomSharing, setRoomSharing] = useState(defaultDetails?.roomSharing || '');
+  // Airline options filtered dynamically by tab (Domestic / International)
+  const [allAirlines, setAllAirlines] = useState<Airline[]>(airlines);
+  const [airlinesLoading, setAirlinesLoading] = useState(false);
 
-  // Student visa fields
-  const [preferredCountry, setPreferredCountry] = useState(
-    defaultDetails?.preferredCountry || ''
+  // Hotel booking trip fields
+  const [hotelScope, setHotelScope] = useState<TravelScope>(
+    defaultDetails?.scope === 'international' ? 'international' : 'domestic'
   );
-  const [lastEducation, setLastEducation] = useState(defaultDetails?.lastEducation || '');
-  const [passingYear, setPassingYear] = useState(defaultDetails?.passingYear || '');
-  const [englishTestScore, setEnglishTestScore] = useState(
-    defaultDetails?.englishTestScore || ''
-  );
-  const [intake, setIntake] = useState(defaultDetails?.intake || '');
-
-  // Visa processing fields (no passport numbers or file uploads)
-  const [visaCountry, setVisaCountry] = useState(defaultDetails?.destinationCountry || '');
-  const [visaType, setVisaType] = useState<VisaType>(defaultDetails?.visaType || 'student');
-  const [visaTravelDate, setVisaTravelDate] = useState(defaultDetails?.expectedTravelDate || '');
-  const [passportAvailable, setPassportAvailable] = useState<'yes' | 'no'>(
-    defaultDetails?.passportAvailable || 'yes'
+  const [hotelDestination, setHotelDestination] = useState(defaultDetails?.destination || '');
+  const [checkIn, setCheckIn] = useState(defaultDetails?.checkIn || '');
+  const [checkOut, setCheckOut] = useState(defaultDetails?.checkOut || '');
+  const [rooms, setRooms] = useState(Math.max(1, defaultDetails?.rooms ?? 1));
+  const [hotelAdults, setHotelAdults] = useState(Math.max(1, defaultDetails?.adults ?? 2));
+  const [hotelChildren, setHotelChildren] = useState(Math.max(0, defaultDetails?.children ?? 0));
+  const [hotelCategory, setHotelCategory] = useState<HotelCategory>(
+    defaultDetails?.hotelCategory || 'any'
   );
 
   const [honeypot, setHoneypot] = useState('');
@@ -94,151 +109,346 @@ export function EnquiryForm({
   const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [submittedName, setSubmittedName] = useState('');
   const [error, setError] = useState('');
   const { enabled: turnstileEnabled } = getTurnstileConfig();
 
-  // Keep prefilled route/date/passengers in sync when clicking a popular route link on the same page
+  const isAirTicket = serviceType === 'air-ticket';
+  const isHotel = serviceType === 'hotel';
+
   useEffect(() => {
     setServiceType(defaultServiceType);
   }, [defaultServiceType]);
 
   useEffect(() => {
-    if (defaultDetails?.from !== undefined) setAirFrom(defaultDetails.from || '');
-    if (defaultDetails?.to !== undefined) setAirTo(defaultDetails.to || '');
-    if (defaultDetails?.departureDate !== undefined) {
-      setDepartureDate(defaultDetails.departureDate || '');
+    if (airlines.length > 0) {
+      setAllAirlines(airlines);
     }
-    if (defaultDetails?.returnDate !== undefined) setReturnDate(defaultDetails.returnDate || '');
-    if (defaultDetails?.adults !== undefined) setAdults(Math.max(1, defaultDetails.adults));
-    if (defaultDetails?.children !== undefined) setChildren(Math.max(0, defaultDetails.children));
-    if (defaultDetails?.infants !== undefined) setInfants(Math.max(0, defaultDetails.infants));
-    if (defaultDetails?.preferredCountry !== undefined) {
-      setPreferredCountry(defaultDetails.preferredCountry || '');
+  }, [airlines]);
+
+  // Fetch published airlines for the active air-ticket tab
+  useEffect(() => {
+    if (!isAirTicket) return;
+    let active = true;
+    setAirlinesLoading(true);
+    apiRequest<{ items?: Airline[] }>(`/api/public/airlines?scope=${airScope}`)
+      .then((res) => {
+        if (!active) return;
+        if (Array.isArray(res?.items)) {
+          setAllAirlines(res.items);
+          setPreferredAirline((prev) =>
+            prev && !res.items!.some((a) => a.name === prev) ? '' : prev
+          );
+        }
+      })
+      .catch(() => {
+        // Keep existing server-passed airlines if request fails transiently
+      })
+      .finally(() => {
+        if (active) setAirlinesLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [airScope, isAirTicket]);
+
+  // Sync defaults when query params change
+  useEffect(() => {
+    if (isAirTicket) {
+      const nextScope: TravelScope =
+        defaultDetails?.scope === 'domestic' ? 'domestic' : 'international';
+      setAirScope(nextScope);
+      if (defaultDetails?.from !== undefined) {
+        const matched = findAirportByInput(defaultDetails.from, nextScope);
+        setAirFrom(matched ? formatAirportLabel(matched) : '');
+      }
+      if (defaultDetails?.to !== undefined) {
+        const matched = findAirportByInput(defaultDetails.to, nextScope);
+        setAirTo(matched ? formatAirportLabel(matched) : '');
+      }
+      if (defaultDetails?.tripType) setTripType(defaultDetails.tripType);
+      if (defaultDetails?.departureDate !== undefined) {
+        setDepartureDate(defaultDetails.departureDate || '');
+      }
+      if (defaultDetails?.returnDate !== undefined) setReturnDate(defaultDetails.returnDate || '');
+      if (defaultDetails?.adults !== undefined) setAdults(Math.max(1, defaultDetails.adults));
+      if (defaultDetails?.children !== undefined) setChildren(Math.max(0, defaultDetails.children));
+      if (defaultDetails?.infants !== undefined) setInfants(Math.max(0, defaultDetails.infants));
+      if (defaultDetails?.cabinClass) setCabinClass(defaultDetails.cabinClass);
     }
-    if (defaultDetails?.travelMonth !== undefined) {
-      setTravelMonth(defaultDetails.travelMonth || '');
+    if (isHotel) {
+      if (defaultDetails?.scope) setHotelScope(defaultDetails.scope);
+      if (defaultDetails?.destination !== undefined) {
+        setHotelDestination(defaultDetails.destination || '');
+      }
+      if (defaultDetails?.checkIn !== undefined) setCheckIn(defaultDetails.checkIn || '');
+      if (defaultDetails?.checkOut !== undefined) setCheckOut(defaultDetails.checkOut || '');
+      if (defaultDetails?.rooms !== undefined) setRooms(Math.max(1, defaultDetails.rooms));
+      if (defaultDetails?.adults !== undefined) setHotelAdults(Math.max(1, defaultDetails.adults));
+      if (defaultDetails?.children !== undefined) {
+        setHotelChildren(Math.max(0, defaultDetails.children));
+      }
+      if (defaultDetails?.hotelCategory) setHotelCategory(defaultDetails.hotelCategory);
     }
-    if (defaultDetails?.pilgrims !== undefined) setPilgrims(Math.max(1, defaultDetails.pilgrims));
   }, [
+    isAirTicket,
+    isHotel,
+    defaultDetails?.scope,
     defaultDetails?.from,
     defaultDetails?.to,
+    defaultDetails?.tripType,
     defaultDetails?.departureDate,
     defaultDetails?.returnDate,
     defaultDetails?.adults,
     defaultDetails?.children,
     defaultDetails?.infants,
-    defaultDetails?.preferredCountry,
-    defaultDetails?.travelMonth,
-    defaultDetails?.pilgrims,
+    defaultDetails?.cabinClass,
+    defaultDetails?.destination,
+    defaultDetails?.checkIn,
+    defaultDetails?.checkOut,
+    defaultDetails?.rooms,
+    defaultDetails?.hotelCategory,
   ]);
 
-  const isAirTicket = serviceType === 'air-ticket';
-  const isHajjOrUmrah = serviceType === 'hajj' || serviceType === 'umrah';
-  const isVisa = serviceType === 'visa';
-  const isStudentVisa = serviceType === 'student-visa';
-  const isTour = serviceType === 'tour';
+  const scopedAirlines = useMemo(() => {
+    return allAirlines.filter((a) => {
+      if (!a.published) return false;
+      if (!a.scope || a.scope === 'both') return true;
+      return a.scope === airScope;
+    });
+  }, [airScope, allAirlines]);
+
+  const handleAirScopeChange = (nextScope: TravelScope) => {
+    if (nextScope === airScope) return;
+    setError('');
+    setAirScope(nextScope);
+    // Keep airport values only if they exist in the newly selected scope list
+    const validFrom = findAirportByInput(airFrom, nextScope);
+    const validTo = findAirportByInput(airTo, nextScope);
+    setAirFrom(validFrom ? formatAirportLabel(validFrom) : '');
+    setAirTo(validTo ? formatAirportLabel(validTo) : '');
+    setPreferredAirline('');
+  };
+
+  const handleSwapAirports = () => {
+    const prevFrom = airFrom;
+    setAirFrom(airTo);
+    setAirTo(prevFrom);
+  };
+
+  const isSignedIn = Boolean(authReady && user && profile);
+  const hasProfileName = Boolean(isSignedIn && (profile?.displayName || '').trim().length >= 2);
+  const hasProfileCity = Boolean(isSignedIn && (profile?.city || '').trim().length >= 2);
+  const hasProfileCountry = Boolean(
+    isSignedIn && profile?.countryCode && getCountryByCode(profile.countryCode)
+  );
+  const hasProfilePhone = Boolean(isSignedIn && (profile?.phone || '').trim().length > 0);
+  const hasProfileEmail = Boolean(isSignedIn && (profile?.email || '').trim().length > 0);
+  const hasProfileContact = Boolean(hasProfilePhone || hasProfileEmail);
+  const profileComplete = Boolean(
+    isSignedIn && hasProfileName && hasProfileCity && hasProfileCountry && hasProfileContact
+  );
+
+  const contactSummary = (() => {
+    if (!profile) return '';
+    const parts: string[] = [];
+    if (profile.phone?.trim()) parts.push(profile.phone.trim());
+    if (profile.email?.trim()) parts.push(profile.email.trim());
+    return parts.join(' or ');
+  })();
+
+  const fromCode = extractAirportCode(airFrom);
+  const toCode = extractAirportCode(airTo);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
 
-    if (fullName.trim().length < 2) {
-      setError('Please enter your full name.');
-      return;
-    }
-    if (phone.trim().length < 6) {
-      setError('Please enter your phone number.');
-      return;
-    }
-    const cleanEmail = email.trim();
-    if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-      setError('Please enter a valid email address or leave it blank.');
-      return;
-    }
+    const payload: Record<string, unknown> = {
+      serviceType,
+      serviceTitle: defaultServiceTitle,
+      serviceSlug: defaultServiceSlug,
+      packageTitle: defaultPackageTitle,
+      packageSlug: defaultPackageSlug,
+      source,
+      honeypot,
+      captchaToken,
+    };
 
-    let details: Record<string, unknown> = {};
-    let totalTravelers = Number(travelers) || 1;
-    let effectiveTravelDate = travelDate;
-    let effectiveDestination = destination.trim();
+    if (!isSignedIn) {
+      const cleanName = fullName.trim();
+      const cleanPhone = phone.trim();
+      const cleanEmail = email.trim();
+      const cleanCity = city.trim();
 
-    if (isAirTicket) {
-      if (airFrom.trim().length < 2) {
-        setError('Please enter the departure city or airport.');
+      if (cleanName.length < 2 || cleanName.length > 120) {
+        setError('Please enter your full name (2 to 120 characters).');
         return;
       }
-      if (airTo.trim().length < 2) {
-        setError('Please enter the destination city or airport.');
+      if (!cleanPhone && !cleanEmail) {
+        setError('Please enter a phone number or an email address.');
+        return;
+      }
+      if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+        setError('Please enter a valid email address.');
+        return;
+      }
+      if (cleanCity.length < 2 || cleanCity.length > 80) {
+        setError('Please enter your city (2 to 80 characters).');
+        return;
+      }
+      if (!getCountryByCode(countryCode)) {
+        setError('Please select a country.');
+        return;
+      }
+
+      payload.fullName = cleanName;
+      payload.phone = cleanPhone;
+      payload.email = cleanEmail;
+      payload.city = cleanCity;
+      payload.countryCode = countryCode;
+    } else if (!profileComplete) {
+      if (!hasProfileName) {
+        const cleanName = fullName.trim();
+        if (cleanName.length < 2 || cleanName.length > 120) {
+          setError('Please enter your full name (2 to 120 characters).');
+          return;
+        }
+        payload.fullName = cleanName;
+      }
+      if (!hasProfileContact) {
+        const cleanPhone = phone.trim();
+        const cleanEmail = email.trim();
+        if (!cleanPhone && !cleanEmail) {
+          setError('Please enter a phone number or an email address.');
+          return;
+        }
+        if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+          setError('Please enter a valid email address.');
+          return;
+        }
+        if (cleanPhone) payload.phone = cleanPhone;
+        if (cleanEmail) payload.email = cleanEmail;
+      }
+      if (!hasProfileCity) {
+        const cleanCity = city.trim();
+        if (cleanCity.length < 2 || cleanCity.length > 80) {
+          setError('Please enter your city (2 to 80 characters).');
+          return;
+        }
+        payload.city = cleanCity;
+      }
+      if (!hasProfileCountry) {
+        if (!getCountryByCode(countryCode)) {
+          setError('Please select a country.');
+          return;
+        }
+        payload.countryCode = countryCode;
+      }
+    }
+
+    if (isAirTicket) {
+      const fromAirport = findAirportByInput(airFrom, airScope);
+      const toAirport = findAirportByInput(airTo, airScope);
+      const numAdults = Math.max(1, Math.round(Number(adults) || 1));
+      const numChildren = Math.max(0, Math.round(Number(children) || 0));
+      const numInfants = Math.max(0, Math.round(Number(infants) || 0));
+
+      if (!fromAirport) {
+        setError(
+          airScope === 'domestic'
+            ? 'Please select a Bangladesh departure airport.'
+            : 'Please select a departure airport from the list.'
+        );
+        return;
+      }
+      if (!toAirport) {
+        setError(
+          airScope === 'domestic'
+            ? 'Please select a Bangladesh destination airport.'
+            : 'Please select a destination airport from the list.'
+        );
+        return;
+      }
+      if (fromAirport.code === toAirport.code) {
+        setError('Departure and destination airports must be different.');
         return;
       }
       if (!departureDate) {
         setError('Please select your departure date.');
         return;
       }
-      if (tripType === 'round-trip' && !returnDate) {
-        setError('Please select your return date for a round-trip request.');
+      if (departureDate < todayIso) {
+        setError('Departure date cannot be in the past.');
         return;
       }
-      const ad = Math.max(1, Number(adults) || 1);
-      const ch = Math.max(0, Number(children) || 0);
-      const inf = Math.max(0, Number(infants) || 0);
-      details = {
-        from: airFrom.trim(),
-        to: airTo.trim(),
+      if (tripType === 'round-trip') {
+        if (!returnDate) {
+          setError('Please select your return date for a round-trip request.');
+          return;
+        }
+        if (returnDate < todayIso) {
+          setError('Return date cannot be in the past.');
+          return;
+        }
+        if (returnDate < departureDate) {
+          setError('Return date cannot be before departure date.');
+          return;
+        }
+      }
+      if (numInfants > numAdults) {
+        setError('Infants cannot be more than adults.');
+        return;
+      }
+
+      payload.details = {
+        scope: airScope,
+        from: formatAirportLabel(fromAirport),
+        to: formatAirportLabel(toAirport),
         tripType,
         departureDate,
         returnDate: tripType === 'round-trip' ? returnDate : '',
-        adults: ad,
-        children: ch,
-        infants: inf,
+        adults: numAdults,
+        children: numChildren,
+        infants: numInfants,
         cabinClass,
         preferredAirline: preferredAirline.trim(),
       };
-      totalTravelers = Math.min(200, ad + ch + inf);
-      effectiveTravelDate = departureDate;
-      effectiveDestination = `${airFrom.trim()} → ${airTo.trim()}`;
-    } else if (isHajjOrUmrah) {
-      if (travelMonth.trim().length < 2) {
-        setError('Please enter your preferred travel month.');
+    }
+
+    if (isHotel) {
+      const cleanDest = hotelDestination.trim();
+      if (cleanDest.length < 2 || cleanDest.length > 120) {
+        setError('Please enter a city or destination (2 to 120 characters).');
         return;
       }
-      const pCount = Math.max(1, Number(pilgrims) || 1);
-      details = {
-        travelMonth: travelMonth.trim(),
-        pilgrims: pCount,
-        hotelPreference: hotelPreference.trim(),
-        roomSharing: roomSharing.trim(),
-      };
-      totalTravelers = Math.min(200, pCount);
-      effectiveTravelDate = travelMonth.trim();
-      effectiveDestination = effectiveDestination || (serviceType === 'hajj' ? 'Makkah & Madinah (Hajj)' : 'Makkah & Madinah (Umrah)');
-    } else if (isVisa) {
-      if (visaCountry.trim().length < 2) {
-        setError('Please enter your destination country.');
+      if (!checkIn) {
+        setError('Please select your check-in date.');
         return;
       }
-      details = {
-        destinationCountry: visaCountry.trim(),
-        visaType,
-        expectedTravelDate: visaTravelDate,
-        passportAvailable,
-      };
-      totalTravelers = 1;
-      effectiveTravelDate = visaTravelDate;
-      effectiveDestination = visaCountry.trim();
-    } else if (isStudentVisa) {
-      if (preferredCountry.trim().length < 2) {
-        setError('Please enter your preferred study country.');
+      if (checkIn < todayIso) {
+        setError('Check-in date cannot be in the past.');
         return;
       }
-      details = {
-        preferredCountry: preferredCountry.trim(),
-        lastEducation: lastEducation.trim(),
-        passingYear: passingYear.trim(),
-        englishTestScore: englishTestScore.trim(),
-        intake: intake.trim(),
+      if (!checkOut) {
+        setError('Please select your check-out date.');
+        return;
+      }
+      if (checkOut <= checkIn) {
+        setError('Check-out date must be after check-in date.');
+        return;
+      }
+
+      payload.details = {
+        scope: hotelScope,
+        destination: cleanDest,
+        checkIn,
+        checkOut,
+        rooms: Math.max(1, Math.min(50, Math.round(Number(rooms) || 1))),
+        adults: Math.max(1, Math.min(99, Math.round(Number(hotelAdults) || 1))),
+        children: Math.max(0, Math.min(99, Math.round(Number(hotelChildren) || 0))),
+        hotelCategory,
       };
-      totalTravelers = 1;
-      effectiveDestination = preferredCountry.trim();
     }
 
     if (turnstileEnabled && !captchaToken) {
@@ -249,33 +459,18 @@ export function EnquiryForm({
     setSubmitting(true);
     try {
       const token = user ? await getIdToken(false) : null;
-      await apiRequest(
+      const res = await apiRequest<{ ok: boolean; profileUpdated?: boolean }>(
         '/api/public/leads',
         {
           method: 'POST',
-          body: JSON.stringify({
-            fullName: fullName.trim(),
-            email: cleanEmail,
-            phone: phone.trim(),
-            serviceType,
-            serviceTitle: defaultServiceTitle,
-            serviceSlug: defaultServiceSlug,
-            destination: effectiveDestination,
-            packageTitle: defaultPackageTitle,
-            packageSlug: defaultPackageSlug,
-            travelDate: effectiveTravelDate,
-            duration: isTour ? duration : '',
-            travelers: totalTravelers,
-            budget: isTour ? budget.trim() : '',
-            details,
-            message: message.trim(),
-            source,
-            honeypot,
-            captchaToken,
-          }),
+          body: JSON.stringify(payload),
         },
         token
       );
+      if (res?.profileUpdated) {
+        void refreshProfile();
+      }
+      setSubmittedName(hasProfileName ? profile?.displayName || '' : fullName.trim());
       setSubmitted(true);
       setCaptchaToken('');
       setTurnstileResetKey((k) => k + 1);
@@ -297,14 +492,12 @@ export function EnquiryForm({
         <CheckCircle2 className="w-10 h-10 text-[#16A34A] mx-auto mb-3" />
         <h3 className="font-display text-lg font-bold text-[#12306B]">Request Sent</h3>
         <p className="mt-2 text-sm text-[#64748B]">
-          Thank you, {fullName}. Our team received your {SERVICE_TYPE_LABELS[serviceType]?.toLowerCase() || 'travel'} request and will contact you soon.
+          Thank you{submittedName ? `, ${submittedName}` : ''}. Our team received your{' '}
+          {SERVICE_TYPE_LABELS[serviceType]?.toLowerCase() || 'travel'} enquiry and will contact you soon.
         </p>
         <button
           type="button"
-          onClick={() => {
-            setSubmitted(false);
-            setMessage('');
-          }}
+          onClick={() => setSubmitted(false)}
           className="mt-4 text-sm font-semibold text-[#2B6CB0] hover:text-[#D81B60]"
         >
           Send another enquiry
@@ -316,7 +509,7 @@ export function EnquiryForm({
   const inputClass =
     'w-full min-w-0 min-h-[44px] px-3.5 py-2.5 text-base sm:text-sm text-[#0F172A] bg-white border border-slate-200 rounded-[10px] focus:outline-none focus:ring-2 focus:ring-[#2B6CB0]/30 focus:border-[#2B6CB0]';
   const gridClass = compact ? 'space-y-3.5' : 'grid grid-cols-1 sm:grid-cols-2 gap-4';
-  const airlineListId = `airlines-list-${source}`;
+  const minCheckOutIso = checkIn ? addDaysIso(checkIn, 1) : addDaysIso(todayIso, 1);
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
@@ -339,91 +532,51 @@ export function EnquiryForm({
         </div>
       )}
 
-      {defaultServiceTitle && (
+      {defaultServiceTitle && !isAirTicket && !isHotel && (
         <div className="bg-[#E8F1FB] text-[#12306B] text-xs font-medium rounded-[10px] px-3.5 py-2.5">
           Selected Service: <span className="font-semibold">{defaultServiceTitle}</span>
         </div>
       )}
 
-      {!defaultServiceSlug && !defaultPackageSlug && (
-        <div>
-          <label className="block text-xs font-semibold text-[#12306B] mb-1.5" htmlFor={`enq-type-${source}`}>
-            What do you need help with?
-          </label>
-          <select
-            id={`enq-type-${source}`}
-            value={serviceType}
-            onChange={(e) => setServiceType(e.target.value as LeadServiceType)}
-            className={inputClass}
-          >
-            <option value="tour">Tour Package / Custom Trip</option>
-            <option value="air-ticket">Air Ticket Request</option>
-            <option value="hajj">Hajj Enquiry</option>
-            <option value="umrah">Umrah Enquiry</option>
-            <option value="visa">Visa Processing</option>
-            <option value="other">Other Service</option>
-          </select>
-        </div>
-      )}
-
-      <div className={gridClass}>
-        <div>
-          <label className="block text-xs font-semibold text-[#12306B] mb-1.5" htmlFor={`enq-name-${source}`}>
-            Full Name *
-          </label>
-          <input
-            id={`enq-name-${source}`}
-            type="text"
-            required
-            value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
-            placeholder="Your full name"
-            className={inputClass}
-          />
-        </div>
-        <div>
-          <label className="block text-xs font-semibold text-[#12306B] mb-1.5" htmlFor={`enq-phone-${source}`}>
-            Phone / WhatsApp *
-          </label>
-          <input
-            id={`enq-phone-${source}`}
-            type="tel"
-            required
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            placeholder="Your phone number"
-            className={inputClass}
-          />
-        </div>
-        <div className={compact ? '' : 'sm:col-span-2'}>
-          <label className="block text-xs font-semibold text-[#12306B] mb-1.5" htmlFor={`enq-email-${source}`}>
-            Email Address (optional)
-          </label>
-          <input
-            id={`enq-email-${source}`}
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="name@example.com (optional)"
-            className={inputClass}
-          />
-        </div>
-      </div>
-
-      {/* Air Ticket fields */}
+      {/* Air Ticket Trip Details */}
       {isAirTicket && (
-        <div className="bg-[#F5F8FC] border border-slate-200/80 rounded-[12px] p-4 space-y-3.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs font-bold text-[#12306B]">Flight Request Details</p>
-            <div className="inline-flex p-0.5 bg-white border border-slate-200 rounded-[8px]">
+        <div className="bg-[#F5F8FC] border border-slate-200/80 rounded-[12px] p-4 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <div
+              className="inline-flex p-1 bg-white border border-slate-200 rounded-[10px]"
+              role="tablist"
+              aria-label="Flight type"
+            >
+              {(['domestic', 'international'] as const).map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  role="tab"
+                  aria-selected={airScope === tab}
+                  onClick={() => handleAirScopeChange(tab)}
+                  className={`min-h-[38px] px-3.5 py-1.5 text-xs font-semibold rounded-[8px] transition-colors ${
+                    airScope === tab
+                      ? 'bg-[#12306B] text-white'
+                      : 'text-[#64748B] hover:text-[#12306B]'
+                  }`}
+                >
+                  {tab === 'domestic' ? 'Domestic' : 'International'}
+                </button>
+              ))}
+            </div>
+
+            <div className="inline-flex p-1 bg-white border border-slate-200 rounded-[10px]">
               {(['one-way', 'round-trip'] as const).map((mode) => (
                 <button
                   key={mode}
                   type="button"
-                  onClick={() => setTripType(mode)}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-[6px] transition-colors ${
+                  onClick={() => {
+                    setTripType(mode);
+                    if (mode === 'one-way') setReturnDate('');
+                  }}
+                  className={`min-h-[38px] px-3 py-1.5 text-xs font-semibold rounded-[8px] transition-colors ${
                     tripType === mode
-                      ? 'bg-[#12306B] text-white'
+                      ? 'bg-[#D81B60] text-white'
                       : 'text-[#64748B] hover:text-[#12306B]'
                   }`}
                 >
@@ -433,57 +586,130 @@ export function EnquiryForm({
             </div>
           </div>
 
-          <div className={gridClass}>
-            <div>
-              <label className="block text-xs font-semibold text-[#12306B] mb-1.5" htmlFor={`enq-air-from-${source}`}>
+          <div className={compact ? 'space-y-3' : 'grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] gap-2.5 items-end'}>
+            <div className="min-w-0">
+              <label
+                className="block text-xs font-semibold text-[#12306B] mb-1.5"
+                htmlFor={`enq-air-from-${source}`}
+              >
                 From *
               </label>
-              <input
-                id={`enq-air-from-${source}`}
-                type="text"
-                required
-                value={airFrom}
-                onChange={(e) => setAirFrom(e.target.value)}
-                placeholder="e.g., Dhaka (DAC)"
-                className={inputClass}
-              />
+              {airScope === 'domestic' ? (
+                <select
+                  id={`enq-air-from-${source}`}
+                  required
+                  value={airFrom}
+                  onChange={(e) => setAirFrom(e.target.value)}
+                  className={inputClass}
+                >
+                  <option value="">Select departure airport</option>
+                  {DOMESTIC_AIRPORTS.filter((a) => !toCode || a.code !== toCode).map((airport) => {
+                    const label = formatAirportLabel(airport);
+                    return (
+                      <option key={airport.code} value={label}>
+                        {label} — {airport.name}
+                      </option>
+                    );
+                  })}
+                </select>
+              ) : (
+                <AirportSelect
+                  id={`enq-air-from-${source}`}
+                  value={airFrom}
+                  onChange={setAirFrom}
+                  excludeCode={toCode}
+                  placeholder="Search departure airport"
+                  required
+                />
+              )}
             </div>
-            <div>
-              <label className="block text-xs font-semibold text-[#12306B] mb-1.5" htmlFor={`enq-air-to-${source}`}>
+
+            {!compact && (
+              <button
+                type="button"
+                onClick={handleSwapAirports}
+                aria-label="Swap departure and destination"
+                className="hidden sm:inline-flex items-center justify-center w-11 h-11 rounded-[10px] bg-white border border-slate-200 text-[#2B6CB0] hover:bg-[#E8F1FB] hover:text-[#12306B] shrink-0"
+              >
+                <ArrowLeftRight className="w-4 h-4" />
+              </button>
+            )}
+
+            <div className="min-w-0">
+              <label
+                className="block text-xs font-semibold text-[#12306B] mb-1.5"
+                htmlFor={`enq-air-to-${source}`}
+              >
                 To *
               </label>
-              <input
-                id={`enq-air-to-${source}`}
-                type="text"
-                required
-                value={airTo}
-                onChange={(e) => setAirTo(e.target.value)}
-                placeholder="e.g., Kuala Lumpur (KUL)"
-                className={inputClass}
-              />
+              {airScope === 'domestic' ? (
+                <select
+                  id={`enq-air-to-${source}`}
+                  required
+                  value={airTo}
+                  onChange={(e) => setAirTo(e.target.value)}
+                  className={inputClass}
+                >
+                  <option value="">Select destination airport</option>
+                  {DOMESTIC_AIRPORTS.filter((a) => !fromCode || a.code !== fromCode).map((airport) => {
+                    const label = formatAirportLabel(airport);
+                    return (
+                      <option key={airport.code} value={label}>
+                        {label} — {airport.name}
+                      </option>
+                    );
+                  })}
+                </select>
+              ) : (
+                <AirportSelect
+                  id={`enq-air-to-${source}`}
+                  value={airTo}
+                  onChange={setAirTo}
+                  excludeCode={fromCode}
+                  placeholder="Search destination airport"
+                  required
+                />
+              )}
             </div>
+          </div>
+
+          <div className={gridClass}>
             <div>
-              <label className="block text-xs font-semibold text-[#12306B] mb-1.5" htmlFor={`enq-air-dep-${source}`}>
+              <label
+                className="block text-xs font-semibold text-[#12306B] mb-1.5"
+                htmlFor={`enq-air-dep-${source}`}
+              >
                 Departure Date *
               </label>
               <input
                 id={`enq-air-dep-${source}`}
                 type="date"
                 required
+                min={todayIso}
                 value={departureDate}
-                onChange={(e) => setDepartureDate(e.target.value)}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  setDepartureDate(next);
+                  if (returnDate && next && returnDate < next) {
+                    setReturnDate(next);
+                  }
+                }}
                 className={inputClass}
               />
             </div>
             {tripType === 'round-trip' && (
               <div>
-                <label className="block text-xs font-semibold text-[#12306B] mb-1.5" htmlFor={`enq-air-ret-${source}`}>
+                <label
+                  className="block text-xs font-semibold text-[#12306B] mb-1.5"
+                  htmlFor={`enq-air-ret-${source}`}
+                >
                   Return Date *
                 </label>
                 <input
                   id={`enq-air-ret-${source}`}
                   type="date"
                   required
+                  min={departureDate && departureDate >= todayIso ? departureDate : todayIso}
                   value={returnDate}
                   onChange={(e) => setReturnDate(e.target.value)}
                   className={inputClass}
@@ -494,8 +720,11 @@ export function EnquiryForm({
 
           <div className="grid grid-cols-3 gap-2.5">
             <div>
-              <label className="block text-xs font-semibold text-[#12306B] mb-1.5" htmlFor={`enq-air-ad-${source}`}>
-                Adults
+              <label
+                className="block text-xs font-semibold text-[#12306B] mb-1.5"
+                htmlFor={`enq-air-ad-${source}`}
+              >
+                Adults *
               </label>
               <input
                 id={`enq-air-ad-${source}`}
@@ -503,12 +732,19 @@ export function EnquiryForm({
                 min={1}
                 max={99}
                 value={adults}
-                onChange={(e) => setAdults(Math.max(1, Number(e.target.value) || 1))}
+                onChange={(e) => {
+                  const nextAdults = Math.max(1, Math.min(99, Number(e.target.value) || 1));
+                  setAdults(nextAdults);
+                  if (infants > nextAdults) setInfants(nextAdults);
+                }}
                 className={`${inputClass} tabular-nums px-2.5`}
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#12306B] mb-1.5" htmlFor={`enq-air-ch-${source}`}>
+              <label
+                className="block text-xs font-semibold text-[#12306B] mb-1.5"
+                htmlFor={`enq-air-ch-${source}`}
+              >
                 Children
               </label>
               <input
@@ -517,21 +753,26 @@ export function EnquiryForm({
                 min={0}
                 max={99}
                 value={children}
-                onChange={(e) => setChildren(Math.max(0, Number(e.target.value) || 0))}
+                onChange={(e) => setChildren(Math.max(0, Math.min(99, Number(e.target.value) || 0)))}
                 className={`${inputClass} tabular-nums px-2.5`}
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#12306B] mb-1.5" htmlFor={`enq-air-inf-${source}`}>
+              <label
+                className="block text-xs font-semibold text-[#12306B] mb-1.5"
+                htmlFor={`enq-air-inf-${source}`}
+              >
                 Infants
               </label>
               <input
                 id={`enq-air-inf-${source}`}
                 type="number"
                 min={0}
-                max={99}
+                max={adults}
                 value={infants}
-                onChange={(e) => setInfants(Math.max(0, Number(e.target.value) || 0))}
+                onChange={(e) =>
+                  setInfants(Math.max(0, Math.min(adults, Number(e.target.value) || 0)))
+                }
                 className={`${inputClass} tabular-nums px-2.5`}
               />
             </div>
@@ -539,7 +780,10 @@ export function EnquiryForm({
 
           <div className={gridClass}>
             <div>
-              <label className="block text-xs font-semibold text-[#12306B] mb-1.5" htmlFor={`enq-air-cabin-${source}`}>
+              <label
+                className="block text-xs font-semibold text-[#12306B] mb-1.5"
+                htmlFor={`enq-air-cabin-${source}`}
+              >
                 Cabin Class
               </label>
               <select
@@ -559,343 +803,352 @@ export function EnquiryForm({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#12306B] mb-1.5" htmlFor={`enq-air-line-${source}`}>
-                Preferred Airline (optional)
+              <label
+                className="block text-xs font-semibold text-[#12306B] mb-1.5"
+                htmlFor={`enq-air-line-${source}`}
+              >
+                Preferred Airline
               </label>
-              <input
+              <select
                 id={`enq-air-line-${source}`}
-                type="text"
-                list={airlines.length > 0 ? airlineListId : undefined}
                 value={preferredAirline}
                 onChange={(e) => setPreferredAirline(e.target.value)}
-                placeholder="Any airline"
-                className={inputClass}
-              />
-              {airlines.length > 0 && (
-                <datalist id={airlineListId}>
-                  {airlines.map((a) => (
-                    <option key={a._id} value={a.name} />
-                  ))}
-                </datalist>
-              )}
-            </div>
-          </div>
-          <p className="text-[11px] text-[#64748B]">
-            This is a ticket enquiry only. Our desk will confirm live seat availability and best fare.
-          </p>
-        </div>
-      )}
-
-      {/* Hajj / Umrah fields */}
-      {isHajjOrUmrah && (
-        <div className="bg-[#F5F8FC] border border-slate-200/80 rounded-[12px] p-4 space-y-3.5">
-          <p className="text-xs font-bold text-[#12306B]">
-            {serviceType === 'hajj' ? 'Hajj Preferences' : 'Umrah Preferences'}
-          </p>
-          <div className={gridClass}>
-            <div>
-              <label className="block text-xs font-semibold text-[#12306B] mb-1.5" htmlFor={`enq-hu-month-${source}`}>
-                Preferred Travel Month *
-              </label>
-              <input
-                id={`enq-hu-month-${source}`}
-                type="text"
-                required
-                value={travelMonth}
-                onChange={(e) => setTravelMonth(e.target.value)}
-                placeholder="e.g., Ramadan 2027 / March"
-                className={inputClass}
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-[#12306B] mb-1.5" htmlFor={`enq-hu-pilgrims-${source}`}>
-                Number of Pilgrims
-              </label>
-              <input
-                id={`enq-hu-pilgrims-${source}`}
-                type="number"
-                min={1}
-                max={200}
-                value={pilgrims}
-                onChange={(e) => setPilgrims(Math.max(1, Number(e.target.value) || 1))}
-                className={`${inputClass} tabular-nums`}
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-[#12306B] mb-1.5" htmlFor={`enq-hu-hotel-${source}`}>
-                Hotel Preference
-              </label>
-              <select
-                id={`enq-hu-hotel-${source}`}
-                value={hotelPreference}
-                onChange={(e) => setHotelPreference(e.target.value)}
+                disabled={airlinesLoading}
                 className={inputClass}
               >
-                <option value="">Any category</option>
-                <option value="Economy / Standard">Economy / Standard</option>
-                <option value="3 Star">3 Star</option>
-                <option value="4 Star">4 Star</option>
-                <option value="5 Star (Near Haram)">5 Star (Near Haram)</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-[#12306B] mb-1.5" htmlFor={`enq-hu-room-${source}`}>
-                Room Sharing
-              </label>
-              <select
-                id={`enq-hu-room-${source}`}
-                value={roomSharing}
-                onChange={(e) => setRoomSharing(e.target.value)}
-                className={inputClass}
-              >
-                <option value="">Select room type</option>
-                <option value="Quad (4 person)">Quad (4 person)</option>
-                <option value="Triple (3 person)">Triple (3 person)</option>
-                <option value="Double / Twin">Double / Twin</option>
-                <option value="Single">Single</option>
-              </select>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Visa Processing fields (no passport numbers or file uploads) */}
-      {isVisa && (
-        <div className="bg-[#F5F8FC] border border-slate-200/80 rounded-[12px] p-4 space-y-3.5">
-          <p className="text-xs font-bold text-[#12306B]">Visa Enquiry Details</p>
-          <div className={gridClass}>
-            <div>
-              <label className="block text-xs font-semibold text-[#12306B] mb-1.5" htmlFor={`enq-visa-country-${source}`}>
-                Destination Country *
-              </label>
-              <input
-                id={`enq-visa-country-${source}`}
-                type="text"
-                required
-                value={visaCountry}
-                onChange={(e) => setVisaCountry(e.target.value)}
-                placeholder="e.g., Malaysia, UK, Canada"
-                className={inputClass}
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-[#12306B] mb-1.5" htmlFor={`enq-visa-type-${source}`}>
-                Visa Type
-              </label>
-              <select
-                id={`enq-visa-type-${source}`}
-                value={visaType}
-                onChange={(e) => setVisaType(e.target.value as VisaType)}
-                className={inputClass}
-              >
-                <option value="tourist">Tourist</option>
-                <option value="business">Business</option>
-                <option value="student">Student</option>
-                <option value="work">Work</option>
-                <option value="medical">Medical</option>
-                <option value="umrah">Umrah</option>
-                <option value="other">Other</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-[#12306B] mb-1.5" htmlFor={`enq-visa-date-${source}`}>
-                Expected Travel Date
-              </label>
-              <input
-                id={`enq-visa-date-${source}`}
-                type="date"
-                value={visaTravelDate}
-                onChange={(e) => setVisaTravelDate(e.target.value)}
-                className={inputClass}
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-[#12306B] mb-1.5" htmlFor={`enq-visa-passport-${source}`}>
-                Passport Available?
-              </label>
-              <select
-                id={`enq-visa-passport-${source}`}
-                value={passportAvailable}
-                onChange={(e) => setPassportAvailable(e.target.value === 'no' ? 'no' : 'yes')}
-                className={inputClass}
-              >
-                <option value="yes">Yes</option>
-                <option value="no">No</option>
+                <option value="">Any airline</option>
+                {scopedAirlines.map((airline) => (
+                  <option key={airline._id} value={airline.name}>
+                    {airline.name}
+                  </option>
+                ))}
               </select>
             </div>
           </div>
           <p className="text-[11px] text-[#64748B]">
-            Visa approval depends on the embassy or authority and is not guaranteed. Please do not enter passport numbers here.
+            This is a ticket enquiry only. Our team will confirm seat availability and options.
           </p>
         </div>
       )}
 
-      {/* Student Visa fields */}
-      {isStudentVisa && (
-        <div className="bg-[#F5F8FC] border border-slate-200/80 rounded-[12px] p-4 space-y-3.5">
-          <p className="text-xs font-bold text-[#12306B]">Study Abroad Profile</p>
-          <div className={gridClass}>
-            <div>
-              <label className="block text-xs font-semibold text-[#12306B] mb-1.5" htmlFor={`enq-sv-country-${source}`}>
-                Preferred Country *
-              </label>
-              <input
-                id={`enq-sv-country-${source}`}
-                type="text"
-                required
-                value={preferredCountry}
-                onChange={(e) => setPreferredCountry(e.target.value)}
-                placeholder="e.g., UK, Canada, Malaysia"
-                className={inputClass}
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-[#12306B] mb-1.5" htmlFor={`enq-sv-edu-${source}`}>
-                Last Education
-              </label>
-              <input
-                id={`enq-sv-edu-${source}`}
-                type="text"
-                value={lastEducation}
-                onChange={(e) => setLastEducation(e.target.value)}
-                placeholder="e.g., HSC / Bachelor's"
-                className={inputClass}
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-[#12306B] mb-1.5" htmlFor={`enq-sv-year-${source}`}>
-                Passing Year
-              </label>
-              <input
-                id={`enq-sv-year-${source}`}
-                type="text"
-                value={passingYear}
-                onChange={(e) => setPassingYear(e.target.value)}
-                placeholder="e.g., 2025"
-                className={inputClass}
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-[#12306B] mb-1.5" htmlFor={`enq-sv-eng-${source}`}>
-                English Test Score
-              </label>
-              <input
-                id={`enq-sv-eng-${source}`}
-                type="text"
-                value={englishTestScore}
-                onChange={(e) => setEnglishTestScore(e.target.value)}
-                placeholder="e.g., IELTS 6.5 / Not taken yet"
-                className={inputClass}
-              />
-            </div>
-            <div className={compact ? '' : 'sm:col-span-2'}>
-              <label className="block text-xs font-semibold text-[#12306B] mb-1.5" htmlFor={`enq-sv-intake-${source}`}>
-                Preferred Intake
-              </label>
-              <input
-                id={`enq-sv-intake-${source}`}
-                type="text"
-                value={intake}
-                onChange={(e) => setIntake(e.target.value)}
-                placeholder="e.g., September 2027"
-                className={inputClass}
-              />
+      {/* Hotel Booking Trip Details */}
+      {isHotel && (
+        <div className="bg-[#F5F8FC] border border-slate-200/80 rounded-[12px] p-4 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <p className="text-xs font-bold text-[#12306B]">Hotel Request Details</p>
+            <div
+              className="inline-flex p-1 bg-white border border-slate-200 rounded-[10px]"
+              role="tablist"
+              aria-label="Hotel location type"
+            >
+              {(['domestic', 'international'] as const).map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  role="tab"
+                  aria-selected={hotelScope === tab}
+                  onClick={() => setHotelScope(tab)}
+                  className={`min-h-[38px] px-3.5 py-1.5 text-xs font-semibold rounded-[8px] transition-colors ${
+                    hotelScope === tab
+                      ? 'bg-[#12306B] text-white'
+                      : 'text-[#64748B] hover:text-[#12306B]'
+                  }`}
+                >
+                  {tab === 'domestic' ? 'Domestic' : 'International'}
+                </button>
+              ))}
             </div>
           </div>
-        </div>
-      )}
 
-      {/* Standard Tour / Other fields */}
-      {(isTour || serviceType === 'other') && (
-        <div className={gridClass}>
           <div>
-            <label className="block text-xs font-semibold text-[#12306B] mb-1.5" htmlFor={`enq-dest-${source}`}>
-              Destination
+            <label
+              className="block text-xs font-semibold text-[#12306B] mb-1.5"
+              htmlFor={`enq-hotel-dest-${source}`}
+            >
+              City or Destination *
             </label>
             <input
-              id={`enq-dest-${source}`}
+              id={`enq-hotel-dest-${source}`}
               type="text"
-              value={destination}
-              onChange={(e) => setDestination(e.target.value)}
-              placeholder="Where would you like to visit?"
+              required
+              minLength={2}
+              maxLength={120}
+              value={hotelDestination}
+              onChange={(e) => setHotelDestination(e.target.value)}
+              placeholder={
+                hotelScope === 'domestic'
+                  ? "e.g., Cox's Bazar, Sylhet, Sajek"
+                  : 'e.g., Dubai, Bangkok, Kuala Lumpur'
+              }
               className={inputClass}
             />
           </div>
-          <div>
-            <label className="block text-xs font-semibold text-[#12306B] mb-1.5" htmlFor={`enq-trav-${source}`}>
-              Travelers
-            </label>
-            <input
-              id={`enq-trav-${source}`}
-              type="number"
-              min={1}
-              max={200}
-              value={travelers}
-              onChange={(e) => setTravelers(Number(e.target.value) || 1)}
-              className={`${inputClass} tabular-nums`}
-            />
+
+          <div className={gridClass}>
+            <div>
+              <label
+                className="block text-xs font-semibold text-[#12306B] mb-1.5"
+                htmlFor={`enq-hotel-in-${source}`}
+              >
+                Check-in Date *
+              </label>
+              <input
+                id={`enq-hotel-in-${source}`}
+                type="date"
+                required
+                min={todayIso}
+                value={checkIn}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  setCheckIn(next);
+                  if (next && checkOut && checkOut <= next) {
+                    setCheckOut(addDaysIso(next, 1));
+                  }
+                }}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label
+                className="block text-xs font-semibold text-[#12306B] mb-1.5"
+                htmlFor={`enq-hotel-out-${source}`}
+              >
+                Check-out Date *
+              </label>
+              <input
+                id={`enq-hotel-out-${source}`}
+                type="date"
+                required
+                min={minCheckOutIso}
+                value={checkOut}
+                onChange={(e) => setCheckOut(e.target.value)}
+                className={inputClass}
+              />
+            </div>
           </div>
-          {!compact && isTour && (
-            <>
-              <div>
-                <label className="block text-xs font-semibold text-[#12306B] mb-1.5" htmlFor={`enq-date-${source}`}>
-                  Preferred Travel Date
-                </label>
-                <input
-                  id={`enq-date-${source}`}
-                  type="date"
-                  value={travelDate}
-                  onChange={(e) => setTravelDate(e.target.value)}
-                  className={inputClass}
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-[#12306B] mb-1.5" htmlFor={`enq-dur-${source}`}>
-                  Duration
-                </label>
-                <select
-                  id={`enq-dur-${source}`}
-                  value={duration}
-                  onChange={(e) => setDuration(e.target.value)}
-                  className={inputClass}
-                >
-                  <option value="1-3 nights">1–3 nights</option>
-                  <option value="4-6 nights">4–6 nights</option>
-                  <option value="7-9 nights">7–9 nights</option>
-                  <option value="10+ nights">10+ nights</option>
-                </select>
-              </div>
-              <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold text-[#12306B] mb-1.5" htmlFor={`enq-budget-${source}`}>
-                  Budget per person in ৳ (optional)
-                </label>
-                <input
-                  id={`enq-budget-${source}`}
-                  type="text"
-                  value={budget}
-                  onChange={(e) => setBudget(e.target.value)}
-                  placeholder="e.g., ৳25,000"
-                  className={inputClass}
-                />
-              </div>
-            </>
-          )}
+
+          <div className="grid grid-cols-3 gap-2.5">
+            <div>
+              <label
+                className="block text-xs font-semibold text-[#12306B] mb-1.5"
+                htmlFor={`enq-hotel-rooms-${source}`}
+              >
+                Rooms *
+              </label>
+              <input
+                id={`enq-hotel-rooms-${source}`}
+                type="number"
+                min={1}
+                max={50}
+                value={rooms}
+                onChange={(e) => setRooms(Math.max(1, Math.min(50, Number(e.target.value) || 1)))}
+                className={`${inputClass} tabular-nums px-2.5`}
+              />
+            </div>
+            <div>
+              <label
+                className="block text-xs font-semibold text-[#12306B] mb-1.5"
+                htmlFor={`enq-hotel-ad-${source}`}
+              >
+                Adults *
+              </label>
+              <input
+                id={`enq-hotel-ad-${source}`}
+                type="number"
+                min={1}
+                max={99}
+                value={hotelAdults}
+                onChange={(e) =>
+                  setHotelAdults(Math.max(1, Math.min(99, Number(e.target.value) || 1)))
+                }
+                className={`${inputClass} tabular-nums px-2.5`}
+              />
+            </div>
+            <div>
+              <label
+                className="block text-xs font-semibold text-[#12306B] mb-1.5"
+                htmlFor={`enq-hotel-ch-${source}`}
+              >
+                Children
+              </label>
+              <input
+                id={`enq-hotel-ch-${source}`}
+                type="number"
+                min={0}
+                max={99}
+                value={hotelChildren}
+                onChange={(e) =>
+                  setHotelChildren(Math.max(0, Math.min(99, Number(e.target.value) || 0)))
+                }
+                className={`${inputClass} tabular-nums px-2.5`}
+              />
+            </div>
+          </div>
+
+          <div>
+            <label
+              className="block text-xs font-semibold text-[#12306B] mb-1.5"
+              htmlFor={`enq-hotel-cat-${source}`}
+            >
+              Preferred Hotel Category
+            </label>
+            <select
+              id={`enq-hotel-cat-${source}`}
+              value={hotelCategory}
+              onChange={(e) => setHotelCategory(e.target.value as HotelCategory)}
+              className={inputClass}
+            >
+              <option value="any">Any</option>
+              <option value="3-star">3 Star</option>
+              <option value="4-star">4 Star</option>
+              <option value="5-star">5 Star</option>
+            </select>
+          </div>
+          <p className="text-[11px] text-[#64748B]">
+            This is a hotel enquiry only. Our team will share available hotel options shortly.
+          </p>
         </div>
       )}
 
-      <div>
-        <label className="block text-xs font-semibold text-[#12306B] mb-1.5" htmlFor={`enq-msg-${source}`}>
-          Additional Message (optional)
-        </label>
-        <textarea
-          id={`enq-msg-${source}`}
-          rows={compact ? 3 : 4}
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          placeholder="Share any special requests or questions"
-          className={inputClass}
-        />
-      </div>
+      {/* Shared Stage 1 Customer Details Block */}
+      {!authReady && user && (
+        <div className="flex items-center gap-2 text-xs text-[#64748B] py-2">
+          <Loader2 className="w-4 h-4 animate-spin" /> Loading your profile...
+        </div>
+      )}
+
+      {profileComplete && profile ? (
+        <div className="bg-[#F5F8FC] border border-slate-200 rounded-[12px] p-4 space-y-2 text-sm">
+          <p className="text-[#0F172A] leading-relaxed">
+            We will contact you at{' '}
+            <span className="font-semibold text-[#12306B] break-all">{contactSummary}</span>.
+          </p>
+          <p className="text-xs text-[#64748B]">
+            {profile.displayName} · {profile.city},{' '}
+            {profile.country || getCountryName(profile.countryCode)}
+          </p>
+          <Link
+            href="/account"
+            className="inline-block text-xs font-semibold text-[#2B6CB0] hover:text-[#D81B60] underline underline-offset-2"
+          >
+            Edit profile
+          </Link>
+        </div>
+      ) : (
+        <div className="space-y-3.5">
+          {isSignedIn && (
+            <p className="text-xs text-[#64748B] bg-[#F5F8FC] border border-slate-200 rounded-[10px] px-3.5 py-2.5">
+              Please add the missing details below once. We will save them to your profile.
+            </p>
+          )}
+
+          <div className={gridClass}>
+            {(!isSignedIn || !hasProfileName) && (
+              <div className={compact ? '' : 'sm:col-span-2'}>
+                <label
+                  className="block text-xs font-semibold text-[#12306B] mb-1.5"
+                  htmlFor={`enq-name-${source}`}
+                >
+                  Full Name *
+                </label>
+                <input
+                  id={`enq-name-${source}`}
+                  type="text"
+                  required
+                  minLength={2}
+                  maxLength={120}
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="Your full name"
+                  className={inputClass}
+                />
+              </div>
+            )}
+
+            {(!isSignedIn || !hasProfileContact) && (
+              <>
+                <div>
+                  <label
+                    className="block text-xs font-semibold text-[#12306B] mb-1.5"
+                    htmlFor={`enq-phone-${source}`}
+                  >
+                    Phone
+                  </label>
+                  <input
+                    id={`enq-phone-${source}`}
+                    type="tel"
+                    maxLength={40}
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="e.g., 01600412502"
+                    className={inputClass}
+                  />
+                </div>
+                <div>
+                  <label
+                    className="block text-xs font-semibold text-[#12306B] mb-1.5"
+                    htmlFor={`enq-email-${source}`}
+                  >
+                    Email
+                  </label>
+                  <input
+                    id={`enq-email-${source}`}
+                    type="email"
+                    maxLength={180}
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="name@example.com"
+                    className={inputClass}
+                  />
+                </div>
+                <p
+                  className={`${compact ? '' : 'sm:col-span-2'} -mt-1.5 text-[11px] text-[#64748B]`}
+                >
+                  Please enter a phone number, an email address, or both.
+                </p>
+              </>
+            )}
+
+            {(!isSignedIn || !hasProfileCity) && (
+              <div>
+                <label
+                  className="block text-xs font-semibold text-[#12306B] mb-1.5"
+                  htmlFor={`enq-city-${source}`}
+                >
+                  City *
+                </label>
+                <input
+                  id={`enq-city-${source}`}
+                  type="text"
+                  required
+                  minLength={2}
+                  maxLength={80}
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  placeholder="e.g., Dhaka"
+                  className={inputClass}
+                />
+              </div>
+            )}
+
+            {(!isSignedIn || !hasProfileCountry) && (
+              <div>
+                <label
+                  className="block text-xs font-semibold text-[#12306B] mb-1.5"
+                  htmlFor={`enq-country-${source}`}
+                >
+                  Country *
+                </label>
+                <CountrySelect
+                  id={`enq-country-${source}`}
+                  value={countryCode}
+                  onChange={setCountryCode}
+                />
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       <TurnstileWidget onToken={setCaptchaToken} resetKey={turnstileResetKey} />
 

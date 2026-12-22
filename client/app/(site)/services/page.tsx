@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, Briefcase, GraduationCap, Landmark, Plane } from 'lucide-react';
 import { EmptyState, SafeNextImage, SectionTitle } from '@/components/ui';
-import { formatBDT, SERVICE_TYPE_LABELS } from '@/lib/api';
+import { SERVICE_TYPE_LABELS } from '@/lib/api';
 import { buildPageMetadata } from '@/lib/seo';
 import { serverApiGet } from '@/lib/server-api';
 import type { ServiceItem, ServiceType } from '@/lib/types';
@@ -96,16 +96,7 @@ export default async function ServicesPage() {
                   )}
 
                   <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
-                    {typeof service.priceFrom === 'number' && service.priceFrom > 0 ? (
-                      <div>
-                        <p className="text-[11px] text-[#64748B]">Starting from</p>
-                        <p className="font-display text-lg font-bold text-[#12306B] tabular-nums">
-                          {formatBDT(service.priceFrom)}
-                        </p>
-                      </div>
-                    ) : (
-                      <span className="text-xs font-medium text-[#64748B]">Custom quote</span>
-                    )}
+                    <span className="text-xs font-medium text-[#64748B]">Ask for details</span>
                     <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#D81B60] whitespace-nowrap">
                       View Details
                       <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />

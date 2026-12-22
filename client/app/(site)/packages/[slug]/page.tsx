@@ -1,12 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Check, Clock, Globe2, MapPin, ShieldCheck, Star, Tag, Wallet, X } from 'lucide-react';
+import { Check, Clock, Globe2, MapPin, ShieldCheck, Star, Tag, X } from 'lucide-react';
 import { EnquiryForm } from '@/components/EnquiryForm';
 import { SafeNextImage } from '@/components/ui';
 import {
   assetUrl,
-  formatBDT,
   formatNumber,
   getPackageDestinationLabel,
   PACKAGE_TYPE_LABELS,
@@ -58,16 +57,6 @@ export default async function PackageDetailPage({
         url: `${SITE_URL}/packages/${pkg.slug}`,
         ...(pkg.coverImage?.url ? { image: [assetUrl(pkg.coverImage.url)] } : {}),
         provider: { '@id': `${SITE_URL}/#organization` },
-        ...(pkg.priceFrom > 0
-          ? {
-              offers: {
-                '@type': 'Offer',
-                price: pkg.priceFrom,
-                priceCurrency: 'BDT',
-                url: `${SITE_URL}/packages/${pkg.slug}`,
-              },
-            }
-          : {}),
       },
       buildBreadcrumbJsonLd([
         { name: 'Home', path: '/' },
@@ -140,15 +129,6 @@ export default async function PackageDetailPage({
                         <dt className="text-[11px] font-medium text-[#64748B]">Trip Length</dt>
                         <dd className="font-semibold text-[#0F172A] tabular-nums">
                           {pkg.days} Days / {pkg.nights} Nights
-                        </dd>
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-2.5">
-                      <Wallet className="w-4 h-4 text-[#2B6CB0] mt-0.5 shrink-0" />
-                      <div>
-                        <dt className="text-[11px] font-medium text-[#64748B]">Starting Price</dt>
-                        <dd className="font-semibold text-[#0F172A] tabular-nums">
-                          {formatBDT(pkg.priceFrom)} / person
                         </dd>
                       </div>
                     </div>
@@ -266,10 +246,8 @@ export default async function PackageDetailPage({
 
           <aside className="lg:col-span-4 min-w-0 lg:sticky lg:top-24 bg-white rounded-[16px] shadow-[0_4px_20px_rgba(18,48,107,0.1)] p-5 sm:p-6">
             <div className="pb-4 mb-5 border-b border-slate-100">
-              <p className="text-xs text-[#64748B]">Starting from (per person)</p>
-              <p className="font-display text-3xl font-bold text-[#12306B] tabular-nums">
-                {formatBDT(pkg.priceFrom)}
-              </p>
+              <p className="font-display text-lg font-bold text-[#12306B]">Send enquiry</p>
+              <p className="mt-1 text-xs text-[#64748B]">Ask for details about this trip.</p>
             </div>
             <h2 className="font-display text-base font-bold text-[#12306B] mb-4">Ask About This Trip</h2>
             <EnquiryForm

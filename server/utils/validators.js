@@ -1,4 +1,24 @@
 import { z } from 'zod';
+import { findAirportByInput } from './airports.js';
+import { DEFAULT_COUNTRY_CODE, isValidCountryCode } from './countries.js';
+import { normalizePhoneNumber } from './phone.js';
+
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+function isValidIsoDate(value) {
+  if (!ISO_DATE_RE.test(value)) return false;
+  const [y, m, d] = value.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
+function getTodayDhakaIso() {
+  try {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka' }).format(new Date());
+  } catch {
+    return new Date().toISOString().slice(0, 10);
+  }
+}
 
 const safeUrl = z
   .string()
@@ -60,8 +80,6 @@ export const packageSchema = z
     operatorName: z.string().trim().max(120).default(''),
     days: z.number().int().min(1).max(60),
     nights: z.number().int().min(0).max(60),
-    priceFrom: z.number().min(0).max(10000000),
-    currency: z.string().trim().max(8).optional().transform(() => 'BDT'),
     rating: z.number().min(0).max(5).default(0),
     reviewCount: z.number().int().min(0).max(1000000).default(0),
     coverImage: imageAssetSchema.default({ url: '', publicId: '' }),
@@ -87,7 +105,6 @@ export const destinationSchema = z
     image: imageAssetSchema.default({ url: '', publicId: '' }),
     bestMonths: z.array(z.string().trim().max(20)).max(12).default([]),
     highlights: z.array(z.string().trim().max(160)).max(24).default([]),
-    startingPrice: z.number().min(0).max(10000000).default(0),
     published: z.boolean().default(false),
     featured: z.boolean().default(false),
   })
@@ -157,11 +174,6 @@ export const bannerSchema = z
   })
   .strict();
 
-const optionalPriceSchema = z
-  .union([z.number().min(0).max(10000000), z.null(), z.literal('')])
-  .optional()
-  .transform((v) => (v === '' || v === undefined ? null : v));
-
 export const serviceSchema = z
   .object({
     title: z.string().trim().min(2).max(140),
@@ -172,7 +184,6 @@ export const serviceSchema = z
     features: z.array(z.string().trim().max(220)).max(40).default([]),
     requiredDocuments: z.array(z.string().trim().max(220)).max(40).default([]),
     coverImage: imageAssetSchema.default({ url: '', publicId: '' }),
-    priceFrom: optionalPriceSchema,
     sortOrder: z.number().int().min(0).max(1000).default(0),
     published: z.boolean().default(false),
     featured: z.boolean().default(false),
@@ -189,7 +200,6 @@ export const visaServiceSchema = z
     summary: z.string().trim().max(1000).default(''),
     requiredDocuments: z.array(z.string().trim().max(220)).max(40).default([]),
     processingTime: z.string().trim().max(160).default(''),
-    fee: optionalPriceSchema,
     notes: z.string().trim().max(2000).default(''),
     image: imageAssetSchema.default({ url: '', publicId: '' }),
     sortOrder: z.number().int().min(0).max(1000).default(0),
@@ -204,7 +214,6 @@ export const popularRouteSchema = z
     to: z.string().trim().min(2).max(100),
     slug: slugSchema,
     scope: z.enum(['domestic', 'international']).default('international'),
-    fare: optionalPriceSchema,
     sortOrder: z.number().int().min(0).max(1000).default(0),
     published: z.boolean().default(false),
   })
@@ -214,6 +223,7 @@ export const airlineSchema = z
   .object({
     name: z.string().trim().min(2).max(120),
     slug: slugSchema,
+    scope: z.enum(['domestic', 'international', 'both']).default('both'),
     logo: imageAssetSchema.default({ url: '', publicId: '' }),
     sortOrder: z.number().int().min(0).max(1000).default(0),
     published: z.boolean().default(false),
@@ -268,24 +278,149 @@ export const statSchema = z
 
 export const airTicketDetailsSchema = z
   .object({
-    from: z.string().trim().min(2, 'Departure city/airport is required.').max(100),
-    to: z.string().trim().min(2, 'Destination city/airport is required.').max(100),
+    scope: z.enum(['domestic', 'international']).default('international'),
+    from: z.string().trim().min(2, 'Departure airport is required.').max(120),
+    to: z.string().trim().min(2, 'Destination airport is required.').max(120),
     tripType: z.enum(['one-way', 'round-trip']).default('one-way'),
     departureDate: z.string().trim().min(1, 'Departure date is required.').max(40),
     returnDate: z.string().trim().max(40).default(''),
-    adults: z.number().int().min(1).max(99).default(1),
+    adults: z.number().int().min(1, 'At least 1 adult is required.').max(99).default(1),
     children: z.number().int().min(0).max(99).default(0),
     infants: z.number().int().min(0).max(99).default(0),
     cabinClass: z.enum(['economy', 'premium-economy', 'business', 'first']).default('economy'),
-    preferredAirline: z.string().trim().max(100).default(''),
+    preferredAirline: z.string().trim().max(120).default(''),
   })
   .strict()
   .superRefine((val, ctx) => {
-    if (val.tripType === 'round-trip' && !val.returnDate) {
+    const today = getTodayDhakaIso();
+    const fromAirport = findAirportByInput(val.from, val.scope);
+    const toAirport = findAirportByInput(val.to, val.scope);
+
+    if (!fromAirport) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        path: ['returnDate'],
-        message: 'Return date is required for round-trip requests.',
+        path: ['from'],
+        message:
+          val.scope === 'domestic'
+            ? 'Please select a valid Bangladesh departure airport.'
+            : 'Please select a valid departure airport from the list.',
+      });
+    }
+    if (!toAirport) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['to'],
+        message:
+          val.scope === 'domestic'
+            ? 'Please select a valid Bangladesh destination airport.'
+            : 'Please select a valid destination airport from the list.',
+      });
+    }
+    if (fromAirport && toAirport && fromAirport.code === toAirport.code) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['to'],
+        message: 'Departure and destination airports must be different.',
+      });
+    }
+
+    if (!isValidIsoDate(val.departureDate)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['departureDate'],
+        message: 'Please select a valid departure date.',
+      });
+    } else if (val.departureDate < today) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['departureDate'],
+        message: 'Departure date cannot be in the past.',
+      });
+    }
+
+    if (val.tripType === 'round-trip') {
+      if (!val.returnDate) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['returnDate'],
+          message: 'Return date is required for round-trip requests.',
+        });
+      } else if (!isValidIsoDate(val.returnDate)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['returnDate'],
+          message: 'Please select a valid return date.',
+        });
+      } else if (val.returnDate < today) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['returnDate'],
+          message: 'Return date cannot be in the past.',
+        });
+      } else if (isValidIsoDate(val.departureDate) && val.returnDate < val.departureDate) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['returnDate'],
+          message: 'Return date cannot be before departure date.',
+        });
+      }
+    }
+
+    if (val.infants > val.adults) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['infants'],
+        message: 'Infants cannot be more than adults.',
+      });
+    }
+  });
+
+export const hotelDetailsSchema = z
+  .object({
+    scope: z.enum(['domestic', 'international']).default('domestic'),
+    destination: z.string().trim().min(2, 'Please enter a city or destination.').max(120),
+    checkIn: z.string().trim().min(1, 'Check-in date is required.').max(40),
+    checkOut: z.string().trim().min(1, 'Check-out date is required.').max(40),
+    rooms: z.number().int().min(1, 'At least 1 room is required.').max(50).default(1),
+    adults: z.number().int().min(1, 'At least 1 adult is required.').max(99).default(2),
+    children: z.number().int().min(0).max(99).default(0),
+    hotelCategory: z.enum(['any', '3-star', '4-star', '5-star']).default('any'),
+  })
+  .strict()
+  .superRefine((val, ctx) => {
+    const today = getTodayDhakaIso();
+
+    if (!isValidIsoDate(val.checkIn)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['checkIn'],
+        message: 'Please select a valid check-in date.',
+      });
+    } else if (val.checkIn < today) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['checkIn'],
+        message: 'Check-in date cannot be in the past.',
+      });
+    }
+
+    if (!isValidIsoDate(val.checkOut)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['checkOut'],
+        message: 'Please select a valid check-out date.',
+      });
+    } else if (val.checkOut < today) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['checkOut'],
+        message: 'Check-out date cannot be in the past.',
+      });
+    } else if (isValidIsoDate(val.checkIn) && val.checkOut <= val.checkIn) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['checkOut'],
+        message: 'Check-out date must be after check-in date.',
       });
     }
   });
@@ -320,80 +455,130 @@ export const visaDetailsSchema = z
   })
   .strict();
 
+const countryCodeSchema = z
+  .string()
+  .trim()
+  .toUpperCase()
+  .length(2, 'Please select a valid country.')
+  .refine((code) => isValidCountryCode(code), 'Please select a valid country.');
+
+const optionalEmailSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .max(180)
+  .refine((v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), 'Please enter a valid email address.')
+  .default('');
+
+const leadContextFields = {
+  serviceType: z
+    .enum(['tour', 'air-ticket', 'hotel', 'hajj', 'umrah', 'visa', 'student-visa', 'other'])
+    .default('tour'),
+  serviceTitle: z.string().trim().max(160).default(''),
+  serviceSlug: z.string().trim().max(160).default(''),
+  packageTitle: z.string().trim().max(160).default(''),
+  packageSlug: z.string().trim().max(160).default(''),
+  details: z.record(z.string(), z.unknown()).optional(),
+  source: z.string().trim().max(60).default('website'),
+  honeypot: z.string().max(200).optional(),
+  captchaToken: z.string().max(4000).optional(),
+};
+
+function validateTripDetailsIfApplicable(val, ctx) {
+  if (val.serviceType === 'air-ticket') {
+    const check = airTicketDetailsSchema.safeParse(val.details || {});
+    if (!check.success) {
+      for (const issue of check.error.issues) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['details', ...issue.path],
+          message: issue.message,
+        });
+      }
+    }
+  } else if (val.serviceType === 'hotel') {
+    const check = hotelDetailsSchema.safeParse(val.details || {});
+    if (!check.success) {
+      for (const issue of check.error.issues) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['details', ...issue.path],
+          message: issue.message,
+        });
+      }
+    }
+  } else if (val.details && Object.keys(val.details).length > 0) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['details'],
+      message: 'Extra trip details are only allowed for air ticket and hotel enquiries.',
+    });
+  }
+}
+
 export const createLeadSchema = z
   .object({
-    fullName: z.string().trim().min(2).max(120),
+    fullName: z.string().trim().min(2, 'Full name must be at least 2 characters.').max(120),
+    email: optionalEmailSchema,
+    phone: z.string().trim().max(40).default(''),
+    city: z.string().trim().min(2, 'City must be at least 2 characters.').max(80),
+    countryCode: countryCodeSchema.default(DEFAULT_COUNTRY_CODE),
+    ...leadContextFields,
+  })
+  .strict()
+  .superRefine((val, ctx) => {
+    const hasPhone = Boolean(val.phone && val.phone.trim());
+    const hasEmail = Boolean(val.email && val.email.trim());
+    if (!hasPhone && !hasEmail) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['phone'],
+        message: 'Please enter a phone number or an email address.',
+      });
+    }
+    if (hasPhone) {
+      const normalized = normalizePhoneNumber(val.phone, val.countryCode);
+      if (!normalized.ok) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['phone'],
+          message: normalized.error,
+        });
+      }
+    }
+    validateTripDetailsIfApplicable(val, ctx);
+  })
+  .transform((val) => {
+    const normalizedPhone = val.phone ? normalizePhoneNumber(val.phone, val.countryCode) : { ok: true, value: '' };
+    return {
+      ...val,
+      phone: normalizedPhone.ok ? normalizedPhone.value : val.phone,
+    };
+  });
+
+export const createAuthenticatedLeadSchema = z
+  .object({
+    fullName: z.string().trim().max(120).optional(),
     email: z
       .string()
       .trim()
       .toLowerCase()
       .max(180)
-      .refine((v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), 'Invalid email address.')
-      .default(''),
-    phone: z.string().trim().min(6).max(40),
-    serviceType: z.enum(['tour', 'air-ticket', 'hajj', 'umrah', 'visa', 'student-visa', 'other']).default('tour'),
-    serviceTitle: z.string().trim().max(160).default(''),
-    serviceSlug: z.string().trim().max(160).default(''),
-    destination: z.string().trim().max(160).default(''),
-    packageTitle: z.string().trim().max(160).default(''),
-    packageSlug: z.string().trim().max(160).default(''),
-    travelDate: z.string().trim().max(40).default(''),
-    duration: z.string().trim().max(40).default(''),
-    travelers: z.number().int().min(1).max(200).default(1),
-    budget: z.string().trim().max(80).default(''),
-    details: z.record(z.string(), z.unknown()).optional().default({}),
-    message: z.string().trim().max(2000).default(''),
-    source: z.string().trim().max(60).default('website'),
-    honeypot: z.string().max(200).optional(),
-    captchaToken: z.string().max(4000).optional(),
+      .refine((v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), 'Please enter a valid email address.')
+      .optional(),
+    phone: z.string().trim().max(40).optional(),
+    city: z.string().trim().max(80).optional(),
+    countryCode: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .refine((v) => !v || isValidCountryCode(v), 'Please select a valid country.')
+      .optional(),
+    ...leadContextFields,
   })
   .strict()
   .superRefine((val, ctx) => {
-    if (val.serviceType === 'air-ticket') {
-      const check = airTicketDetailsSchema.safeParse(val.details || {});
-      if (!check.success) {
-        for (const issue of check.error.issues) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            path: ['details', ...issue.path],
-            message: issue.message,
-          });
-        }
-      }
-    } else if (val.serviceType === 'hajj' || val.serviceType === 'umrah') {
-      const check = hajjUmrahDetailsSchema.safeParse(val.details || {});
-      if (!check.success) {
-        for (const issue of check.error.issues) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            path: ['details', ...issue.path],
-            message: issue.message,
-          });
-        }
-      }
-    } else if (val.serviceType === 'visa') {
-      const check = visaDetailsSchema.safeParse(val.details || {});
-      if (!check.success) {
-        for (const issue of check.error.issues) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            path: ['details', ...issue.path],
-            message: issue.message,
-          });
-        }
-      }
-    } else if (val.serviceType === 'student-visa') {
-      const check = studentVisaDetailsSchema.safeParse(val.details || {});
-      if (!check.success) {
-        for (const issue of check.error.issues) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            path: ['details', ...issue.path],
-            message: issue.message,
-          });
-        }
-      }
-    }
+    validateTripDetailsIfApplicable(val, ctx);
   });
 
 export const updateLeadSchema = z
@@ -408,15 +593,71 @@ export const updateLeadSchema = z
 
 export const userProfileUpdateSchema = z
   .object({
-    displayName: z.string().trim().min(1).max(120),
+    displayName: z.string().trim().min(2, 'Full name must be at least 2 characters.').max(120),
     phone: z.string().trim().max(40).default(''),
+    city: z.string().trim().min(2, 'City must be at least 2 characters.').max(80),
+    countryCode: countryCodeSchema.default(DEFAULT_COUNTRY_CODE),
   })
-  .strict();
+  .strict()
+  .superRefine((val, ctx) => {
+    if (val.phone && val.phone.trim()) {
+      const normalized = normalizePhoneNumber(val.phone, val.countryCode);
+      if (!normalized.ok) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['phone'],
+          message: normalized.error,
+        });
+      }
+    }
+  })
+  .transform((val) => {
+    const normalizedPhone = val.phone ? normalizePhoneNumber(val.phone, val.countryCode) : { ok: true, value: '' };
+    return {
+      ...val,
+      phone: normalizedPhone.ok ? normalizedPhone.value : val.phone,
+    };
+  });
 
 export const userAdminUpdateSchema = z
   .object({
     role: z.enum(['user', 'admin']).optional(),
     disabled: z.boolean().optional(),
+  })
+  .strict()
+  .refine((v) => v.role !== undefined || v.disabled !== undefined, {
+    message: 'Provide role or disabled status to update.',
+  });
+
+export const adminSessionLoginSchema = z
+  .object({
+    idToken: z.string().trim().min(20, 'Sign-in token is required.').max(8192),
+  })
+  .strict();
+
+export const adminInviteCreateSchema = z
+  .object({
+    email: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .max(180)
+      .refine((v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), 'Please enter a valid email address.'),
+  })
+  .strict();
+
+export const adminInviteInspectSchema = z
+  .object({
+    token: z.string().trim().min(20, 'Invalid invite link.').max(256),
+  })
+  .strict();
+
+export const adminInviteAcceptSchema = z
+  .object({
+    token: z.string().trim().min(20, 'Invalid invite link.').max(256),
+    displayName: z.string().trim().max(120).optional(),
+    password: z.string().min(8, 'Password must be at least 8 characters.').max(128).optional(),
+    idToken: z.string().trim().min(20).max(8192).optional(),
   })
   .strict();
 

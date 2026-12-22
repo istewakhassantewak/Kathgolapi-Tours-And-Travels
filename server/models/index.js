@@ -38,12 +38,10 @@ const packageSchema = new Schema(
     operatorName: { type: String, default: '', trim: true, maxlength: 120 },
     days: { type: Number, required: true, min: 1, max: 60 },
     nights: { type: Number, required: true, min: 0, max: 60 },
-    priceFrom: { type: Number, required: true, min: 0, max: 10000000 },
+    priceFrom: { type: Number, default: null, min: 0, max: 10000000 },
     currency: {
       type: String,
-      default: 'BDT',
-      enum: ['BDT'],
-      set: () => 'BDT',
+      default: undefined,
       trim: true,
       maxlength: 8,
     },
@@ -223,6 +221,12 @@ const airlineSchema = new Schema(
   {
     name: { type: String, required: true, trim: true, maxlength: 120 },
     slug: { type: String, required: true, unique: true, lowercase: true, trim: true, index: true },
+    scope: {
+      type: String,
+      enum: ['domestic', 'international', 'both'],
+      default: 'both',
+      index: true,
+    },
     logo: { type: ImageAssetSchema, default: () => ({}) },
     sortOrder: { type: Number, default: 0, index: true },
     published: { type: Boolean, default: false, index: true },
@@ -288,10 +292,13 @@ const leadSchema = new Schema(
     userId: { type: String, default: null, index: true },
     fullName: { type: String, required: true, trim: true, maxlength: 120 },
     email: { type: String, default: '', lowercase: true, trim: true, maxlength: 180, index: true },
-    phone: { type: String, required: true, trim: true, maxlength: 40 },
+    phone: { type: String, required: false, default: '', trim: true, maxlength: 40 },
+    city: { type: String, default: '', trim: true, maxlength: 80 },
+    countryCode: { type: String, default: '', uppercase: true, trim: true, maxlength: 2 },
+    country: { type: String, default: '', trim: true, maxlength: 100 },
     serviceType: {
       type: String,
-      enum: ['tour', 'air-ticket', 'hajj', 'umrah', 'visa', 'student-visa', 'other'],
+      enum: ['tour', 'air-ticket', 'hotel', 'hajj', 'umrah', 'visa', 'student-visa', 'other'],
       default: 'tour',
       index: true,
     },
@@ -321,7 +328,10 @@ const userSchema = new Schema(
     email: { type: String, required: true, unique: true, lowercase: true, trim: true, index: true },
     displayName: { type: String, default: '', trim: true, maxlength: 120 },
     phone: { type: String, default: '', trim: true, maxlength: 40 },
-    role: { type: String, enum: ['user', 'admin'], default: 'user', index: true },
+    city: { type: String, default: '', trim: true, maxlength: 80 },
+    countryCode: { type: String, default: '', uppercase: true, trim: true, maxlength: 2 },
+    country: { type: String, default: '', trim: true, maxlength: 100 },
+    role: { type: String, enum: ['user', 'admin', 'owner'], default: 'user', index: true },
     emailVerified: { type: Boolean, default: false },
     savedPackages: { type: [String], default: [] },
     disabled: { type: Boolean, default: false },
@@ -329,6 +339,48 @@ const userSchema = new Schema(
   },
   { timestamps: true }
 );
+userSchema.index(
+  { role: 1 },
+  { unique: true, partialFilterExpression: { role: 'owner' } }
+);
+
+const adminSessionSchema = new Schema(
+  {
+    tokenHash: { type: String, required: true, unique: true, index: true },
+    csrfToken: { type: String, required: true },
+    userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+    firebaseUid: { type: String, required: true, index: true },
+    email: { type: String, required: true, lowercase: true, trim: true },
+    role: { type: String, enum: ['admin', 'owner'], required: true },
+    lastActivityAt: { type: Date, required: true, default: Date.now },
+    reauthAt: { type: Date, required: true, default: Date.now },
+    expiresAt: { type: Date, required: true },
+    ip: { type: String, default: '', trim: true, maxlength: 80 },
+    userAgent: { type: String, default: '', trim: true, maxlength: 260 },
+  },
+  { timestamps: true }
+);
+adminSessionSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+adminSessionSchema.index({ firebaseUid: 1, expiresAt: -1 });
+
+const adminInviteSchema = new Schema(
+  {
+    email: { type: String, required: true, lowercase: true, trim: true, maxlength: 180, index: true },
+    tokenHash: { type: String, required: true, unique: true, index: true },
+    role: { type: String, enum: ['admin'], default: 'admin' },
+    invitedByUid: { type: String, required: true },
+    invitedByEmail: { type: String, required: true, lowercase: true, trim: true },
+    deliveryMethod: { type: String, enum: ['email', 'manual'], default: 'manual' },
+    emailSent: { type: Boolean, default: false },
+    expiresAt: { type: Date, required: true, index: true },
+    usedAt: { type: Date, default: null },
+    usedByUid: { type: String, default: '' },
+    revokedAt: { type: Date, default: null },
+    revokedByEmail: { type: String, default: '' },
+  },
+  { timestamps: true }
+);
+adminInviteSchema.index({ email: 1, usedAt: 1, revokedAt: 1, expiresAt: -1 });
 
 const siteSettingsSchema = new Schema(
   {
@@ -384,5 +436,7 @@ export const MonthlyGuide = mongoose.models.MonthlyGuide || mongoose.model('Mont
 export const Stat = mongoose.models.Stat || mongoose.model('Stat', statSchema);
 export const Lead = mongoose.models.Lead || mongoose.model('Lead', leadSchema);
 export const User = mongoose.models.User || mongoose.model('User', userSchema);
+export const AdminSession = mongoose.models.AdminSession || mongoose.model('AdminSession', adminSessionSchema);
+export const AdminInvite = mongoose.models.AdminInvite || mongoose.model('AdminInvite', adminInviteSchema);
 export const SiteSettings = mongoose.models.SiteSettings || mongoose.model('SiteSettings', siteSettingsSchema);
 export const AuditLog = mongoose.models.AuditLog || mongoose.model('AuditLog', auditLogSchema);

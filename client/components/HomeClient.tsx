@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import {
   ArrowRight,
   BadgeCheck,
+  Building2,
   Calendar,
   ChevronDown,
   Clock,
@@ -19,18 +20,22 @@ import {
 } from 'lucide-react';
 import { PackageCard } from '@/components/PackageCard';
 import { AnimatedNumber, CategoryIcon, EmptyState, SafeNextImage, SectionTitle } from '@/components/ui';
-import { formatBDT, SERVICE_TYPE_LABELS, VISA_TYPE_LABELS } from '@/lib/api';
+import { SERVICE_TYPE_LABELS, VISA_TYPE_LABELS } from '@/lib/api';
 import type { HomePayload, TravelScope } from '@/lib/types';
 
 export function HomeClient({ data }: { data: HomePayload }) {
   const router = useRouter();
-  const [heroTab, setHeroTab] = useState<'packages' | 'air-ticket'>('packages');
+  const [heroTab, setHeroTab] = useState<'packages' | 'air-ticket' | 'hotel'>('packages');
   const [searchDestination, setSearchDestination] = useState('');
   const [searchDuration, setSearchDuration] = useState('');
   const [airFrom, setAirFrom] = useState('');
   const [airTo, setAirTo] = useState('');
   const [airDate, setAirDate] = useState('');
   const [airPassengers, setAirPassengers] = useState(1);
+  const [hotelDest, setHotelDest] = useState('');
+  const [hotelCheckIn, setHotelCheckIn] = useState('');
+  const [hotelCheckOut, setHotelCheckOut] = useState('');
+  const [hotelRooms, setHotelRooms] = useState(1);
   const [pkgTab, setPkgTab] = useState<TravelScope>('domestic');
   const [destTab, setDestTab] = useState<TravelScope>('domestic');
   const [activeMonth, setActiveMonth] = useState(data.monthlyGuides[0]?.month || '');
@@ -50,15 +55,20 @@ export function HomeClient({ data }: { data: HomePayload }) {
     if (airFrom.trim()) params.set('from', airFrom.trim());
     if (airTo.trim()) params.set('to', airTo.trim());
     if (airDate) params.set('date', airDate);
-    if (airPassengers >= 1) params.set('passengers', String(airPassengers));
-    const targetPath = data.airTicketServiceSlug
-      ? `/services/${encodeURIComponent(data.airTicketServiceSlug)}`
-      : '/plan-trip';
-    if (!data.airTicketServiceSlug) {
-      params.set('serviceType', 'air-ticket');
-    }
+    if (airPassengers >= 1) params.set('adults', String(airPassengers));
     const qs = params.toString();
-    router.push(`${targetPath}${qs ? `?${qs}` : ''}${data.airTicketServiceSlug ? '#enquiry-form' : ''}`);
+    router.push(`/air-ticket${qs ? `?${qs}` : ''}`);
+  };
+
+  const handleHotelRequest = (e: React.FormEvent) => {
+    e.preventDefault();
+    const params = new URLSearchParams();
+    if (hotelDest.trim()) params.set('destination', hotelDest.trim());
+    if (hotelCheckIn) params.set('checkIn', hotelCheckIn);
+    if (hotelCheckOut) params.set('checkOut', hotelCheckOut);
+    if (hotelRooms >= 1) params.set('rooms', String(hotelRooms));
+    const qs = params.toString();
+    router.push(`/hotel-booking${qs ? `?${qs}` : ''}`);
   };
 
   const tabPackages =
@@ -69,8 +79,8 @@ export function HomeClient({ data }: { data: HomePayload }) {
 
   const trustItems = [
     { icon: ShieldCheck, title: 'Trusted Operators', desc: 'Every partner is checked before we list them.' },
-    { icon: BadgeCheck, title: 'Clear Pricing', desc: 'See what is included before you book.' },
-    { icon: Clock, title: 'Quick Quotes', desc: 'Custom trip plans built for your dates.' },
+    { icon: BadgeCheck, title: 'Clear Details', desc: 'See what is included before you book.' },
+    { icon: Clock, title: 'Fast Replies', desc: 'Custom trip plans built for your dates.' },
     { icon: Headphones, title: 'Full Support', desc: 'Real help from planning until you return.' },
   ];
 
@@ -151,6 +161,20 @@ export function HomeClient({ data }: { data: HomePayload }) {
                 <Plane className="w-4 h-4 shrink-0" />
                 Air Ticket
               </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={heroTab === 'hotel'}
+                onClick={() => setHeroTab('hotel')}
+                className={`min-h-[42px] inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-[10px] border-b-2 transition-colors whitespace-nowrap shrink-0 ${
+                  heroTab === 'hotel'
+                    ? 'border-[#D81B60] text-[#12306B] bg-[#F5F8FC]/60'
+                    : 'border-transparent text-[#64748B] hover:text-[#12306B]'
+                }`}
+              >
+                <Building2 className="w-4 h-4 shrink-0" />
+                Hotel Booking
+              </button>
             </div>
 
             {heroTab === 'packages' ? (
@@ -206,7 +230,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
                   </button>
                 </div>
               </form>
-            ) : (
+            ) : heroTab === 'air-ticket' ? (
               <form onSubmit={handleAirTicketRequest} className="p-3 sm:p-4 space-y-2.5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
                   <div className="lg:col-span-3 min-w-0">
@@ -220,7 +244,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
                         type="text"
                         value={airFrom}
                         onChange={(e) => setAirFrom(e.target.value)}
-                        placeholder="e.g., Dhaka"
+                        placeholder="e.g., Dhaka (DAC)"
                         className="w-full min-w-0 py-2 text-base sm:text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none"
                       />
                     </div>
@@ -237,7 +261,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
                         type="text"
                         value={airTo}
                         onChange={(e) => setAirTo(e.target.value)}
-                        placeholder="e.g., Dubai"
+                        placeholder="e.g., Dubai (DXB)"
                         className="w-full min-w-0 py-2 text-base sm:text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none"
                       />
                     </div>
@@ -279,12 +303,86 @@ export function HomeClient({ data }: { data: HomePayload }) {
                       type="submit"
                       className="w-full min-h-[46px] inline-flex items-center justify-center gap-1.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px] transition-colors whitespace-nowrap"
                     >
-                      Request Fare
+                      Request Ticket
                     </button>
                   </div>
                 </div>
                 <p className="text-[11px] text-[#64748B] px-1">
-                  Enquiry only — our desk confirms live fares and seat availability.
+                  Enquiry only — our desk confirms live seat availability and options.
+                </p>
+              </form>
+            ) : (
+              <form onSubmit={handleHotelRequest} className="p-3 sm:p-4 space-y-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+                  <div className="lg:col-span-4 min-w-0">
+                    <label htmlFor="home-hotel-dest" className="block text-xs font-semibold text-[#64748B] px-1 mb-0.5">
+                      City or Destination
+                    </label>
+                    <div className="flex items-center px-2.5 min-h-[44px] border border-slate-200 rounded-[10px]">
+                      <Building2 className="w-4 h-4 text-[#2B6CB0] shrink-0 mr-2" />
+                      <input
+                        id="home-hotel-dest"
+                        type="text"
+                        value={hotelDest}
+                        onChange={(e) => setHotelDest(e.target.value)}
+                        placeholder="e.g., Cox's Bazar or Dubai"
+                        className="w-full min-w-0 py-2 text-base sm:text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="lg:col-span-2 min-w-0">
+                    <label htmlFor="home-hotel-in" className="block text-xs font-semibold text-[#64748B] px-1 mb-0.5">
+                      Check-in
+                    </label>
+                    <input
+                      id="home-hotel-in"
+                      type="date"
+                      value={hotelCheckIn}
+                      onChange={(e) => setHotelCheckIn(e.target.value)}
+                      className="w-full min-w-0 min-h-[44px] px-2.5 py-2 text-base sm:text-sm text-[#0F172A] border border-slate-200 rounded-[10px] focus:outline-none focus:border-[#2B6CB0]"
+                    />
+                  </div>
+
+                  <div className="lg:col-span-2 min-w-0">
+                    <label htmlFor="home-hotel-out" className="block text-xs font-semibold text-[#64748B] px-1 mb-0.5">
+                      Check-out
+                    </label>
+                    <input
+                      id="home-hotel-out"
+                      type="date"
+                      value={hotelCheckOut}
+                      onChange={(e) => setHotelCheckOut(e.target.value)}
+                      className="w-full min-w-0 min-h-[44px] px-2.5 py-2 text-base sm:text-sm text-[#0F172A] border border-slate-200 rounded-[10px] focus:outline-none focus:border-[#2B6CB0]"
+                    />
+                  </div>
+
+                  <div className="lg:col-span-2 min-w-0">
+                    <label htmlFor="home-hotel-rooms" className="block text-xs font-semibold text-[#64748B] px-1 mb-0.5">
+                      Rooms
+                    </label>
+                    <input
+                      id="home-hotel-rooms"
+                      type="number"
+                      min={1}
+                      max={50}
+                      value={hotelRooms}
+                      onChange={(e) => setHotelRooms(Math.max(1, Number(e.target.value) || 1))}
+                      className="w-full min-w-0 min-h-[44px] px-2.5 py-2 text-base sm:text-sm text-[#0F172A] border border-slate-200 rounded-[10px] tabular-nums focus:outline-none focus:border-[#2B6CB0]"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2 lg:col-span-2">
+                    <button
+                      type="submit"
+                      className="w-full min-h-[46px] inline-flex items-center justify-center gap-1.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px] transition-colors whitespace-nowrap"
+                    >
+                      Request Hotel
+                    </button>
+                  </div>
+                </div>
+                <p className="text-[11px] text-[#64748B] px-1">
+                  Enquiry only — our desk shares available hotel options shortly.
                 </p>
               </form>
             )}
@@ -339,6 +437,93 @@ export function HomeClient({ data }: { data: HomePayload }) {
         </section>
       )}
 
+      {/* Air Ticketing & Hotel Booking Sections */}
+      <section className="py-12 sm:py-16 bg-white border-b border-slate-100">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Air Ticketing Section */}
+          <div className="bg-[#F5F8FC] border border-slate-200/80 rounded-[16px] p-6 sm:p-7 flex flex-col justify-between gap-5">
+            <div>
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#2B6CB0] mb-2">
+                <Plane className="w-4 h-4" />
+                Air Ticketing
+              </span>
+              <h2 className="font-display text-2xl font-bold text-[#12306B]">
+                Domestic & International Flights
+              </h2>
+              <p className="mt-2 text-sm text-[#64748B] leading-relaxed">
+                Send an enquiry for one-way or round-trip flights across Bangladesh and major international destinations. Choose your cabin class and preferred airline.
+              </p>
+              <div className="mt-4 flex flex-wrap gap-2.5">
+                <Link
+                  href="/air-ticket?scope=domestic"
+                  className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 bg-white border border-slate-200 hover:border-[#2B6CB0] text-xs font-semibold text-[#12306B] rounded-[10px] transition-colors"
+                >
+                  Domestic Flights
+                  <ArrowRight className="w-3.5 h-3.5 text-[#D81B60]" />
+                </Link>
+                <Link
+                  href="/air-ticket?scope=international"
+                  className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 bg-white border border-slate-200 hover:border-[#2B6CB0] text-xs font-semibold text-[#12306B] rounded-[10px] transition-colors"
+                >
+                  International Flights
+                  <ArrowRight className="w-3.5 h-3.5 text-[#D81B60]" />
+                </Link>
+              </div>
+            </div>
+            <div>
+              <Link
+                href="/air-ticket"
+                className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#12306B] hover:bg-[#0C2250] text-white text-sm font-semibold rounded-[10px] transition-colors"
+              >
+                Request Air Ticket
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </div>
+
+          {/* Hotel Booking Section */}
+          <div className="bg-[#F5F8FC] border border-slate-200/80 rounded-[16px] p-6 sm:p-7 flex flex-col justify-between gap-5">
+            <div>
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#2B6CB0] mb-2">
+                <Building2 className="w-4 h-4" />
+                Hotel Booking
+              </span>
+              <h2 className="font-display text-2xl font-bold text-[#12306B]">
+                Comfortable Stays Anywhere
+              </h2>
+              <p className="mt-2 text-sm text-[#64748B] leading-relaxed">
+                Share your destination, check-in and check-out dates, rooms, guests, and preferred hotel category (Any, 3, 4, or 5 Star).
+              </p>
+              <div className="mt-4 flex flex-wrap gap-2.5">
+                <Link
+                  href="/hotel-booking?scope=domestic"
+                  className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 bg-white border border-slate-200 hover:border-[#2B6CB0] text-xs font-semibold text-[#12306B] rounded-[10px] transition-colors"
+                >
+                  Bangladesh Hotels
+                  <ArrowRight className="w-3.5 h-3.5 text-[#D81B60]" />
+                </Link>
+                <Link
+                  href="/hotel-booking?scope=international"
+                  className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 bg-white border border-slate-200 hover:border-[#2B6CB0] text-xs font-semibold text-[#12306B] rounded-[10px] transition-colors"
+                >
+                  International Hotels
+                  <ArrowRight className="w-3.5 h-3.5 text-[#D81B60]" />
+                </Link>
+              </div>
+            </div>
+            <div>
+              <Link
+                href="/hotel-booking"
+                className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px] transition-colors"
+              >
+                Request Hotel Booking
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Our Services (hidden when empty) */}
       {data.services?.filter((s) => s.type !== 'student-visa' && s.slug !== 'student-visa').length > 0 && (
         <section className="py-14 sm:py-16 bg-white border-b border-slate-100">
@@ -389,10 +574,8 @@ export function HomeClient({ data }: { data: HomePayload }) {
                       </p>
                     )}
                     <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                      <span className="font-semibold text-[#12306B] tabular-nums">
-                        {typeof service.priceFrom === 'number' && service.priceFrom > 0
-                          ? `From ${formatBDT(service.priceFrom)}`
-                          : 'Ask for quote'}
+                      <span className="font-semibold text-[#12306B]">
+                        Ask for details
                       </span>
                       <ArrowRight className="w-3.5 h-3.5 text-[#D81B60]" />
                     </div>
@@ -465,9 +648,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
                     )}
                     <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
                       <span className="font-semibold text-[#12306B]">
-                        {typeof visa.fee === 'number' && visa.fee > 0
-                          ? `From ${formatBDT(visa.fee)}`
-                          : 'View details'}
+                        Ask for details
                       </span>
                       <ArrowRight className="w-3.5 h-3.5 text-[#D81B60]" />
                     </div>
@@ -756,7 +937,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
       <section className="py-12 sm:py-14 bg-[#12306B] text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="max-w-2xl">
-            <h2 className="font-display text-2xl md:text-3xl font-bold text-shine">Need a custom trip quote?</h2>
+            <h2 className="font-display text-2xl md:text-3xl font-bold text-shine">Need a custom trip plan?</h2>
             <p className="mt-2 text-base sm:text-sm text-slate-200">
               Tell us where you want to go, your dates, and group size. Our travel team will prepare a tailored plan for you.
             </p>

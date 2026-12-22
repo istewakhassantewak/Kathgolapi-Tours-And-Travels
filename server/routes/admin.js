@@ -11,9 +11,15 @@ import {
   saveUploadedImage,
 } from '../config/storage.js';
 import { deleteImageByPublicId } from '../config/cloudinary.js';
-import { requireAdmin } from '../middleware/auth.js';
-import { uploadLimiter } from '../middleware/security.js';
 import {
+  requireAdmin,
+  requireOwner,
+  requireRecentReauth,
+  revokeUserAdminSessions,
+} from '../middleware/auth.js';
+import { adminInviteLimiter, uploadLimiter } from '../middleware/security.js';
+import {
+  AdminInvite,
   Airline,
   AuditLog,
   Banner,
@@ -32,7 +38,19 @@ import {
   User,
   VisaService,
 } from '../models/index.js';
+import adminAuthRoutes from './adminAuth.js';
+import {
+  buildAdminInviteUrl,
+  canManageUser,
+  generateOpaqueToken,
+  INVITE_TTL_MS,
+  isOwnerEmail,
+  isOwnerUser,
+  serializeInviteSummary,
+  sha256Hex,
+} from '../utils/adminAuth.js';
 import { clearPublicCache } from '../utils/cache.js';
+import { sendAdminInviteEmail } from '../utils/mailer.js';
 import {
   csvSafeCell,
   escapeRegex,
@@ -44,6 +62,7 @@ import {
   writeAuditLog,
 } from '../utils/sanitize.js';
 import {
+  adminInviteCreateSchema,
   airlineSchema,
   bannerSchema,
   blogSchema,
@@ -63,6 +82,7 @@ import {
 } from '../utils/validators.js';
 
 const router = Router();
+router.use('/auth', adminAuthRoutes);
 router.use(requireAdmin);
 router.use((req, res, next) => {
   if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {
@@ -194,7 +214,7 @@ router.post('/upload', uploadLimiter, upload.single('image'), async (req, res, n
   }
 });
 
-router.delete('/upload', async (req, res, next) => {
+router.delete('/upload', requireRecentReauth, async (req, res, next) => {
   try {
     const publicId = typeof req.body?.publicId === 'string' ? req.body.publicId.trim() : '';
     const relPath = typeof req.body?.path === 'string' ? req.body.path.trim() : '';
@@ -230,7 +250,7 @@ function registerCrudRoutes(pathName, Model, schema, searchField, labelFn, sanit
       if (typeof req.query.q === 'string' && req.query.q.trim()) {
         filter[searchField] = new RegExp(escapeRegex(req.query.q.trim().slice(0, 80)), 'i');
       }
-      const sortField = ['createdAt', 'updatedAt', 'sortOrder', 'priceFrom', searchField].includes(
+      const sortField = ['createdAt', 'updatedAt', 'sortOrder', searchField].includes(
         String(req.query.sortBy)
       )
         ? String(req.query.sortBy)
@@ -314,7 +334,7 @@ function registerCrudRoutes(pathName, Model, schema, searchField, labelFn, sanit
     }
   });
 
-  router.delete(`/${pathName}/:id`, async (req, res, next) => {
+  router.delete(`/${pathName}/:id`, requireRecentReauth, async (req, res, next) => {
     try {
       if (!isValidObjectId(req.params.id)) {
         return res.status(400).json({ error: 'Invalid item ID.' });
@@ -366,7 +386,6 @@ function syncPackageDestinations(d) {
 registerCrudRoutes('packages', Package, packageSchema, 'title', (d) => d.title, (d) => ({
   ...d,
   ...syncPackageDestinations(d),
-  currency: 'BDT',
   overviewHtml: sanitizeRichText(d.overviewHtml),
 }));
 registerCrudRoutes('destinations', Destination, destinationSchema, 'name', (d) => d.name);
@@ -399,7 +418,7 @@ registerCrudRoutes('faqs', Faq, faqSchema, 'question', (d) => d.question);
 registerCrudRoutes('monthly-guides', MonthlyGuide, monthlyGuideSchema, 'month', (d) => d.month);
 registerCrudRoutes('stats', Stat, statSchema, 'label', (d) => d.label);
 
-const ALLOWED_SERVICE_TYPES = ['tour', 'air-ticket', 'hajj', 'umrah', 'visa', 'student-visa', 'other'];
+const ALLOWED_SERVICE_TYPES = ['tour', 'air-ticket', 'hotel', 'hajj', 'umrah', 'visa', 'student-visa', 'other'];
 
 function buildLeadFilter(query) {
   const filter = {};
@@ -415,11 +434,14 @@ function buildLeadFilter(query) {
       { fullName: rx },
       { email: rx },
       { phone: rx },
+      { city: rx },
+      { country: rx },
       { destination: rx },
       { packageTitle: rx },
       { serviceTitle: rx },
       { 'details.from': rx },
       { 'details.to': rx },
+      { 'details.destination': rx },
       { 'details.preferredCountry': rx },
       { 'details.destinationCountry': rx },
     ];
@@ -428,7 +450,7 @@ function buildLeadFilter(query) {
 }
 
 // Leads / Enquiries
-router.get('/leads/export', async (req, res, next) => {
+router.get('/leads/export', requireRecentReauth, async (req, res, next) => {
   try {
     const filter = buildLeadFilter(req.query);
     const items = await Lead.find(filter).sort({ createdAt: -1 }).limit(5000).lean();
@@ -439,12 +461,13 @@ router.get('/leads/export', async (req, res, next) => {
       'Full Name',
       'Phone',
       'Email',
+      'City',
+      'Country',
       'Service / Package',
       'Destination',
       'Travel Date',
       'Duration',
       'Travelers',
-      'Budget',
       'Details',
       'Status',
       'Message',
@@ -462,14 +485,15 @@ router.get('/leads/export', async (req, res, next) => {
         l.createdAt ? new Date(l.createdAt).toISOString() : '',
         l.serviceType || 'tour',
         l.fullName,
-        l.phone,
+        l.phone || '',
         l.email || '',
+        l.city || '',
+        l.country || l.countryCode || '',
         l.serviceTitle || l.packageTitle || '',
         l.destination || '',
         l.travelDate || '',
         l.duration || '',
-        l.travelers || 1,
-        l.budget || '',
+        l.travelers || '',
         detailsText,
         l.status,
         l.message || '',
@@ -528,13 +552,140 @@ router.patch('/leads/:id', async (req, res, next) => {
   }
 });
 
-router.delete('/leads/:id', async (req, res, next) => {
+router.delete('/leads/:id', requireRecentReauth, async (req, res, next) => {
   try {
     if (!isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid lead ID.' });
     const removed = await Lead.findByIdAndDelete(req.params.id);
     if (!removed) return res.status(404).json({ error: 'Enquiry not found.' });
-    await writeAuditLog(req, 'delete', 'leads', removed._id, `Deleted enquiry from ${removed.phone || removed.email}`);
+    await writeAuditLog(req, 'delete', 'leads', removed._id, `Deleted enquiry ${removed._id}`);
     res.json({ ok: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Admin invites (owner only)
+router.get('/invites', requireOwner, async (_req, res, next) => {
+  try {
+    const items = await AdminInvite.find()
+      .select('-tokenHash')
+      .sort({ createdAt: -1 })
+      .limit(100)
+      .lean();
+    res.json({ items: items.map((inv) => serializeInviteSummary(inv)) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post(
+  '/invites',
+  requireOwner,
+  adminInviteLimiter,
+  requireRecentReauth,
+  async (req, res, next) => {
+    try {
+      const parsed = adminInviteCreateSchema.safeParse(req.body);
+      if (!parsed.success) {
+        const msg = parsed.error.issues?.[0]?.message || 'Please enter a valid email address.';
+        return res.status(400).json({ error: msg });
+      }
+      const inviteEmail = parsed.data.email;
+
+      if (isOwnerEmail(inviteEmail, env.ownerEmail)) {
+        return res.status(400).json({ error: 'The owner account cannot be invited as an admin.' });
+      }
+
+      const existingUser = await User.findOne({ email: inviteEmail }).lean();
+      if (existingUser?.role === 'owner' || existingUser?.role === 'admin') {
+        return res.status(409).json({ error: 'This email already has admin access.' });
+      }
+
+      const now = new Date();
+      // Revoke any previous pending invites for the same email
+      await AdminInvite.updateMany(
+        { email: inviteEmail, usedAt: null, revokedAt: null },
+        { $set: { revokedAt: now, revokedByEmail: req.user.email } }
+      );
+
+      const rawToken = generateOpaqueToken(32);
+      const tokenHash = sha256Hex(rawToken);
+      const expiresAt = new Date(now.getTime() + INVITE_TTL_MS);
+      const inviteUrl = buildAdminInviteUrl(rawToken, env.adminOrigin);
+
+      const mailResult = await sendAdminInviteEmail({
+        toEmail: inviteEmail,
+        inviteUrl,
+        invitedByEmail: req.user.email,
+        expiresAt,
+      });
+
+      const emailSent = Boolean(mailResult?.sent);
+      const invite = await AdminInvite.create({
+        email: inviteEmail,
+        tokenHash,
+        role: 'admin',
+        invitedByUid: req.user.firebaseUid,
+        invitedByEmail: req.user.email,
+        deliveryMethod: emailSent ? 'email' : 'manual',
+        emailSent,
+        expiresAt,
+      });
+
+      await writeAuditLog(
+        req,
+        'invite_create',
+        'admin_invites',
+        invite._id,
+        `Invited ${inviteEmail} (delivery=${emailSent ? 'email' : 'manual'})`
+      );
+
+      // If SMTP is unavailable, show the one-time link to the owner once; otherwise omit it.
+      res.status(201).json({
+        ok: true,
+        invite: serializeInviteSummary(invite),
+        emailSent,
+        ...(emailSent ? {} : { inviteUrl }),
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
+router.post('/invites/:id/revoke', requireOwner, requireRecentReauth, async (req, res, next) => {
+  try {
+    if (!isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid invite ID.' });
+    const invite = await AdminInvite.findById(req.params.id);
+    if (!invite) return res.status(404).json({ error: 'Invite not found.' });
+    if (invite.usedAt) {
+      return res.status(400).json({ error: 'This invite has already been used.' });
+    }
+    if (!invite.revokedAt) {
+      invite.revokedAt = new Date();
+      invite.revokedByEmail = req.user.email;
+      await invite.save();
+    }
+    await writeAuditLog(req, 'invite_revoke', 'admin_invites', invite._id, `Revoked invite for ${invite.email}`);
+    res.json({ ok: true, invite: serializeInviteSummary(invite) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete('/invites/:id', requireOwner, requireRecentReauth, async (req, res, next) => {
+  try {
+    if (!isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid invite ID.' });
+    const invite = await AdminInvite.findById(req.params.id);
+    if (!invite) return res.status(404).json({ error: 'Invite not found.' });
+    if (invite.usedAt) {
+      return res.status(400).json({ error: 'Used invites cannot be removed.' });
+    }
+    invite.revokedAt = invite.revokedAt || new Date();
+    invite.revokedByEmail = invite.revokedByEmail || req.user.email;
+    await invite.save();
+    await writeAuditLog(req, 'invite_revoke', 'admin_invites', invite._id, `Revoked invite for ${invite.email}`);
+    res.json({ ok: true, invite: serializeInviteSummary(invite) });
   } catch (err) {
     next(err);
   }
@@ -554,27 +705,82 @@ router.get('/users', async (req, res, next) => {
   }
 });
 
-router.patch('/users/:id', async (req, res, next) => {
+router.patch('/users/:id', requireRecentReauth, async (req, res, next) => {
   try {
     if (!isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid user ID.' });
     const parsed = userAdminUpdateSchema.safeParse(req.body);
-    if (!parsed.success) return res.status(400).json({ error: 'Invalid user update fields.' });
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'Invalid user update fields.' });
+    }
 
     const target = await User.findById(req.params.id);
     if (!target) return res.status(404).json({ error: 'User not found.' });
 
-    if (String(target._id) === String(req.user._id)) {
-      if (parsed.data.role === 'user' || parsed.data.disabled === true) {
-        return res.status(400).json({ error: 'You cannot remove your own admin access or disable yourself.' });
-      }
+    const check = canManageUser({
+      actor: req.user,
+      target,
+      patch: parsed.data,
+      ownerEmail: env.ownerEmail,
+    });
+    if (!check.ok) {
+      return res.status(check.status).json({ error: check.error });
     }
 
-    if (parsed.data.role) target.role = parsed.data.role;
+    const prevRole = target.role;
+    const prevDisabled = Boolean(target.disabled);
+
+    if (parsed.data.role !== undefined) target.role = parsed.data.role;
     if (typeof parsed.data.disabled === 'boolean') target.disabled = parsed.data.disabled;
     await target.save();
 
-    await writeAuditLog(req, 'update', 'users', target._id, `Updated ${target.email} role=${target.role} disabled=${target.disabled}`);
+    const demoted = prevRole === 'admin' && target.role === 'user';
+    const disabledNow = !prevDisabled && target.disabled === true;
+    if (demoted || disabledNow) {
+      await revokeUserAdminSessions(target.firebaseUid);
+    }
+
+    const action =
+      prevRole !== target.role
+        ? 'role_change'
+        : disabledNow
+          ? 'user_disable'
+          : prevDisabled && !target.disabled
+            ? 'user_enable'
+            : 'update';
+
+    await writeAuditLog(
+      req,
+      action,
+      'users',
+      target._id,
+      `Updated ${target.email} role=${prevRole}->${target.role} disabled=${target.disabled}`
+    );
     res.json(target);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete('/users/:id', requireOwner, requireRecentReauth, async (req, res, next) => {
+  try {
+    if (!isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid user ID.' });
+    const target = await User.findById(req.params.id);
+    if (!target) return res.status(404).json({ error: 'User not found.' });
+
+    if (isOwnerUser(target, env.ownerEmail)) {
+      return res.status(403).json({
+        error: 'The owner account cannot be changed, demoted, disabled, or deleted through the API.',
+      });
+    }
+    if (String(target._id) === String(req.user._id)) {
+      return res.status(400).json({ error: 'You cannot delete your own account.' });
+    }
+
+    await revokeUserAdminSessions(target.firebaseUid);
+    await User.deleteOne({ _id: target._id });
+
+    await writeAuditLog(req, 'user_delete', 'users', target._id, `Removed user ${target.email} (${target.role})`);
+    res.json({ ok: true });
   } catch (err) {
     next(err);
   }
@@ -612,7 +818,7 @@ router.get('/settings', async (_req, res, next) => {
   }
 });
 
-router.put('/settings', async (req, res, next) => {
+router.put('/settings', requireRecentReauth, async (req, res, next) => {
   try {
     const parsed = siteSettingsSchema.safeParse(req.body);
     if (!parsed.success) {

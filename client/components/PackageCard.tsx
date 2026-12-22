@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { Heart, MapPin, Star } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { formatBDT, getPackageDestinationLabel, PACKAGE_TYPE_LABELS } from '@/lib/api';
+import { getPackageDestinationLabel, PACKAGE_TYPE_LABELS } from '@/lib/api';
 import type { TourPackage } from '@/lib/types';
 import { SafeNextImage } from './ui';
 
@@ -72,18 +72,13 @@ export function PackageCard({ pkg }: { pkg: TourPackage }) {
           </p>
         )}
 
-        <div className="mt-auto pt-4 border-t border-slate-100 flex flex-wrap sm:flex-nowrap items-end justify-between gap-3">
-          <div>
-            <p className="text-[11px] text-[#64748B]">From (per person)</p>
-            <p className="font-display text-xl font-bold text-[#12306B] tabular-nums leading-tight">
-              {formatBDT(pkg.priceFrom)}
-            </p>
-          </div>
+        <div className="mt-auto pt-4 border-t border-slate-100 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
+          <p className="text-xs font-medium text-[#64748B]">Ask for details</p>
           <Link
             href={`/plan-trip?package=${encodeURIComponent(pkg.slug)}&destination=${encodeURIComponent(destLabel)}`}
             className="min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-xs font-semibold rounded-[10px] transition-colors whitespace-nowrap"
           >
-            Get Quote
+            Send enquiry
           </Link>
         </div>
       </div>

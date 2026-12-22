@@ -19,16 +19,16 @@
  * - Email:            kathgolapitravels@gmail.com
  * - Office Address:   JCX Business Tower, Plot-1136/A, 5th Floor, Japan Street,
  *                     Block-I, Bashundhara R/A, Vatara, Dhaka-1229
- * - Package Prices:
- *     • maldives-sri-lanka-5-days (5 days / 4 nights): ৳79,900 per person
- *     • maldives-sri-lanka-7-days (7 days / 6 nights): ৳99,900 per person
+ * - Packages (no prices stored):
+ *     • maldives-sri-lanka-5-days (5 days / 4 nights)
+ *     • maldives-sri-lanka-7-days (7 days / 6 nights)
  *     • Inclusions for both: Air ticket, Hotel, Breakfast, Transport, Sightseeing
- * - FAQ Answers about prices, inclusions, contact, and visa policy:
+ * - FAQ Answers about inclusions, contact, and visa policy (no prices):
  *     • Services offered: air ticketing, tour packages, Hajj & Umrah, student visa
  *     • Umrah inclusions: air ticket, hotel in Makkah & Madinah, local transport,
  *       Umrah visa assistance, guided support
- *     • Maldives & Sri Lanka: 5D/4N ৳79,900 and 7D/6N ৳99,900 (air ticket, hotel,
- *       breakfast, transport, sightseeing)
+ *     • Maldives & Sri Lanka: 5D/4N and 7D/6N (air ticket, hotel, breakfast,
+ *       transport, sightseeing) — "Please contact us for details."
  *     • Flights: domestic (Sylhet, Cox's Bazar, Chattogram) & international
  *       (London, Dubai, Riyadh)
  *     • Contact: 01600412502 / 01600412503, WhatsApp +8801600412502 /
@@ -40,12 +40,10 @@
  *     • 2   — Phone Lines
  * - Left intentionally EMPTY (fill from Admin Panel):
  *     • Site Settings: officeHours, facebookUrl, instagramUrl, youtubeUrl, termsText
- *     • Services: priceFrom, requiredDocuments, Hajj features
- *     • Visa Processing: processingTime, fee, requiredDocuments
+ *     • Services: requiredDocuments, Hajj features
+ *     • Visa Processing: processingTime, requiredDocuments
  *     • Packages: exclusions, rating, reviewCount
- *     • Destinations: startingPrice
- *     • Popular Routes: fare (all 6 routes)
- *     • Airlines: logo (all 16 airlines)
+ *     • Airlines: logo (all 18 airlines; seeded as UNPUBLISHED with scope so you can check and publish)
  *     • Banners: startDate, endDate ("Victory Day Offer" stays unpublished draft)
  *     • Operator: rating, yearsActive, toursCompleted, responseTime, verified
  * ============================================================================
@@ -340,13 +338,13 @@ async function main() {
       title: 'Air Ticketing',
       type: 'air-ticket',
       summary:
-        'Domestic and international air ticketing with best fares, easy and flexible booking, reliable support, and 24/7 assistance.',
+        'Domestic and international air ticketing with easy and flexible booking, reliable support, and 24/7 assistance.',
       contentHtml:
         '<p>Kathgolapi Tours and Travels assists travelers with domestic and international flight bookings from Dhaka and beyond. Whether you are planning a family visit, business trip, study journey, or holiday, our desk helps you explore available options across popular routes and partner airlines.</p>' +
         '<h3>What You Can Expect</h3>' +
-        '<ul><li>Best available fare options shared clearly before confirmation</li><li>Easy and flexible booking process for one-way and round-trip travel</li><li>Reliable booking support for schedule inquiries and passenger details</li><li>24/7 assistance via phone or WhatsApp for urgent travel requests</li></ul>' +
-        '<p>Share your travel route, preferred dates, and passenger count using the enquiry form on this page to request a fare quote.</p>',
-      features: ['Best fares', 'Easy and flexible booking', 'Reliable support', '24/7 assistance'],
+        '<ul><li>Available flight options shared clearly before confirmation</li><li>Easy and flexible booking process for one-way and round-trip travel</li><li>Reliable booking support for schedule inquiries and passenger details</li><li>24/7 assistance via phone or WhatsApp for urgent travel requests</li></ul>' +
+        '<p>Share your travel route, preferred dates, and passenger count using the enquiry form on this page to ask for details.</p>',
+      features: ['Domestic and international flights', 'Easy and flexible booking', 'Reliable support', '24/7 assistance'],
       sortOrder: 1,
       posterPrefix: '933412912_',
       demoFile: 'service-air-ticketing.jpg',
@@ -434,7 +432,6 @@ async function main() {
         features: item.features,
         requiredDocuments: [],
         coverImage: await imgResolver(),
-        priceFrom: null,
         sortOrder: item.sortOrder,
         published: true,
         featured: true,
@@ -471,7 +468,6 @@ async function main() {
         'Study abroad support and student visa consultancy from Kathgolapi Tours and Travels.',
       requiredDocuments: [],
       processingTime: '',
-      fee: null,
       notes:
         'Visa approval depends on the embassy or authority and is not guaranteed. Contact our office for consultation tailored to your study plans.',
       image: await studentVisaImg(),
@@ -481,7 +477,7 @@ async function main() {
     }),
   });
 
-  // 4. Destinations (published, NO prices)
+  // 4. Destinations (published)
   console.log('\n--- Destinations ---');
   const destinations = [
     {
@@ -645,14 +641,13 @@ async function main() {
         image: await imgResolver(),
         bestMonths: item.bestMonths,
         highlights: item.highlights,
-        startingPrice: 0,
         published: true,
         featured: true,
       }),
     });
   }
 
-  // 5. Packages (published, international, BDT, Maldives & Sri Lanka)
+  // 5. Packages (published, international, Maldives & Sri Lanka)
   console.log('\n--- Packages ---');
   const pkgCover = () =>
     resolveAndUploadImage({
@@ -670,7 +665,6 @@ async function main() {
       title: 'Maldives & Sri Lanka — 5 Days / 4 Nights',
       days: 5,
       nights: 4,
-      priceFrom: 79900,
       summary:
         'A 5-day, 4-night dual-country holiday combining the Maldives and Sri Lanka, with air ticket, hotel, breakfast, transport, and sightseeing included.',
       overviewHtml:
@@ -714,7 +708,6 @@ async function main() {
       title: 'Maldives & Sri Lanka — 7 Days / 6 Nights',
       days: 7,
       nights: 6,
-      priceFrom: 99900,
       summary:
         'A relaxed 7-day, 6-night dual-country holiday across the Maldives and Sri Lanka, with air ticket, hotel, breakfast, transport, and sightseeing included.',
       overviewHtml:
@@ -791,8 +784,6 @@ async function main() {
         destinationNames: ['Maldives', 'Sri Lanka'],
         days: p.days,
         nights: p.nights,
-        priceFrom: p.priceFrom,
-        currency: 'BDT',
         rating: 0,
         reviewCount: 0,
         coverImage: await pkgCover(),
@@ -883,7 +874,7 @@ async function main() {
     });
   }
 
-  // 7. Popular Routes (NO fares)
+  // 7. Popular Routes
   console.log('\n--- Popular Routes ---');
   const routes = [
     { from: 'Dhaka', to: 'London', scope: 'international', sortOrder: 1 },
@@ -905,47 +896,49 @@ async function main() {
         from: r.from,
         to: r.to,
         scope: r.scope,
-        fare: null,
         sortOrder: r.sortOrder,
         published: true,
       }),
     });
   }
 
-  // 8. Airlines (names only, NO logos)
+  // 8. Airlines (names + scope only, NO logos, UNPUBLISHED so admin checks & publishes)
   console.log('\n--- Airlines ---');
-  const airlineNames = [
-    'Biman Bangladesh',
-    'US-Bangla',
-    'Emirates',
-    'Qatar Airways',
-    'flydubai',
-    'Air Arabia',
-    'Saudia',
-    'Turkish',
-    'Etihad',
-    'Kuwait Airways',
-    'Oman Air',
-    'Malaysia',
-    'Singapore',
-    'Thai',
-    'Cathay Pacific',
-    'AirAsia',
+  const airlinesToSeed = [
+    { name: 'Biman Bangladesh', scope: 'both' },
+    { name: 'US-Bangla', scope: 'both' },
+    { name: 'NOVOAIR', scope: 'domestic', isNewInV2: true },
+    { name: 'Air Astra', scope: 'domestic', isNewInV2: true },
+    { name: 'Emirates', scope: 'international' },
+    { name: 'Qatar Airways', scope: 'international' },
+    { name: 'flydubai', scope: 'international' },
+    { name: 'Air Arabia', scope: 'international' },
+    { name: 'Saudia', scope: 'international' },
+    { name: 'Turkish', scope: 'international' },
+    { name: 'Etihad', scope: 'international' },
+    { name: 'Kuwait Airways', scope: 'international' },
+    { name: 'Oman Air', scope: 'international' },
+    { name: 'Malaysia', scope: 'international' },
+    { name: 'Singapore', scope: 'international' },
+    { name: 'Thai', scope: 'international' },
+    { name: 'Cathay Pacific', scope: 'international' },
+    { name: 'AirAsia', scope: 'international' },
   ];
 
-  for (let i = 0; i < airlineNames.length; i += 1) {
-    const name = airlineNames[i];
-    const slug = makeSlug(name, 'airline');
+  for (let i = 0; i < airlinesToSeed.length; i += 1) {
+    const entry = airlinesToSeed[i];
+    const slug = makeSlug(entry.name, 'airline');
     await upsertEmptyOnly({
       label: 'Airline',
       Model: Airline,
       slug,
-      skipCreateIfMissing: v1AlreadyRan,
+      skipCreateIfMissing: entry.isNewInV2 ? false : v1AlreadyRan,
       buildDoc: async () => ({
-        name,
+        name: entry.name,
+        scope: entry.scope,
         logo: { url: '', thumbUrl: '', storage: '', path: '', publicId: '' },
         sortOrder: i + 1,
-        published: true,
+        published: false,
       }),
     });
   }
@@ -970,7 +963,7 @@ async function main() {
       title: 'Air Ticketing Service',
       subtitle: 'Domestic and international flights with reliable support and 24/7 assistance.',
       badge: 'Air Ticketing',
-      ctaLabel: 'Request Fare',
+      ctaLabel: 'Send enquiry',
       ctaHref: '/services/air-ticketing',
       published: true,
       sortOrder: 2,
@@ -1042,7 +1035,7 @@ async function main() {
     },
     {
       slug: 'how-to-book-or-request-a-quote',
-      question: 'How can I book a package or request a quote?',
+      question: 'How can I book a package or send an enquiry?',
       answer:
         'Open any package, service, or visa page and submit the enquiry form with your phone number and preferred travel dates, or call/WhatsApp our Dhaka desk directly.',
       sortOrder: 2,
@@ -1069,9 +1062,9 @@ async function main() {
     },
     {
       slug: 'maldives-and-sri-lanka-package-inclusions-and-cost',
-      question: 'What do the Maldives and Sri Lanka packages include and cost?',
+      question: 'What do the Maldives and Sri Lanka packages include?',
       answer:
-        'We offer two options: 5 days / 4 nights at ৳79,900 and 7 days / 6 nights at ৳99,900 per person. Both include air ticket, hotel, breakfast, transport, and sightseeing.',
+        'We offer two options: 5 days / 4 nights and 7 days / 6 nights. Both include air ticket, hotel, breakfast, transport, and sightseeing. Please contact us for details.',
       sortOrder: 6,
     },
     {
@@ -1157,7 +1150,7 @@ async function main() {
         '<h3>Double-Check Passenger Details</h3>' +
         '<p>Always make sure the passenger name on your booking request matches the exact spelling on the passport or national ID being used for travel.</p>' +
         '<h3>Compare Dates and Timings</h3>' +
-        '<ul><li>Share flexible travel dates when possible so you can review more fare options</li><li>Check total travel duration and layover comfort on international routes</li><li>Confirm baggage allowance preferences before finalizing your ticket</li><li>Keep your phone number active for any airline schedule updates</li></ul>' +
+        '<ul><li>Share flexible travel dates when possible so you can review more flight options</li><li>Check total travel duration and layover comfort on international routes</li><li>Confirm baggage allowance preferences before finalizing your ticket</li><li>Keep your phone number active for any airline schedule updates</li></ul>' +
         '<h3>Ask Early During Peak Seasons</h3>' +
         '<p>Holiday weeks and school breaks fill up faster. Reaching out early gives your travel desk more options to compare for your preferred route and airline.</p>',
     },

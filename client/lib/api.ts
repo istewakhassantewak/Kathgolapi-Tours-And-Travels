@@ -47,12 +47,6 @@ export function formatNumber(value: number | string | null | undefined): string 
   return num.toLocaleString('en-IN');
 }
 
-export function formatBDT(amount: number | string | null | undefined): string {
-  const num = Number(amount);
-  if (!Number.isFinite(num)) return '৳0';
-  return `৳${Math.round(num).toLocaleString('en-IN')}`;
-}
-
 export const EMPTY_SETTINGS: SiteSettings = {
   brandName: 'Kathgolapi Tours and Travels',
   logo: { url: '/logo-header.png', publicId: '' },
@@ -267,6 +261,7 @@ export function slugify(input: string, fallbackPrefix = 'item'): string {
 export const SERVICE_TYPE_LABELS: Record<string, string> = {
   tour: 'Tour Package',
   'air-ticket': 'Air Ticket',
+  hotel: 'Hotel Booking',
   hajj: 'Hajj',
   umrah: 'Umrah',
   visa: 'Visa Processing',
@@ -298,22 +293,4 @@ export function getPackageDestinationLabel(pkg: {
     return pkg.destinationNames.filter(Boolean).join(' + ');
   }
   return pkg.destinationName || '';
-}
-
-export function getBannerScheduleState(banner: {
-  published?: boolean;
-  startDate?: string | null;
-  endDate?: string | null;
-}): 'live' | 'scheduled' | 'expired' | 'draft' {
-  if (!banner.published) return 'draft';
-  const now = Date.now();
-  if (banner.startDate) {
-    const start = new Date(banner.startDate).getTime();
-    if (!Number.isNaN(start) && start > now) return 'scheduled';
-  }
-  if (banner.endDate) {
-    const end = new Date(banner.endDate).getTime();
-    if (!Number.isNaN(end) && end < now) return 'expired';
-  }
-  return 'live';
 }

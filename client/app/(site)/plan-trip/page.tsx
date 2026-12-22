@@ -12,7 +12,7 @@ export const revalidate = 60;
 export const metadata: Metadata = buildPageMetadata({
   title: 'Plan My Trip',
   description:
-    'Request a custom quote for tour packages, air tickets, Hajj, Umrah, or visa consultancy from Kathgolapi Tours and Travels in Dhaka.',
+    'Send an enquiry for tour packages, air tickets, Hajj, Umrah, or visa consultancy from Kathgolapi Tours and Travels in Dhaka.',
   path: '/plan-trip',
 });
 
@@ -81,9 +81,9 @@ export default async function PlanTripPage({
     <div className="bg-[#F5F8FC] min-h-screen py-12 md:py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <SectionTitle
-          eyebrow="Custom Quote"
+          eyebrow="Send Enquiry"
           title="Plan My Trip"
-          subtitle="Share your travel dates, destination, or service request. Our team will reply with a tailored plan."
+          subtitle="Leave your contact details and our team will reply soon."
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">

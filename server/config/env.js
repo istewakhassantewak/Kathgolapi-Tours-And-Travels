@@ -14,7 +14,30 @@ const PROD_ORIGINS = [
   'https://kathgolapitoursandtravels.com',
 ];
 
+const PROD_ADMIN_ORIGIN = 'https://admin.kathgolapitoursandtravels.com';
+
 const DEFAULT_ORIGINS = isProd ? PROD_ORIGINS : [...PROD_ORIGINS, 'http://localhost:3000'];
+
+function normalizeOrigin(raw, fallback) {
+  const candidate = String(raw || fallback || '').trim().replace(/\/+$/, '');
+  if (!candidate || candidate === '*') return fallback;
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return fallback;
+    return parsed.origin;
+  } catch {
+    return fallback;
+  }
+}
+
+function isLocalhostOrigin(origin) {
+  try {
+    const { hostname } = new URL(origin);
+    return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1';
+  } catch {
+    return false;
+  }
+}
 
 function normalizePublicPath(raw) {
   const cleaned = String(raw || '/uploads')
@@ -35,6 +58,20 @@ function resolveUploadDir(raw) {
 }
 
 const rawImageStorage = String(process.env.IMAGE_STORAGE || 'local').trim().toLowerCase();
+const adminOrigin = normalizeOrigin(
+  process.env.ADMIN_ORIGIN,
+  isProd ? PROD_ADMIN_ORIGIN : 'http://localhost:3001'
+);
+
+function parseTrustProxy(raw) {
+  const val = String(raw ?? '').trim().toLowerCase();
+  if (!val) return 1;
+  if (val === 'false' || val === '0') return false;
+  if (val === 'true') return true;
+  const num = Number(val);
+  if (Number.isInteger(num) && num >= 1 && num <= 5) return num;
+  return 1;
+}
 
 export const DEFAULT_OFFICE_ADDRESS =
   'JCX Business Tower, 5th Floor, Japan Street, Block-I, Bashundhara R/A, Dhaka-1229, Bangladesh';
@@ -43,8 +80,11 @@ export const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
   isProd,
   port: Number(process.env.PORT) || 5000,
+  trustProxy: parseTrustProxy(process.env.TRUST_PROXY),
   appUrl: (process.env.APP_URL || 'https://www.kathgolapitoursandtravels.com').replace(/\/+$/, ''),
   apiUrl: (process.env.API_URL || 'https://api.kathgolapitoursandtravels.com').replace(/\/+$/, ''),
+  adminOrigin,
+  isLocalAdminOrigin: isLocalhostOrigin(adminOrigin),
   corsOrigins: Array.from(
     new Set([
       ...DEFAULT_ORIGINS,
@@ -58,6 +98,7 @@ export const env = {
   firebaseProjectId: process.env.FIREBASE_PROJECT_ID || '',
   firebaseClientEmail: process.env.FIREBASE_CLIENT_EMAIL || '',
   firebasePrivateKey: (process.env.FIREBASE_PRIVATE_KEY || '').replace(/\\n/g, '\n'),
+  ownerEmail: (process.env.OWNER_EMAIL || '').trim().toLowerCase(),
   firstAdminEmail: (process.env.FIRST_ADMIN_EMAIL || '').trim().toLowerCase(),
   imageStorage: rawImageStorage === 'cloudinary' ? 'cloudinary' : 'local',
   uploadDir: resolveUploadDir(process.env.UPLOAD_DIR),

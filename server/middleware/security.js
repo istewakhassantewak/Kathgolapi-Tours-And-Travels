@@ -4,9 +4,34 @@ import rateLimit from 'express-rate-limit';
 import helmet from 'helmet';
 import { env } from '../config/env.js';
 
+const publicCors = cors({
+  origin(origin, callback) {
+    if (!origin) return callback(null, true);
+    if (env.corsOrigins.includes(origin)) return callback(null, true);
+    return callback(new Error('Origin not allowed by CORS policy.'));
+  },
+  credentials: false,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  maxAge: 600,
+});
+
+const adminCors = cors({
+  origin(origin, callback) {
+    // Allow non-browser requests (no Origin) to pass CORS; write routes enforce Origin strictly inside auth middleware.
+    if (!origin) return callback(null, false);
+    if (origin === env.adminOrigin && env.adminOrigin !== '*') return callback(null, true);
+    return callback(new Error('Origin not allowed by CORS policy.'));
+  },
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'X-CSRF-Token'],
+  maxAge: 600,
+});
+
 export function applySecurityMiddleware(app) {
   app.disable('x-powered-by');
-  app.set('trust proxy', 1);
+  app.set('trust proxy', env.trustProxy);
 
   app.use(
     helmet({
@@ -18,23 +43,23 @@ export function applySecurityMiddleware(app) {
           imgSrc: ["'self'", 'https://res.cloudinary.com', env.apiUrl].filter(Boolean),
         },
       },
+      strictTransportSecurity: env.isProd
+        ? { maxAge: 31536000, includeSubDomains: true, preload: true }
+        : false,
+      referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+      xContentTypeOptions: true,
+      xFrameOptions: { action: 'deny' },
       crossOriginResourcePolicy: { policy: 'same-site' },
     })
   );
 
-  app.use(
-    cors({
-      origin(origin, callback) {
-        if (!origin) return callback(null, true);
-        if (env.corsOrigins.includes(origin)) return callback(null, true);
-        return callback(new Error('Origin not allowed by CORS policy.'));
-      },
-      credentials: false,
-      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-      allowedHeaders: ['Content-Type', 'Authorization'],
-      maxAge: 600,
-    })
-  );
+  app.use((req, res, next) => {
+    const isAdminRoute = req.path === '/api/admin' || req.path.startsWith('/api/admin/');
+    if (isAdminRoute) {
+      return adminCors(req, res, next);
+    }
+    return publicCors(req, res, next);
+  });
 
   app.use(mongoSanitize({ replaceWith: '_' }));
 }
@@ -49,15 +74,31 @@ export const globalLimiter = rateLimit({
 
 export const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 40,
+  max: 20,
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Too many login attempts. Please wait and try again.' },
 });
 
-export const enquiryLimiter = rateLimit({
+export const adminSessionLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 15,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many admin sign-in attempts. Please wait and try again.' },
+});
+
+export const adminInviteLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 15,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many invite requests. Please wait and try again.' },
+});
+
+export const enquiryLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Too many enquiries submitted. Please try again later.' },
@@ -135,6 +176,10 @@ export async function verifyPublicFormProtection(req, res, next) {
 }
 
 export function errorHandler(err, _req, res, _next) {
+  if (err && err.type === 'entity.parse.failed') {
+    res.status(400).json({ error: 'Invalid request body.' });
+    return;
+  }
   if (err && err.message === 'Origin not allowed by CORS policy.') {
     res.status(403).json({ error: 'Request origin is not permitted.' });
     return;
@@ -144,7 +189,7 @@ export function errorHandler(err, _req, res, _next) {
     return;
   }
   if (err && err.code === 11000) {
-    res.status(409).json({ error: 'An item with this slug already exists.' });
+    res.status(409).json({ error: 'This item already exists.' });
     return;
   }
   if (err && err.name === 'ValidationError') {

@@ -2,7 +2,9 @@ export type TravelScope = 'domestic' | 'international';
 export type PackageType = 'tour' | 'hajj' | 'umrah';
 export type ServiceType = 'air-ticket' | 'hajj' | 'umrah' | 'student-visa' | 'other';
 export type VisaType = 'tourist' | 'business' | 'student' | 'work' | 'medical' | 'umrah' | 'other';
-export type LeadServiceType = 'tour' | ServiceType | 'visa';
+export type AirlineScope = 'domestic' | 'international' | 'both';
+export type HotelCategory = 'any' | '3-star' | '4-star' | '5-star';
+export type LeadServiceType = 'tour' | ServiceType | 'visa' | 'hotel';
 export type LeadStatus = 'new' | 'contacted' | 'closed';
 export type UserRole = 'user' | 'admin';
 
@@ -37,8 +39,6 @@ export interface TourPackage {
   operatorName: string;
   days: number;
   nights: number;
-  priceFrom: number;
-  currency: string;
   rating: number;
   reviewCount: number;
   coverImage: ImageAsset;
@@ -64,7 +64,6 @@ export interface Destination {
   image: ImageAsset;
   bestMonths: string[];
   highlights: string[];
-  startingPrice: number;
   published: boolean;
   featured: boolean;
   packages?: TourPackage[];
@@ -139,7 +138,6 @@ export interface PopularRoute {
   to: string;
   slug: string;
   scope: TravelScope;
-  fare?: number | null;
   sortOrder: number;
   published: boolean;
 }
@@ -148,6 +146,7 @@ export interface Airline {
   _id: string;
   name: string;
   slug: string;
+  scope?: AirlineScope;
   logo: ImageAsset;
   sortOrder: number;
   published: boolean;
@@ -163,7 +162,6 @@ export interface ServiceItem {
   features: string[];
   requiredDocuments: string[];
   coverImage: ImageAsset;
-  priceFrom?: number | null;
   sortOrder: number;
   published: boolean;
   featured: boolean;
@@ -180,7 +178,6 @@ export interface VisaService {
   summary: string;
   requiredDocuments: string[];
   processingTime: string;
-  fee?: number | null;
   notes: string;
   image: ImageAsset;
   sortOrder: number;
@@ -220,8 +217,11 @@ export interface StatItem {
 }
 
 export interface LeadDetails {
+  scope?: TravelScope;
   from?: string;
+  fromCode?: string;
   to?: string;
+  toCode?: string;
   tripType?: 'one-way' | 'round-trip';
   departureDate?: string;
   returnDate?: string;
@@ -230,6 +230,11 @@ export interface LeadDetails {
   infants?: number;
   cabinClass?: 'economy' | 'premium-economy' | 'business' | 'first';
   preferredAirline?: string;
+  destination?: string;
+  checkIn?: string;
+  checkOut?: string;
+  rooms?: number;
+  hotelCategory?: HotelCategory;
   travelMonth?: string;
   pilgrims?: number;
   hotelPreference?: string;
@@ -249,8 +254,11 @@ export interface Lead {
   _id: string;
   userId?: string | null;
   fullName: string;
-  email: string;
-  phone: string;
+  email?: string;
+  phone?: string;
+  city?: string;
+  countryCode?: string;
+  country?: string;
   serviceType?: LeadServiceType;
   serviceTitle?: string;
   serviceSlug?: string;
@@ -260,7 +268,6 @@ export interface Lead {
   travelDate: string;
   duration: string;
   travelers: number;
-  budget: string;
   details?: LeadDetails;
   internalNotes?: string;
   message: string;
@@ -275,6 +282,9 @@ export interface UserProfile {
   email: string;
   displayName: string;
   phone: string;
+  city?: string;
+  countryCode?: string;
+  country?: string;
   role: UserRole;
   emailVerified: boolean;
   savedPackages: string[];

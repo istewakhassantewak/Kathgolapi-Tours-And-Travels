@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, Clock, FileCheck2, FileText, Info, Wallet } from 'lucide-react';
+import { ArrowLeft, Clock, FileCheck2, FileText, Info } from 'lucide-react';
 import { EnquiryForm } from '@/components/EnquiryForm';
 import { SafeNextImage } from '@/components/ui';
-import { assetUrl, formatBDT, SITE_URL, VISA_TYPE_LABELS } from '@/lib/api';
+import { assetUrl, SITE_URL, VISA_TYPE_LABELS } from '@/lib/api';
 import { buildBreadcrumbJsonLd, buildPageMetadata, safeJsonLd } from '@/lib/seo';
 import { serverApiGet, serverMetadataGet } from '@/lib/server-api';
 import type { VisaService } from '@/lib/types';
@@ -46,7 +46,6 @@ export default async function VisaDetailPage({
   if (!item) notFound();
 
   const title = getDisplayTitle(item);
-  const hasFee = typeof item.fee === 'number' && item.fee > 0;
   const hasProcessing = Boolean(item.processingTime?.trim());
 
   const jsonLd = {
@@ -107,22 +106,13 @@ export default async function VisaDetailPage({
                   {title}
                 </h1>
 
-                {(hasFee || hasProcessing) && (
+                {hasProcessing && (
                   <div className="flex flex-wrap gap-4 pt-2">
-                    {hasProcessing && (
-                      <div className="inline-flex items-center gap-2 bg-[#F5F8FC] border border-slate-200 rounded-[10px] px-3.5 py-2 text-sm">
-                        <Clock className="w-4 h-4 text-[#2B6CB0]" />
-                        <span className="text-[#64748B]">Processing:</span>
-                        <span className="font-semibold text-[#12306B]">{item.processingTime}</span>
-                      </div>
-                    )}
-                    {hasFee && (
-                      <div className="inline-flex items-center gap-2 bg-[#F5F8FC] border border-slate-200 rounded-[10px] px-3.5 py-2 text-sm tabular-nums">
-                        <Wallet className="w-4 h-4 text-[#2B6CB0]" />
-                        <span className="text-[#64748B]">Fee:</span>
-                        <span className="font-semibold text-[#12306B]">{formatBDT(item.fee)}</span>
-                      </div>
-                    )}
+                    <div className="inline-flex items-center gap-2 bg-[#F5F8FC] border border-slate-200 rounded-[10px] px-3.5 py-2 text-sm">
+                      <Clock className="w-4 h-4 text-[#2B6CB0]" />
+                      <span className="text-[#64748B]">Processing:</span>
+                      <span className="font-semibold text-[#12306B]">{item.processingTime}</span>
+                    </div>
                   </div>
                 )}
 
@@ -176,7 +166,7 @@ export default async function VisaDetailPage({
               Visa Enquiry
             </h2>
             <p className="text-xs text-[#64748B] mb-4">
-              Share your basic travel details. Do not send passport numbers or file scans here.
+              Share your contact details and our team will reach out.
             </p>
             <EnquiryForm
               compact

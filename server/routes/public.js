@@ -25,12 +25,13 @@ import { enquiryLimiter, verifyPublicFormProtection } from '../middleware/securi
 import { publicCacheMiddleware } from '../utils/cache.js';
 import { sendNewLeadNotification } from '../utils/mailer.js';
 import { activeBannerFilter, escapeRegex, parsePagination, stripPlainText } from '../utils/sanitize.js';
+import { findAirportByInput, formatAirportLabel } from '../utils/airports.js';
+import { getCountryName, isValidCountryCode } from '../utils/countries.js';
 import {
   airTicketDetailsSchema,
+  createAuthenticatedLeadSchema,
   createLeadSchema,
-  hajjUmrahDetailsSchema,
-  studentVisaDetailsSchema,
-  visaDetailsSchema,
+  hotelDetailsSchema,
 } from '../utils/validators.js';
 
 const router = Router();
@@ -79,10 +80,55 @@ router.get('/health', async (_req, res) => {
   });
 });
 
+const HIDDEN_PRICE_KEYS = new Set([
+  'priceFrom',
+  'currency',
+  'startingPrice',
+  'fare',
+  'fee',
+  'budget',
+]);
+
+function stripPriceFieldsDeep(value) {
+  if (Array.isArray(value)) {
+    return value.map(stripPriceFieldsDeep);
+  }
+  if (!value || typeof value !== 'object') {
+    return value;
+  }
+  if (
+    value instanceof Date ||
+    value instanceof Buffer ||
+    value._bsontype === 'ObjectId' ||
+    typeof value.toHexString === 'function'
+  ) {
+    return value;
+  }
+  const plain = typeof value.toObject === 'function' ? value.toObject() : value;
+  if (
+    plain instanceof Date ||
+    plain instanceof Buffer ||
+    plain._bsontype === 'ObjectId' ||
+    typeof plain.toHexString === 'function'
+  ) {
+    return plain;
+  }
+  const out = {};
+  for (const [k, v] of Object.entries(plain)) {
+    if (HIDDEN_PRICE_KEYS.has(k)) continue;
+    out[k] = stripPriceFieldsDeep(v);
+  }
+  return out;
+}
+
 const publicGetCache = publicCacheMiddleware(45_000);
 router.use('/public', (req, res, next) => {
   if (req.method === 'GET') {
-    return publicGetCache(req, res, next);
+    return publicGetCache(req, res, () => {
+      const cachedJson = res.json.bind(res);
+      res.json = (payload) => cachedJson(stripPriceFieldsDeep(payload));
+      next();
+    });
   }
   return next();
 });
@@ -203,14 +249,6 @@ router.get('/public/packages', async (req, res, next) => {
       else if (req.query.duration === '7-9') filter.nights = { $gte: 7, $lte: 9 };
       else if (req.query.duration === '10+') filter.nights = { $gte: 10 };
     }
-    const maxPrice = Number(req.query.maxPrice);
-    if (!Number.isNaN(maxPrice) && maxPrice > 0) {
-      filter.priceFrom = { ...(filter.priceFrom || {}), $lte: maxPrice };
-    }
-    const minPrice = Number(req.query.minPrice);
-    if (!Number.isNaN(minPrice) && minPrice >= 0) {
-      filter.priceFrom = { ...(filter.priceFrom || {}), $gte: minPrice };
-    }
     if (typeof req.query.q === 'string' && req.query.q.trim()) {
       const rx = new RegExp(escapeRegex(req.query.q.trim().slice(0, 80)), 'i');
       andClauses.push({
@@ -220,9 +258,7 @@ router.get('/public/packages', async (req, res, next) => {
     if (andClauses.length > 0) filter.$and = andClauses;
 
     let sort = { featured: -1, createdAt: -1 };
-    if (req.query.sort === 'price_asc') sort = { priceFrom: 1 };
-    else if (req.query.sort === 'price_desc') sort = { priceFrom: -1 };
-    else if (req.query.sort === 'rating') sort = { rating: -1 };
+    if (req.query.sort === 'rating') sort = { rating: -1 };
 
     const [items, total] = await Promise.all([
       Package.find(filter).sort(sort).skip(skip).limit(limit).lean(),
@@ -438,9 +474,21 @@ router.get('/public/popular-routes', async (_req, res, next) => {
   }
 });
 
-router.get('/public/airlines', async (_req, res, next) => {
+router.get('/public/airlines', async (req, res, next) => {
   try {
-    const items = await Airline.find({ published: true }).sort({ sortOrder: 1, name: 1 }).limit(50).lean();
+    const filter = { published: true };
+    if (req.query.scope === 'domestic') {
+      filter.$or = [
+        { scope: { $in: ['domestic', 'both'] } },
+        { scope: { $exists: false } },
+      ];
+    } else if (req.query.scope === 'international') {
+      filter.$or = [
+        { scope: { $in: ['international', 'both'] } },
+        { scope: { $exists: false } },
+      ];
+    }
+    const items = await Airline.find(filter).sort({ sortOrder: 1, name: 1 }).limit(100).lean();
     res.json({ items });
   } catch (err) {
     next(err);
@@ -483,12 +531,17 @@ router.get('/public/sitemap-data', async (_req, res, next) => {
 });
 
 function sanitizeLeadDetails(serviceType, rawDetails) {
-  const input = rawDetails && typeof rawDetails === 'object' ? rawDetails : {};
   if (serviceType === 'air-ticket') {
+    const input = rawDetails && typeof rawDetails === 'object' ? rawDetails : {};
     const p = airTicketDetailsSchema.parse(input);
+    const fromAirport = findAirportByInput(p.from, p.scope);
+    const toAirport = findAirportByInput(p.to, p.scope);
     return {
-      from: stripPlainText(p.from),
-      to: stripPlainText(p.to),
+      scope: p.scope,
+      from: fromAirport ? formatAirportLabel(fromAirport) : stripPlainText(p.from),
+      fromCode: fromAirport ? fromAirport.code : '',
+      to: toAirport ? formatAirportLabel(toAirport) : stripPlainText(p.to),
+      toCode: toAirport ? toAirport.code : '',
       tripType: p.tripType,
       departureDate: stripPlainText(p.departureDate),
       returnDate: p.tripType === 'round-trip' ? stripPlainText(p.returnDate) : '',
@@ -499,35 +552,72 @@ function sanitizeLeadDetails(serviceType, rawDetails) {
       preferredAirline: stripPlainText(p.preferredAirline),
     };
   }
-  if (serviceType === 'hajj' || serviceType === 'umrah') {
-    const p = hajjUmrahDetailsSchema.parse(input);
+  if (serviceType === 'hotel') {
+    const input = rawDetails && typeof rawDetails === 'object' ? rawDetails : {};
+    const p = hotelDetailsSchema.parse(input);
     return {
-      travelMonth: stripPlainText(p.travelMonth),
-      pilgrims: p.pilgrims,
-      hotelPreference: stripPlainText(p.hotelPreference),
-      roomSharing: stripPlainText(p.roomSharing),
-    };
-  }
-  if (serviceType === 'visa') {
-    const p = visaDetailsSchema.parse(input);
-    return {
-      destinationCountry: stripPlainText(p.destinationCountry),
-      visaType: p.visaType,
-      expectedTravelDate: stripPlainText(p.expectedTravelDate),
-      passportAvailable: p.passportAvailable,
-    };
-  }
-  if (serviceType === 'student-visa') {
-    const p = studentVisaDetailsSchema.parse(input);
-    return {
-      preferredCountry: stripPlainText(p.preferredCountry),
-      lastEducation: stripPlainText(p.lastEducation),
-      passingYear: stripPlainText(p.passingYear),
-      englishTestScore: stripPlainText(p.englishTestScore),
-      intake: stripPlainText(p.intake),
+      scope: p.scope,
+      destination: stripPlainText(p.destination),
+      checkIn: stripPlainText(p.checkIn),
+      checkOut: stripPlainText(p.checkOut),
+      rooms: p.rooms,
+      adults: p.adults,
+      children: p.children,
+      hotelCategory: p.hotelCategory,
     };
   }
   return {};
+}
+
+function formatFirstZodError(zodError) {
+  const first = zodError.issues?.[0];
+  return first?.message || 'Please check your enquiry details and try again.';
+}
+
+async function resolveSelectedTitles(data) {
+  let serviceTitle = stripPlainText(data.serviceTitle || '');
+  const serviceSlug = stripPlainText(data.serviceSlug || '').toLowerCase();
+  let packageTitle = stripPlainText(data.packageTitle || '');
+  const packageSlug = stripPlainText(data.packageSlug || '').toLowerCase();
+
+  const lookups = [];
+  if (packageSlug) {
+    lookups.push(
+      Package.findOne({ slug: packageSlug, published: true })
+        .select('title')
+        .lean()
+        .then((pkg) => {
+          if (pkg?.title) packageTitle = stripPlainText(pkg.title);
+        })
+    );
+  }
+  if (serviceSlug) {
+    if (data.serviceType === 'visa') {
+      lookups.push(
+        VisaService.findOne({ slug: serviceSlug, published: true })
+          .select('country visaType')
+          .lean()
+          .then((visa) => {
+            if (visa) {
+              serviceTitle = stripPlainText(
+                visa.country === 'Any' ? 'Student Visa Consultancy' : `${visa.country} Visa`
+              );
+            }
+          })
+      );
+    } else {
+      lookups.push(
+        Service.findOne({ slug: serviceSlug, published: true })
+          .select('title')
+          .lean()
+          .then((svc) => {
+            if (svc?.title) serviceTitle = stripPlainText(svc.title);
+          })
+      );
+    }
+  }
+  if (lookups.length > 0) await Promise.all(lookups);
+  return { serviceTitle, serviceSlug, packageTitle, packageSlug };
 }
 
 router.post(
@@ -537,41 +627,177 @@ router.post(
   verifyPublicFormProtection,
   async (req, res, next) => {
     try {
-      const parsed = createLeadSchema.safeParse(req.body);
-      if (!parsed.success) {
-        return res.status(400).json({
-          error: 'Please check your enquiry details and try again.',
-          details: z.flattenError(parsed.error).fieldErrors,
-        });
+      let contact;
+      let contextData;
+      let rawDetails;
+      let profileUpdated = false;
+
+      if (req.user) {
+        const parsed = createAuthenticatedLeadSchema.safeParse(req.body);
+        if (!parsed.success) {
+          return res.status(400).json({
+            error: formatFirstZodError(parsed.error),
+            details: z.flattenError(parsed.error).fieldErrors,
+          });
+        }
+        const { honeypot: _h, captchaToken: _c, details, fullName, email, phone, city, countryCode, ...rest } =
+          parsed.data;
+        contextData = rest;
+        rawDetails = details;
+
+        // Server is the authority: always prefer saved profile fields and ignore client overrides
+        const dbName = String(req.user.displayName || '').trim();
+        const dbCity = String(req.user.city || '').trim();
+        const dbCountryCode = String(req.user.countryCode || '').trim().toUpperCase();
+        const dbEmail = String(req.user.email || '').trim().toLowerCase();
+        const dbPhone = String(req.user.phone || '').trim();
+
+        const hasDbName = dbName.length >= 2;
+        const hasDbCity = dbCity.length >= 2;
+        const hasDbCountry = isValidCountryCode(dbCountryCode);
+        const hasDbContact = Boolean(dbPhone || dbEmail);
+
+        if (hasDbName && hasDbCity && hasDbCountry && hasDbContact) {
+          contact = {
+            fullName: stripPlainText(dbName),
+            email: dbEmail,
+            phone: stripPlainText(dbPhone),
+            city: stripPlainText(dbCity),
+            countryCode: dbCountryCode,
+            country: getCountryName(dbCountryCode),
+          };
+        } else {
+          // Fill only the missing items from the request and validate strictly
+          const mergedCandidate = {
+            fullName: hasDbName ? dbName : String(fullName || '').trim(),
+            email: dbEmail || String(email || '').trim().toLowerCase(),
+            phone: dbPhone || String(phone || '').trim(),
+            city: hasDbCity ? dbCity : String(city || '').trim(),
+            countryCode: hasDbCountry ? dbCountryCode : String(countryCode || 'BD').trim().toUpperCase(),
+            ...rest,
+            ...(details ? { details } : {}),
+          };
+          const mergedParsed = createLeadSchema.safeParse(mergedCandidate);
+          if (!mergedParsed.success) {
+            return res.status(400).json({
+              error: formatFirstZodError(mergedParsed.error),
+              details: z.flattenError(mergedParsed.error).fieldErrors,
+            });
+          }
+          contact = {
+            fullName: stripPlainText(mergedParsed.data.fullName),
+            email: mergedParsed.data.email ? mergedParsed.data.email.toLowerCase() : '',
+            phone: stripPlainText(mergedParsed.data.phone),
+            city: stripPlainText(mergedParsed.data.city),
+            countryCode: mergedParsed.data.countryCode,
+            country: getCountryName(mergedParsed.data.countryCode),
+          };
+
+          // Persist newly supplied missing profile items once
+          if (!hasDbName && contact.fullName) {
+            req.user.displayName = contact.fullName;
+            profileUpdated = true;
+          }
+          if (!hasDbCity && contact.city) {
+            req.user.city = contact.city;
+            profileUpdated = true;
+          }
+          if (!hasDbCountry && contact.countryCode) {
+            req.user.countryCode = contact.countryCode;
+            req.user.country = contact.country;
+            profileUpdated = true;
+          }
+          if (!dbPhone && contact.phone) {
+            req.user.phone = contact.phone;
+            profileUpdated = true;
+          }
+          if (profileUpdated) {
+            await req.user.save();
+          }
+        }
+      } else {
+        const parsed = createLeadSchema.safeParse(req.body);
+        if (!parsed.success) {
+          return res.status(400).json({
+            error: formatFirstZodError(parsed.error),
+            details: z.flattenError(parsed.error).fieldErrors,
+          });
+        }
+        const { honeypot: _h, captchaToken: _c, details, fullName, email, phone, city, countryCode, ...rest } =
+          parsed.data;
+        contextData = rest;
+        rawDetails = details;
+        contact = {
+          fullName: stripPlainText(fullName),
+          email: email ? email.toLowerCase() : '',
+          phone: stripPlainText(phone),
+          city: stripPlainText(city),
+          countryCode,
+          country: getCountryName(countryCode),
+        };
       }
 
-      const { honeypot: _h, captchaToken: _c, details: rawDetails, ...data } = parsed.data;
-      const cleanDetails = sanitizeLeadDetails(data.serviceType, rawDetails);
-      const travelersCount =
-        data.serviceType === 'air-ticket'
-          ? Math.max(1, (cleanDetails.adults || 1) + (cleanDetails.children || 0) + (cleanDetails.infants || 0))
-          : data.serviceType === 'hajj' || data.serviceType === 'umrah'
-            ? Math.max(1, cleanDetails.pilgrims || data.travelers || 1)
-            : data.travelers;
+      const cleanDetails = sanitizeLeadDetails(contextData.serviceType, rawDetails);
+      const isAirTicket = contextData.serviceType === 'air-ticket';
+      const isHotel = contextData.serviceType === 'hotel';
+
+      // Verify preferred airline (when selected) is published for the chosen scope
+      if (isAirTicket && cleanDetails.preferredAirline) {
+        const airlineDoc = await Airline.findOne({
+          name: cleanDetails.preferredAirline,
+          published: true,
+          $or: [
+            { scope: { $in: [cleanDetails.scope, 'both'] } },
+            { scope: { $exists: false } },
+          ],
+        })
+          .select('name')
+          .lean();
+        if (!airlineDoc) {
+          return res.status(400).json({
+            error: 'Selected airline is not available for this flight type.',
+          });
+        }
+        cleanDetails.preferredAirline = airlineDoc.name;
+      }
+
+      const selected = await resolveSelectedTitles(contextData);
+      const travelersCount = isAirTicket
+        ? Math.max(1, (cleanDetails.adults || 1) + (cleanDetails.children || 0) + (cleanDetails.infants || 0))
+        : isHotel
+          ? Math.max(1, (cleanDetails.adults || 1) + (cleanDetails.children || 0))
+          : 1;
 
       const lead = await Lead.create({
         userId: req.user?.firebaseUid || null,
-        fullName: stripPlainText(data.fullName),
-        email: data.email ? data.email.toLowerCase() : '',
-        phone: stripPlainText(data.phone),
-        serviceType: data.serviceType,
-        serviceTitle: stripPlainText(data.serviceTitle),
-        serviceSlug: stripPlainText(data.serviceSlug),
-        destination: stripPlainText(data.destination),
-        packageTitle: stripPlainText(data.packageTitle),
-        packageSlug: stripPlainText(data.packageSlug),
-        travelDate: stripPlainText(data.travelDate),
-        duration: stripPlainText(data.duration),
+        fullName: contact.fullName,
+        email: contact.email,
+        phone: contact.phone,
+        city: contact.city,
+        countryCode: contact.countryCode,
+        country: contact.country,
+        serviceType: contextData.serviceType,
+        serviceTitle:
+          selected.serviceTitle ||
+          (isAirTicket ? 'Air Ticketing' : isHotel ? 'Hotel Booking' : ''),
+        serviceSlug: selected.serviceSlug,
+        destination: isAirTicket
+          ? `${cleanDetails.from} → ${cleanDetails.to}`
+          : isHotel
+            ? cleanDetails.destination
+            : '',
+        packageTitle: selected.packageTitle,
+        packageSlug: selected.packageSlug,
+        travelDate: isAirTicket
+          ? cleanDetails.departureDate
+          : isHotel
+            ? cleanDetails.checkIn
+            : '',
+        duration: '',
         travelers: travelersCount,
-        budget: stripPlainText(data.budget),
         details: cleanDetails,
-        message: stripPlainText(data.message),
-        source: stripPlainText(data.source || 'website'),
+        message: '',
+        source: stripPlainText(contextData.source || 'website'),
         status: 'new',
       });
 
@@ -583,6 +809,7 @@ router.post(
       res.status(201).json({
         ok: true,
         id: lead._id,
+        profileUpdated,
         message: 'Thank you. Our travel desk has received your enquiry.',
       });
     } catch (err) {

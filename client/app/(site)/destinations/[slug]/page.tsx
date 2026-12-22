@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { Calendar, Check } from 'lucide-react';
 import { PackageCard } from '@/components/PackageCard';
 import { SafeNextImage, SectionTitle } from '@/components/ui';
-import { assetUrl, formatBDT, SITE_URL } from '@/lib/api';
+import { assetUrl, SITE_URL } from '@/lib/api';
 import { buildBreadcrumbJsonLd, buildPageMetadata, safeJsonLd } from '@/lib/seo';
 import { serverApiGet, serverMetadataGet } from '@/lib/server-api';
 import type { Destination } from '@/lib/types';
@@ -82,14 +82,6 @@ export default async function DestinationDetailPage({ params }: { params: Promis
           </div>
           <div className="bg-white rounded-[16px] p-5 sm:p-6 shadow-[0_4px_20px_rgba(18,48,107,0.08)] flex flex-col justify-between gap-4">
             <div className="space-y-4">
-              {dest.startingPrice > 0 && (
-                <div>
-                  <p className="text-xs font-medium text-[#64748B]">Typical trip starts from</p>
-                  <p className="font-display text-2xl font-bold text-[#12306B] tabular-nums">
-                    {formatBDT(dest.startingPrice)}
-                  </p>
-                </div>
-              )}
               {dest.bestMonths?.length > 0 && (
                 <div>
                   <h3 className="font-display text-base font-bold text-[#12306B] flex items-center gap-2 mb-2">

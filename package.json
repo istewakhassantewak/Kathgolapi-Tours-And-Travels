@@ -9,6 +9,9 @@
     "lint": "npm --prefix client run lint",
     "dev:server": "npm --prefix server run dev",
     "start:server": "npm --prefix server run start",
-    "install:all": "npm --prefix client install && npm --prefix server install"
+    "dev:admin": "npm --prefix admin run dev",
+    "build:admin": "npm --prefix admin run build",
+    "start:admin": "npm --prefix admin run start",
+    "install:all": "npm --prefix client install && npm --prefix admin install && npm --prefix server install"
   }
 }

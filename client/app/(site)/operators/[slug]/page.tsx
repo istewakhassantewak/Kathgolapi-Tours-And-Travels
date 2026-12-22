@@ -92,7 +92,7 @@ export default async function OperatorDetailPage({
             href="/plan-trip"
             className="min-h-[48px] inline-flex items-center justify-center text-center px-5 py-3 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px] whitespace-nowrap"
           >
-            Request a Quote
+            Send enquiry
           </Link>
         </div>
 

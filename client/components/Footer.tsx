@@ -23,7 +23,7 @@ export function Footer({ settings }: { settings: SiteSettings; counts?: NavCount
               />
             </Link>
             <p className="mt-4 text-base sm:text-sm text-slate-300 leading-relaxed max-w-xs">
-              Plan your next domestic or international holiday with transparent quotes and trusted local coordination.
+              Plan your next domestic or international holiday with clear details and trusted local coordination.
             </p>
           </div>
 
@@ -31,6 +31,8 @@ export function Footer({ settings }: { settings: SiteSettings; counts?: NavCount
             <h3 className="font-display text-sm font-semibold text-white mb-3 sm:mb-4">Explore</h3>
             <ul className="space-y-1 sm:space-y-2.5 text-base sm:text-sm text-slate-300">
               <li><Link href="/packages" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Packages</Link></li>
+              <li><Link href="/air-ticket" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Air Ticket</Link></li>
+              <li><Link href="/hotel-booking" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Hotel Booking</Link></li>
               <li><Link href="/services" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Services</Link></li>
               <li><Link href="/visa" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Visa Processing</Link></li>
               <li><Link href="/destinations" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Destinations</Link></li>
@@ -47,7 +49,6 @@ export function Footer({ settings }: { settings: SiteSettings; counts?: NavCount
               <li><Link href="/plan-trip" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Plan My Trip</Link></li>
               <li><Link href="/contact" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Contact</Link></li>
               <li><Link href="/terms" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Terms & Conditions</Link></li>
-              <li><Link href="/admin/login" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Admin Login</Link></li>
             </ul>
           </div>
 

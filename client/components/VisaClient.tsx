@@ -2,9 +2,9 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Clock, FileCheck2, Info, Search, Wallet } from 'lucide-react';
+import { ArrowRight, Clock, FileCheck2, Info, Search } from 'lucide-react';
 import { EmptyState, SafeNextImage } from '@/components/ui';
-import { formatBDT, VISA_TYPE_LABELS } from '@/lib/api';
+import { VISA_TYPE_LABELS } from '@/lib/api';
 import type { VisaService } from '@/lib/types';
 
 export function VisaClient({
@@ -175,20 +175,12 @@ export function VisaClient({
                   </p>
                 )}
 
-                {(item.processingTime || (typeof item.fee === 'number' && item.fee > 0)) && (
+                {item.processingTime && (
                   <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-3 text-xs text-[#64748B]">
-                    {item.processingTime && (
-                      <span className="inline-flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5 text-[#2B6CB0]" />
-                        {item.processingTime}
-                      </span>
-                    )}
-                    {typeof item.fee === 'number' && item.fee > 0 && (
-                      <span className="inline-flex items-center gap-1 font-semibold text-[#12306B] tabular-nums">
-                        <Wallet className="w-3.5 h-3.5 text-[#2B6CB0]" />
-                        {formatBDT(item.fee)}
-                      </span>
-                    )}
+                    <span className="inline-flex items-center gap-1">
+                      <Clock className="w-3.5 h-3.5 text-[#2B6CB0]" />
+                      {item.processingTime}
+                    </span>
                   </div>
                 )}
 

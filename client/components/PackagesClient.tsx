@@ -15,7 +15,6 @@ export function PackagesClient({ themes }: { themes: Theme[] }) {
   const [packageType, setPackageType] = useState(params.get('packageType') || '');
   const [category, setCategory] = useState(params.get('category') || '');
   const [duration, setDuration] = useState(params.get('duration') || '');
-  const [maxPrice, setMaxPrice] = useState(params.get('maxPrice') || '');
   const [sort, setSort] = useState('');
   const [page, setPage] = useState(1);
 
@@ -36,7 +35,6 @@ export function PackagesClient({ themes }: { themes: Theme[] }) {
       if (packageType) qs.set('packageType', packageType);
       if (category) qs.set('category', category);
       if (duration) qs.set('duration', duration);
-      if (maxPrice) qs.set('maxPrice', maxPrice);
       if (sort) qs.set('sort', sort);
       qs.set('page', String(page));
       qs.set('limit', '9');
@@ -55,7 +53,7 @@ export function PackagesClient({ themes }: { themes: Theme[] }) {
     } finally {
       setLoading(false);
     }
-  }, [q, scope, packageType, category, duration, maxPrice, sort, page]);
+  }, [q, scope, packageType, category, duration, sort, page]);
 
   useEffect(() => {
     void load();
@@ -67,7 +65,6 @@ export function PackagesClient({ themes }: { themes: Theme[] }) {
     setPackageType('');
     setCategory('');
     setDuration('');
-    setMaxPrice('');
     setSort('');
     setPage(1);
   };
@@ -78,7 +75,7 @@ export function PackagesClient({ themes }: { themes: Theme[] }) {
         <SectionTitle
           eyebrow="Explore"
           title="Tour Packages"
-          subtitle="Find the right trip by place, length, budget, or travel style."
+          subtitle="Find the right trip by place, length, or travel style."
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
@@ -161,24 +158,9 @@ export function PackagesClient({ themes }: { themes: Theme[] }) {
               </div>
 
               <div>
-                <label htmlFor="pkg-filter-maxprice" className="block text-xs font-semibold text-[#12306B] mb-1">Max Price (৳ BDT)</label>
-                <input
-                  id="pkg-filter-maxprice"
-                  type="number"
-                  min={0}
-                  value={maxPrice}
-                  onChange={(e) => { setMaxPrice(e.target.value); setPage(1); }}
-                  placeholder="Any amount in ৳"
-                  className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm border border-slate-200 rounded-[10px]"
-                />
-              </div>
-
-              <div>
                 <label htmlFor="pkg-filter-sort" className="block text-xs font-semibold text-[#12306B] mb-1">Sort By</label>
                 <select id="pkg-filter-sort" value={sort} onChange={(e) => setSort(e.target.value)} className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm border border-slate-200 rounded-[10px] bg-white">
                   <option value="">Featured</option>
-                  <option value="price_asc">Price: Low to High</option>
-                  <option value="price_desc">Price: High to Low</option>
                   <option value="rating">Top Rated</option>
                 </select>
               </div>

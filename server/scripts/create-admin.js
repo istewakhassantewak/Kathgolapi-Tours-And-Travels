@@ -17,6 +17,13 @@ async function main() {
     console.warn(`Warning: ${env.firstAdminEmail} is not email-verified in Firebase yet. Verify it before signing into /admin/login.`);
   }
 
+  const existing = await User.findOne({ firebaseUid: fbUser.uid });
+  if (existing?.role === 'owner') {
+    console.log(`${existing.email} already has the owner role. No changes made.`);
+    await mongoose.disconnect();
+    return;
+  }
+
   const user = await User.findOneAndUpdate(
     { firebaseUid: fbUser.uid },
     {
