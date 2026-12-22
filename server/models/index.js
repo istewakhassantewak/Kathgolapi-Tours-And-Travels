@@ -331,7 +331,7 @@ const userSchema = new Schema(
     city: { type: String, default: '', trim: true, maxlength: 80 },
     countryCode: { type: String, default: '', uppercase: true, trim: true, maxlength: 2 },
     country: { type: String, default: '', trim: true, maxlength: 100 },
-    role: { type: String, enum: ['user', 'admin', 'owner'], default: 'user', index: true },
+    role: { type: String, enum: ['user', 'admin', 'owner'], default: 'user' },
     emailVerified: { type: Boolean, default: false },
     savedPackages: { type: [String], default: [] },
     disabled: { type: Boolean, default: false },
