@@ -140,6 +140,14 @@ const nextConfig = {
       },
     ];
   },
+  async redirects() {
+    return [
+      { source: '/themes', destination: '/', permanent: false },
+      { source: '/themes/:path*', destination: '/', permanent: false },
+      { source: '/operators', destination: '/', permanent: false },
+      { source: '/operators/:path*', destination: '/', permanent: false },
+    ];
+  },
 };
 
 export default nextConfig;

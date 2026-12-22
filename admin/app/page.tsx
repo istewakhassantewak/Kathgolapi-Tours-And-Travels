@@ -6,7 +6,6 @@ import {
   BarChart3,
   BookOpen,
   Briefcase,
-  Building2,
   CalendarDays,
   FileCheck2,
   HelpCircle,
@@ -17,7 +16,6 @@ import {
   Package,
   Plane,
   Route,
-  Tags,
   Users,
 } from 'lucide-react';
 import { adminRequest } from '@/lib/api';
@@ -93,8 +91,6 @@ export default function AdminDashboardPage() {
     { label: 'Destinations', value: data.counts.destinations, href: '/destinations', icon: MapPin },
     { label: 'New Enquiries', value: data.counts.newLeads, href: '/leads', icon: Inbox, accent: true },
     { label: 'Total Enquiries', value: data.counts.leads, href: '/leads', icon: Inbox },
-    { label: 'Themes', value: data.counts.themes, href: '/themes', icon: Tags },
-    { label: 'Operators', value: data.counts.operators, href: '/operators', icon: Building2 },
     { label: 'Blogs', value: data.counts.blogs, href: '/blogs', icon: BookOpen },
     { label: 'Banners', value: data.counts.banners, href: '/banners', icon: ImageIcon },
     { label: 'Monthly Guides', value: data.counts.monthlyGuides, href: '/monthly-guides', icon: CalendarDays },

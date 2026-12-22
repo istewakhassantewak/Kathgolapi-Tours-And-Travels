@@ -62,6 +62,7 @@ export const EMPTY_SETTINGS: SiteSettings = {
   whatsappNumber2: '',
   facebookUrl: '',
   instagramUrl: '',
+  tiktokUrl: '',
   youtubeUrl: '',
   aboutText: '',
   termsText: '',

@@ -7,7 +7,6 @@ import {
   BarChart3,
   BookOpen,
   Briefcase,
-  Building2,
   CalendarDays,
   ExternalLink,
   FileCheck2,
@@ -25,7 +24,6 @@ import {
   Route,
   Settings,
   ShieldCheck,
-  Tags,
   UserPlus,
   Users,
   X,
@@ -43,8 +41,6 @@ const BASE_NAV_ITEMS = [
   { href: '/popular-routes', label: 'Popular Routes', icon: Route },
   { href: '/airlines', label: 'Airlines', icon: Plane },
   { href: '/destinations', label: 'Destinations', icon: MapPin },
-  { href: '/themes', label: 'Themes', icon: Tags },
-  { href: '/operators', label: 'Operators', icon: Building2 },
   { href: '/blogs', label: 'Blogs', icon: BookOpen },
   { href: '/banners', label: 'Banners', icon: ImageIcon },
   { href: '/monthly-guides', label: 'Monthly Guides', icon: CalendarDays },
@@ -98,11 +94,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     );
   }
 
+  const settingsIdx = BASE_NAV_ITEMS.findIndex((i) => i.href === '/settings');
   const navItems = isOwner
     ? [
-        ...BASE_NAV_ITEMS.slice(0, 16),
+        ...BASE_NAV_ITEMS.slice(0, settingsIdx),
         { href: '/team', label: 'Team', icon: UserPlus },
-        ...BASE_NAV_ITEMS.slice(16),
+        ...BASE_NAV_ITEMS.slice(settingsIdx),
       ]
     : BASE_NAV_ITEMS;
 

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { findAirportByInput } from './airports.js';
 import { DEFAULT_COUNTRY_CODE, isValidCountryCode } from './countries.js';
+import { evaluatePassword } from './password.js';
 import { normalizePhoneNumber } from './phone.js';
 
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -656,10 +657,22 @@ export const adminInviteAcceptSchema = z
   .object({
     token: z.string().trim().min(20, 'Invalid invite link.').max(256),
     displayName: z.string().trim().max(120).optional(),
-    password: z.string().min(8, 'Password must be at least 8 characters.').max(128).optional(),
+    password: z.string().max(128).optional(),
     idToken: z.string().trim().min(20).max(8192).optional(),
   })
-  .strict();
+  .strict()
+  .superRefine((val, ctx) => {
+    if (val.password !== undefined) {
+      const check = evaluatePassword(val.password);
+      if (!check.isValid) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['password'],
+          message: check.error,
+        });
+      }
+    }
+  });
 
 export const siteSettingsSchema = z
   .object({
@@ -677,6 +690,7 @@ export const siteSettingsSchema = z
     whatsappNumber2: z.string().trim().max(40).default(''),
     facebookUrl: safeUrl.default(''),
     instagramUrl: safeUrl.default(''),
+    tiktokUrl: safeUrl.default(''),
     youtubeUrl: safeUrl.default(''),
     aboutText: z.string().max(10000).default(''),
     termsText: z.string().max(20000).default(''),

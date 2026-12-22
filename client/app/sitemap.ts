@@ -19,8 +19,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/services',
     '/visa',
     '/destinations',
-    '/themes',
-    '/operators',
     '/blogs',
     '/plan-trip',
     '/about',
@@ -40,8 +38,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       services?: SitemapEntry[];
       visaServices?: SitemapEntry[];
       destinations?: SitemapEntry[];
-      themes?: SitemapEntry[];
-      operators?: SitemapEntry[];
       blogs?: SitemapEntry[];
     };
 
@@ -59,8 +55,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...mapEntries(data.services, '/services', 0.9),
       ...mapEntries(data.visaServices, '/visa', 0.9),
       ...mapEntries(data.destinations, '/destinations', 0.85),
-      ...mapEntries(data.themes, '/themes', 0.75),
-      ...mapEntries(data.operators, '/operators', 0.7),
       ...mapEntries(data.blogs, '/blogs', 0.8),
     ];
   } catch {

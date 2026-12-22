@@ -43,6 +43,7 @@ async function getSettingsDoc() {
       ...existing,
       contactPhone2: existing.contactPhone2 || '',
       whatsappNumber2: existing.whatsappNumber2 || '',
+      tiktokUrl: existing.tiktokUrl || '',
     };
   }
   return {
@@ -60,6 +61,7 @@ async function getSettingsDoc() {
     whatsappNumber2: '',
     facebookUrl: '',
     instagramUrl: '',
+    tiktokUrl: '',
     youtubeUrl: '',
     aboutText: '',
     termsText: '',

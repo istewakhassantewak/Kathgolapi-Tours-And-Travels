@@ -807,6 +807,7 @@ router.get('/settings', async (_req, res, next) => {
         whatsappNumber2: '',
         facebookUrl: '',
         instagramUrl: '',
+        tiktokUrl: '',
         youtubeUrl: '',
         aboutText: '',
         termsText: '',

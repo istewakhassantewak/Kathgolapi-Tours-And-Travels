@@ -35,6 +35,7 @@ export default function AdminSettingsPage() {
             whatsappNumber2: data.whatsappNumber2 || '',
             facebookUrl: data.facebookUrl || '',
             instagramUrl: data.instagramUrl || '',
+            tiktokUrl: data.tiktokUrl || '',
             youtubeUrl: data.youtubeUrl || '',
             aboutText: data.aboutText || '',
             termsText: data.termsText || '',
@@ -71,6 +72,7 @@ export default function AdminSettingsPage() {
         whatsappNumber2: (form.whatsappNumber2 || '').trim(),
         facebookUrl: form.facebookUrl.trim(),
         instagramUrl: form.instagramUrl.trim(),
+        tiktokUrl: (form.tiktokUrl || '').trim(),
         youtubeUrl: form.youtubeUrl.trim(),
         aboutText: form.aboutText,
         termsText: form.termsText,
@@ -249,9 +251,23 @@ export default function AdminSettingsPage() {
               className={inputClass}
             />
           </div>
-          <div className="sm:col-span-2">
-            <label className="block text-xs font-semibold text-[#12306B] mb-1.5">YouTube URL</label>
+          <div>
+            <label htmlFor="settings-tiktok" className="block text-xs font-semibold text-[#12306B] mb-1.5">TikTok URL</label>
             <input
+              id="settings-tiktok"
+              type="url"
+              placeholder="https://www.tiktok.com/@..."
+              value={form.tiktokUrl || ''}
+              onChange={(e) => setForm((p) => ({ ...p, tiktokUrl: e.target.value }))}
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label htmlFor="settings-youtube" className="block text-xs font-semibold text-[#12306B] mb-1.5">YouTube URL</label>
+            <input
+              id="settings-youtube"
+              type="url"
+              placeholder="https://www.youtube.com/@..."
               value={form.youtubeUrl}
               onChange={(e) => setForm((p) => ({ ...p, youtubeUrl: e.target.value }))}
               className={inputClass}

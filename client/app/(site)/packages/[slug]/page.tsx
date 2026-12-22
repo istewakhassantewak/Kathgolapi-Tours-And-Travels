@@ -164,14 +164,7 @@ export default async function PackageDetailPage({
                         <ShieldCheck className="w-4 h-4 text-[#16A34A] mt-0.5 shrink-0" />
                         <div>
                           <dt className="text-[11px] font-medium text-[#64748B]">Tour Operator</dt>
-                          <dd>
-                            <Link
-                              href={`/operators/${pkg.operatorSlug}`}
-                              className="font-semibold text-[#12306B] hover:text-[#D81B60]"
-                            >
-                              {pkg.operatorName}
-                            </Link>
-                          </dd>
+                          <dd className="font-semibold text-[#0F172A]">{pkg.operatorName}</dd>
                         </div>
                       </div>
                     )}

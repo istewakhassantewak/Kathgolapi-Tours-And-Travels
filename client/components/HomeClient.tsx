@@ -15,11 +15,10 @@ import {
   Plane,
   Search,
   ShieldCheck,
-  Star,
   Users,
 } from 'lucide-react';
 import { PackageCard } from '@/components/PackageCard';
-import { AnimatedNumber, CategoryIcon, EmptyState, SafeNextImage, SectionTitle } from '@/components/ui';
+import { AnimatedNumber, EmptyState, SafeNextImage, SectionTitle } from '@/components/ui';
 import { SERVICE_TYPE_LABELS, VISA_TYPE_LABELS } from '@/lib/api';
 import type { HomePayload, TravelScope } from '@/lib/types';
 
@@ -87,8 +86,8 @@ export function HomeClient({ data }: { data: HomePayload }) {
   return (
     <>
       {/* Hero */}
-      <section className="relative bg-[#0C2250] pb-10 sm:pb-14">
-        <div className="relative min-h-[400px] sm:min-h-[460px] md:min-h-[520px] lg:min-h-[560px] w-full overflow-hidden flex items-center">
+      <section className="relative bg-white">
+        <div className="relative min-h-[300px] sm:min-h-[380px] md:aspect-[16/9] md:min-h-0 md:max-h-[460px] lg:max-h-[580px] xl:max-h-[640px] w-full overflow-hidden flex items-center bg-[#0C2250]">
           {data.settings.heroImage?.url ? (
             <div className="absolute inset-0 w-full h-full overflow-hidden" aria-hidden="true">
               <SafeNextImage
@@ -105,23 +104,23 @@ export function HomeClient({ data }: { data: HomePayload }) {
             <div className="absolute inset-0 w-full h-full bg-gradient-to-br from-[#0C2250] via-[#12306B] to-[#2B6CB0]" />
           )}
           <div
-            className="absolute inset-0 bg-gradient-to-r from-[#0C2250]/90 via-[#12306B]/68 to-[#0C2250]/35 sm:via-[#12306B]/60 sm:to-[#0C2250]/25"
+            className="absolute inset-0 bg-gradient-to-r from-[#0C2250]/85 via-[#12306B]/55 to-[#0C2250]/20"
             aria-hidden="true"
           />
           <div
-            className="absolute inset-0 bg-gradient-to-t from-[#0C2250]/75 via-transparent to-[#0C2250]/25"
+            className="absolute inset-0 bg-gradient-to-t from-[#0C2250]/65 via-transparent to-[#0C2250]/20"
             aria-hidden="true"
           />
-          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-12 pb-24 sm:pt-16 sm:pb-28 lg:py-20 lg:pb-28">
+          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-10 pb-20 sm:pt-14 sm:pb-24 lg:pt-16 lg:pb-28">
             <div className="max-w-2xl">
-              <p className="inline-block text-[11px] sm:text-xs font-semibold uppercase tracking-[0.16em] text-[#FBF3E0] mb-3 drop-shadow-[0_1px_6px_rgba(12,34,80,0.5)]">
+              <p className="inline-block text-[11px] sm:text-xs font-semibold uppercase tracking-[0.16em] text-[#FBF3E0] mb-2.5 sm:mb-3 drop-shadow-[0_1px_6px_rgba(12,34,80,0.5)]">
                 {data.settings.brandName || 'Kathgolapi Tours and Travels'}
               </p>
-              <h1 className="font-display text-[28px] min-[400px]:text-[32px] sm:text-[42px] lg:text-[50px] font-bold leading-[1.12] tracking-tight text-white drop-shadow-[0_2px_14px_rgba(12,34,80,0.45)] text-balance">
+              <h1 className="font-display text-[26px] min-[400px]:text-[30px] sm:text-[40px] lg:text-[48px] font-bold leading-[1.12] tracking-tight text-white drop-shadow-[0_2px_14px_rgba(12,34,80,0.45)] text-balance">
                 {data.settings.heroTitle || 'Plan Your Next Journey With Confidence'}
               </h1>
               {data.settings.heroSubtitle && (
-                <p className="mt-4 text-sm sm:text-base md:text-lg text-slate-100 leading-relaxed max-w-xl drop-shadow-[0_1px_8px_rgba(12,34,80,0.4)]">
+                <p className="mt-3 sm:mt-4 text-sm sm:text-base md:text-lg text-slate-100 leading-relaxed max-w-xl drop-shadow-[0_1px_8px_rgba(12,34,80,0.4)]">
                   {data.settings.heroSubtitle}
                 </p>
               )}
@@ -130,7 +129,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
         </div>
 
         {/* Floating Search / Air Ticket Quick Request Box */}
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 -mt-14 sm:-mt-16 relative z-10">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 sm:-mt-16 lg:-mt-20 relative z-10 pb-8 sm:pb-10">
           <div className="bg-white rounded-[16px] shadow-[0_12px_36px_rgba(18,48,107,0.2)] overflow-hidden">
             <div className="flex border-b border-slate-100 px-2.5 sm:px-3 pt-2.5 gap-1.5 overflow-x-auto" role="tablist" aria-label="Search options">
               <button
@@ -732,58 +731,13 @@ export function HomeClient({ data }: { data: HomePayload }) {
         </div>
       </section>
 
-      {/* Featured Tour Operators (hidden when empty) */}
-      {data.operators.length > 0 && (
-        <section className="py-16 bg-[#F5F8FC]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <SectionTitle eyebrow="Trusted Partners" title="Featured Tour Operators" />
-            <div
-              className={`grid gap-6 ${
-                data.operators.length === 1
-                  ? 'grid-cols-1 max-w-lg'
-                  : data.operators.length === 2
-                    ? 'grid-cols-1 sm:grid-cols-2 max-w-3xl'
-                    : data.operators.length === 3
-                      ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
-                      : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'
-              }`}
-            >
-              {data.operators.map((op) => (
-                <Link key={op._id} href={`/operators/${op.slug}`} className="group card-surface p-6 flex flex-col">
-                  <div className="flex items-center gap-3 mb-3">
-                    <SafeNextImage src={op.logo?.url} alt={op.name} className="w-12 h-12 rounded-[10px] shrink-0" sizes="48px" />
-                    <div className="min-w-0">
-                      <h3 className="font-display text-sm font-bold text-[#12306B] group-hover:text-[#D81B60] truncate">
-                        {op.name}
-                      </h3>
-                      <p className="text-xs text-[#64748B] truncate">{op.location}</p>
-                    </div>
-                  </div>
-                  <p className="text-xs font-semibold text-[#2B6CB0] mb-1.5">{op.specialty}</p>
-                  <p className="text-xs text-[#64748B] line-clamp-3 flex-1">{op.bio}</p>
-                  {op.rating > 0 && (
-                    <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs tabular-nums">
-                      <span className="inline-flex items-center gap-1 font-semibold text-[#0F172A]">
-                        <Star className="w-3.5 h-3.5 fill-[#C8921F] text-[#C8921F]" />
-                        {op.rating.toFixed(1)}
-                      </span>
-                      <span className="text-[#64748B]">{op.toursCompleted.toLocaleString('en-IN')} tours</span>
-                    </div>
-                  )}
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
       {/* Top Destinations (hidden when both empty) */}
       {(data.domesticDestinations.length > 0 || data.internationalDestinations.length > 0) && (
-        <section className="py-16 bg-white">
+        <section className="py-16 bg-[#F5F8FC]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 md:gap-6 mb-6 md:mb-0">
               <SectionTitle eyebrow="Explore" title="Top Destinations" />
-              <div className="inline-flex w-full sm:w-auto p-1 bg-[#F5F8FC] rounded-[10px] self-start mb-4 md:mb-10">
+              <div className="inline-flex w-full sm:w-auto p-1 bg-white rounded-[10px] self-start mb-4 md:mb-10">
                 {(['domestic', 'international'] as const).map((tab) => (
                   <button
                     key={tab}
@@ -831,35 +785,6 @@ export function HomeClient({ data }: { data: HomePayload }) {
                 description="We are adding more destinations soon. Check back shortly or ask our team for trip ideas."
               />
             )}
-          </div>
-        </section>
-      )}
-
-      {/* Holidays by Travel Theme (hidden when empty) */}
-      {data.themes.length > 0 && (
-        <section className="py-16 bg-[#F5F8FC]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <SectionTitle eyebrow="Travel Styles" title="Holidays by Travel Theme" align="center" />
-            <div
-              className={`grid gap-4 ${
-                data.themes.length === 5
-                  ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5'
-                  : data.themes.length <= 4
-                    ? 'grid-cols-2 sm:grid-cols-4'
-                    : 'grid-cols-2 md:grid-cols-3 lg:grid-cols-6'
-              }`}
-            >
-              {data.themes.map((cat) => (
-                <Link key={cat._id} href={`/themes/${cat.slug}`} className="group card-surface p-5 text-center flex flex-col items-center">
-                  <div className="w-14 h-14 rounded-full bg-[#E8F1FB] group-hover:bg-[#D81B60] text-[#2B6CB0] group-hover:text-white flex items-center justify-center transition-colors mb-3">
-                    <CategoryIcon name={cat.iconName} className="w-6 h-6" />
-                  </div>
-                  <h3 className="font-display text-sm font-semibold text-[#12306B] group-hover:text-[#D81B60]">
-                    {cat.name}
-                  </h3>
-                </Link>
-              ))}
-            </div>
           </div>
         </section>
       )}

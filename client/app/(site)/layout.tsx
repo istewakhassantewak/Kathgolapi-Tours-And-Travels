@@ -38,7 +38,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     )
   );
   const email = (settings.contactEmail || 'kathgolapitravels@gmail.com').trim();
-  const sameAs = [settings.facebookUrl, settings.instagramUrl, settings.youtubeUrl]
+  const sameAs = [settings.facebookUrl, settings.instagramUrl, settings.tiktokUrl, settings.youtubeUrl]
     .map((u) => (u || '').trim())
     .filter((u) => u && isSafeUrl(u));
   const logoUrl =

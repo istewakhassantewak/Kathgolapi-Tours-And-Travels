@@ -10,9 +10,7 @@ import type {
   Destination,
   ImageAsset,
   ItineraryDay,
-  Operator,
   PackageType,
-  Theme,
   TourPackage,
 } from '@/lib/types';
 
@@ -20,7 +18,7 @@ interface PackageFormState {
   title: string;
   slug: string;
   route: string;
-  scope: 'domestic' | 'international';
+  scope: 'domestic' | 'international' | '';
   packageType: PackageType;
   destinationSlug: string;
   destinationName: string;
@@ -49,7 +47,7 @@ const EMPTY_FORM: PackageFormState = {
   title: '',
   slug: '',
   route: '',
-  scope: 'domestic',
+  scope: '',
   packageType: 'tour',
   destinationSlug: '',
   destinationName: '',
@@ -78,8 +76,6 @@ export default function AdminPackagesPage() {
   const { requestWithReauth, pushToast } = useAdminAuth();
   const [items, setItems] = useState<TourPackage[]>([]);
   const [destinations, setDestinations] = useState<Destination[]>([]);
-  const [themes, setThemes] = useState<Theme[]>([]);
-  const [operators, setOperators] = useState<Operator[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -98,16 +94,10 @@ export default function AdminPackagesPage() {
 
   const loadRefs = useCallback(async () => {
     try {
-      const [dRes, tRes, oRes] = await Promise.all([
-        adminRequest<{ items: Destination[] }>('/api/admin/destinations?limit=50'),
-        adminRequest<{ items: Theme[] }>('/api/admin/themes?limit=50'),
-        adminRequest<{ items: Operator[] }>('/api/admin/operators?limit=50'),
-      ]);
+      const dRes = await adminRequest<{ items: Destination[] }>('/api/admin/destinations?limit=50');
       setDestinations(dRes.items || []);
-      setThemes(tRes.items || []);
-      setOperators(oRes.items || []);
     } catch {
-      // Optional dropdowns
+      // Optional dropdown
     }
   }, []);
 
@@ -169,7 +159,7 @@ export default function AdminPackagesPage() {
       title: pkg.title || '',
       slug: pkg.slug || '',
       route: pkg.route || '',
-      scope: pkg.scope || 'domestic',
+      scope: pkg.scope === 'domestic' || pkg.scope === 'international' ? pkg.scope : '',
       packageType: pkg.packageType || 'tour',
       destinationSlug: pkg.destinationSlug || '',
       destinationName: pkg.destinationName || '',
@@ -241,6 +231,11 @@ export default function AdminPackagesPage() {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError('');
+
+    if (form.scope !== 'domestic' && form.scope !== 'international') {
+      setFormError('Please select Domestic or International.');
+      return;
+    }
 
     const cleanItinerary = form.itinerary
       .filter((d) => d.title.trim())
@@ -599,18 +594,23 @@ export default function AdminPackagesPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#12306B] mb-1.5">Trip Type *</label>
+                  <label htmlFor="pkg-scope" className="block text-xs font-semibold text-[#12306B] mb-1.5">
+                    Region (Domestic / International) *
+                  </label>
                   <select
+                    id="pkg-scope"
+                    required
                     value={form.scope}
                     onChange={(e) =>
                       setForm((prev) => ({
                         ...prev,
-                        scope: e.target.value as 'domestic' | 'international',
+                        scope: e.target.value as 'domestic' | 'international' | '',
                       }))
                     }
                     className={inputClass}
                   >
-                    <option value="domestic">Bangladesh (Domestic)</option>
+                    <option value="" disabled>Select Domestic or International</option>
+                    <option value="domestic">Domestic (Bangladesh)</option>
                     <option value="international">International</option>
                   </select>
                 </div>
@@ -689,46 +689,6 @@ export default function AdminPackagesPage() {
                       })}
                     </div>
                   )}
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-[#12306B] mb-1.5">Theme</label>
-                  <select
-                    value={form.categorySlug}
-                    onChange={(e) => {
-                      const t = themes.find((x) => x.slug === e.target.value);
-                      setForm((prev) => ({
-                        ...prev,
-                        categorySlug: e.target.value,
-                        categoryName: t?.name || '',
-                      }));
-                    }}
-                    className={inputClass}
-                  >
-                    <option value="">None selected</option>
-                    {themes.map((t) => (
-                      <option key={t._id} value={t.slug}>{t.name}</option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-[#12306B] mb-1.5">Operator</label>
-                  <select
-                    value={form.operatorSlug}
-                    onChange={(e) => {
-                      const o = operators.find((x) => x.slug === e.target.value);
-                      setForm((prev) => ({
-                        ...prev,
-                        operatorSlug: e.target.value,
-                        operatorName: o?.name || '',
-                      }));
-                    }}
-                    className={inputClass}
-                  >
-                    <option value="">None selected</option>
-                    {operators.map((o) => (
-                      <option key={o._id} value={o.slug}>{o.name}</option>
-                    ))}
-                  </select>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>

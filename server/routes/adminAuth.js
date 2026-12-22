@@ -22,6 +22,7 @@ import {
   sha256Hex,
   validateAdminFirebaseClaims,
 } from '../utils/adminAuth.js';
+import { evaluatePassword, PASSWORD_POLICY_MESSAGE } from '../utils/password.js';
 import { isValidObjectId, stripPlainText, writeAuditLog } from '../utils/sanitize.js';
 import {
   adminInviteAcceptSchema,
@@ -296,9 +297,13 @@ router.post('/invite/accept', adminInviteLimiter, requireAdminOrigin, async (req
       });
     }
 
-    // No Firebase account exists yet: password is required to create one
+    // No Firebase account exists yet: strong password is required to create one
     if (!password) {
-      return res.status(400).json({ error: 'Please create a password (at least 8 characters).' });
+      return res.status(400).json({ error: PASSWORD_POLICY_MESSAGE });
+    }
+    const pwCheck = evaluatePassword(password, invite.email);
+    if (!pwCheck.isValid) {
+      return res.status(400).json({ error: pwCheck.error });
     }
 
     const claimed = await AdminInvite.findOneAndUpdate(
@@ -339,7 +344,7 @@ router.post('/invite/accept', adminInviteLimiter, requireAdminOrigin, async (req
         });
       }
       if (err?.code === 'auth/invalid-password') {
-        return res.status(400).json({ error: 'Password must be at least 6 characters.' });
+        return res.status(400).json({ error: PASSWORD_POLICY_MESSAGE });
       }
       throw err;
     }

@@ -1,19 +1,34 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Search, SlidersHorizontal } from 'lucide-react';
 import { PackageCard } from '@/components/PackageCard';
 import { EmptyState, SectionTitle, SkeletonCard } from '@/components/ui';
 import { apiRequest } from '@/lib/api';
-import type { Theme, TourPackage } from '@/lib/types';
+import type { TourPackage } from '@/lib/types';
 
-export function PackagesClient({ themes }: { themes: Theme[] }) {
+function normalizeScope(raw: string | null): '' | 'domestic' | 'international' {
+  if (raw === 'domestic' || raw === 'international') return raw;
+  return '';
+}
+
+const SCOPE_TABS: Array<{ value: '' | 'domestic' | 'international'; label: string }> = [
+  { value: '', label: 'All' },
+  { value: 'domestic', label: 'Domestic' },
+  { value: 'international', label: 'International' },
+];
+
+export function PackagesClient() {
   const params = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+
   const [q, setQ] = useState(params.get('q') || '');
-  const [scope, setScope] = useState(params.get('scope') || '');
+  const [scope, setScope] = useState<'' | 'domestic' | 'international'>(() =>
+    normalizeScope(params.get('scope'))
+  );
   const [packageType, setPackageType] = useState(params.get('packageType') || '');
-  const [category, setCategory] = useState(params.get('category') || '');
   const [duration, setDuration] = useState(params.get('duration') || '');
   const [sort, setSort] = useState('');
   const [page, setPage] = useState(1);
@@ -25,6 +40,23 @@ export function PackagesClient({ themes }: { themes: Theme[] }) {
   const [error, setError] = useState('');
   const [filtersOpen, setFiltersOpen] = useState(false);
 
+  // Sync scope if URL query changes via external link navigation
+  const urlScope = normalizeScope(params.get('scope'));
+  useEffect(() => {
+    setScope(urlScope);
+    setPage(1);
+  }, [urlScope]);
+
+  const handleScopeChange = (next: '' | 'domestic' | 'international') => {
+    setScope(next);
+    setPage(1);
+    const qs = new URLSearchParams(params.toString());
+    if (next) qs.set('scope', next);
+    else qs.delete('scope');
+    const queryStr = qs.toString();
+    router.replace(queryStr ? `${pathname}?${queryStr}` : pathname, { scroll: false });
+  };
+
   const load = useCallback(async () => {
     setLoading(true);
     setError('');
@@ -33,7 +65,6 @@ export function PackagesClient({ themes }: { themes: Theme[] }) {
       if (q.trim()) qs.set('q', q.trim());
       if (scope) qs.set('scope', scope);
       if (packageType) qs.set('packageType', packageType);
-      if (category) qs.set('category', category);
       if (duration) qs.set('duration', duration);
       if (sort) qs.set('sort', sort);
       qs.set('page', String(page));
@@ -53,7 +84,7 @@ export function PackagesClient({ themes }: { themes: Theme[] }) {
     } finally {
       setLoading(false);
     }
-  }, [q, scope, packageType, category, duration, sort, page]);
+  }, [q, scope, packageType, duration, sort, page]);
 
   useEffect(() => {
     void load();
@@ -61,22 +92,49 @@ export function PackagesClient({ themes }: { themes: Theme[] }) {
 
   const reset = () => {
     setQ('');
-    setScope('');
     setPackageType('');
-    setCategory('');
     setDuration('');
     setSort('');
     setPage(1);
+    handleScopeChange('');
   };
 
   return (
     <div className="bg-[#F5F8FC] min-h-screen py-12 md:py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <SectionTitle
-          eyebrow="Explore"
-          title="Tour Packages"
-          subtitle="Find the right trip by place, length, or travel style."
-        />
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 md:gap-6 mb-6 md:mb-8">
+          <SectionTitle
+            eyebrow="Explore"
+            title="Tour Packages"
+            subtitle="Find the right trip by place, length, or travel style."
+          />
+
+          <div
+            role="tablist"
+            aria-label="Filter packages by region"
+            className="inline-flex w-full sm:w-auto p-1 bg-white rounded-[12px] shadow-[0_2px_12px_rgba(18,48,107,0.06)] border border-slate-100 self-start md:mb-10"
+          >
+            {SCOPE_TABS.map((tab) => {
+              const active = scope === tab.value;
+              return (
+                <button
+                  key={tab.value || 'all'}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => handleScopeChange(tab.value)}
+                  className={`flex-1 sm:flex-none min-h-[44px] px-4 sm:px-5 py-2 text-sm font-semibold rounded-[8px] whitespace-nowrap transition-colors ${
+                    active
+                      ? 'bg-[#12306B] text-white'
+                      : 'text-[#64748B] hover:text-[#12306B]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           <aside className="lg:col-span-3 min-w-0 bg-white rounded-[16px] shadow-[0_4px_20px_rgba(18,48,107,0.08)] p-4 sm:p-5">
@@ -119,7 +177,12 @@ export function PackagesClient({ themes }: { themes: Theme[] }) {
 
               <div>
                 <label htmlFor="pkg-filter-scope" className="block text-xs font-semibold text-[#12306B] mb-1">Region</label>
-                <select id="pkg-filter-scope" value={scope} onChange={(e) => { setScope(e.target.value); setPage(1); }} className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm border border-slate-200 rounded-[10px] bg-white">
+                <select
+                  id="pkg-filter-scope"
+                  value={scope}
+                  onChange={(e) => handleScopeChange(normalizeScope(e.target.value))}
+                  className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm border border-slate-200 rounded-[10px] bg-white"
+                >
                   <option value="">All regions</option>
                   <option value="domestic">Bangladesh (Domestic)</option>
                   <option value="international">International</option>
@@ -144,16 +207,6 @@ export function PackagesClient({ themes }: { themes: Theme[] }) {
                   <option value="4-6">4–6 nights</option>
                   <option value="7-9">7–9 nights</option>
                   <option value="10+">10+ nights</option>
-                </select>
-              </div>
-
-              <div>
-                <label htmlFor="pkg-filter-category" className="block text-xs font-semibold text-[#12306B] mb-1">Theme</label>
-                <select id="pkg-filter-category" value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }} className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm border border-slate-200 rounded-[10px] bg-white">
-                  <option value="">All themes</option>
-                  {themes.map((t) => (
-                    <option key={t._id} value={t.slug}>{t.name}</option>
-                  ))}
                 </select>
               </div>
 

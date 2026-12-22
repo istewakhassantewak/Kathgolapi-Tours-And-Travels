@@ -399,6 +399,7 @@ const siteSettingsSchema = new Schema(
     whatsappNumber2: { type: String, default: '', trim: true, maxlength: 40 },
     facebookUrl: { type: String, default: '', trim: true, maxlength: 240 },
     instagramUrl: { type: String, default: '', trim: true, maxlength: 240 },
+    tiktokUrl: { type: String, default: '', trim: true, maxlength: 240 },
     youtubeUrl: { type: String, default: '', trim: true, maxlength: 240 },
     aboutText: { type: String, default: '', maxlength: 10000 },
     termsText: { type: String, default: '', maxlength: 20000 },

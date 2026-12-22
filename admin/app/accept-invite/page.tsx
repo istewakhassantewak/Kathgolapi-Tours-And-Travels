@@ -4,8 +4,10 @@ import React, { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { AlertCircle, CheckCircle2, Loader2, UserCheck } from 'lucide-react';
+import { PasswordInput, PasswordStrengthMeter } from '@/components/PasswordStrength';
 import { adminRequest } from '@/lib/api';
 import { formatFirebaseAuthError, signInWithEmailGetIdToken } from '@/lib/firebase';
+import { evaluatePassword, MIN_PASSWORD_LENGTH } from '@/lib/password';
 
 interface InviteInspectResult {
   ok: boolean;
@@ -66,8 +68,9 @@ function AcceptInviteContent() {
     setFormError('');
 
     if (!invite.hasFirebaseAccount) {
-      if (password.length < 8) {
-        setFormError('Password must be at least 8 characters long.');
+      const check = evaluatePassword(password, invite.email);
+      if (!check.isValid) {
+        setFormError(check.error);
         return;
       }
       if (password !== confirmPassword) {
@@ -202,19 +205,23 @@ function AcceptInviteContent() {
 
             <div>
               <label htmlFor="invite-password" className="block text-xs font-semibold text-[#12306B] mb-1.5">
-                {invite.hasFirebaseAccount ? 'Your Existing Password' : 'New Password (min 8 characters)'}
+                {invite.hasFirebaseAccount
+                  ? 'Your Existing Password'
+                  : `New Password (min ${MIN_PASSWORD_LENGTH} characters)`}
               </label>
-              <input
+              <PasswordInput
                 id="invite-password"
-                type="password"
                 required
-                minLength={invite.hasFirebaseAccount ? 1 : 8}
+                minLength={invite.hasFirebaseAccount ? 1 : MIN_PASSWORD_LENGTH}
                 autoComplete={invite.hasFirebaseAccount ? 'current-password' : 'new-password'}
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={setPassword}
                 placeholder={invite.hasFirebaseAccount ? 'Enter existing password' : 'Create a strong password'}
-                className="w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-sm bg-white border border-slate-200 rounded-[10px] focus:outline-none focus:ring-2 focus:ring-[#2B6CB0]/30 focus:border-[#2B6CB0]"
+                disabled={submitting}
               />
+              {!invite.hasFirebaseAccount && (
+                <PasswordStrengthMeter password={password} email={invite.email} />
+              )}
             </div>
 
             {!invite.hasFirebaseAccount && (
@@ -222,16 +229,15 @@ function AcceptInviteContent() {
                 <label htmlFor="invite-confirm" className="block text-xs font-semibold text-[#12306B] mb-1.5">
                   Confirm Password
                 </label>
-                <input
+                <PasswordInput
                   id="invite-confirm"
-                  type="password"
                   required
-                  minLength={8}
+                  minLength={MIN_PASSWORD_LENGTH}
                   autoComplete="new-password"
                   value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  onChange={setConfirmPassword}
                   placeholder="Repeat your password"
-                  className="w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-sm bg-white border border-slate-200 rounded-[10px] focus:outline-none focus:ring-2 focus:ring-[#2B6CB0]/30 focus:border-[#2B6CB0]"
+                  disabled={submitting}
                 />
               </div>
             )}

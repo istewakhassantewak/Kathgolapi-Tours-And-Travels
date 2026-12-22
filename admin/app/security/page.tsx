@@ -3,10 +3,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { KeyRound, Loader2, LogOut, MonitorSmartphone, Trash2 } from 'lucide-react';
+import { PasswordInput, PasswordStrengthMeter } from '@/components/PasswordStrength';
 import { ConfirmModal } from '@/components/ui';
 import { useAdminAuth } from '@/context/AdminAuthContext';
 import { adminRequest } from '@/lib/api';
 import { changeAdminPassword, formatFirebaseAuthError } from '@/lib/firebase';
+import { evaluatePassword, MIN_PASSWORD_LENGTH } from '@/lib/password';
 import type { AdminSessionSummary } from '@/lib/types';
 
 export default function SecurityPage() {
@@ -46,12 +48,17 @@ export default function SecurityPage() {
     if (!user?.email) return;
     setPwError('');
 
-    if (newPassword.length < 8) {
-      setPwError('New password must be at least 8 characters.');
+    const check = evaluatePassword(newPassword, user.email);
+    if (!check.isValid) {
+      setPwError(check.error);
       return;
     }
     if (newPassword !== confirmPassword) {
       setPwError('New passwords do not match.');
+      return;
+    }
+    if (currentPassword === newPassword) {
+      setPwError('New password must be different from your current password.');
       return;
     }
 
@@ -138,33 +145,36 @@ export default function SecurityPage() {
           </div>
           <div>
             <label htmlFor="sec-new" className="block text-xs font-semibold text-[#12306B] mb-1.5">
-              New Password (min 8 characters)
+              New Password (min {MIN_PASSWORD_LENGTH} characters)
             </label>
-            <input
+            <PasswordInput
               id="sec-new"
-              type="password"
               required
-              minLength={8}
+              minLength={MIN_PASSWORD_LENGTH}
               autoComplete="new-password"
               value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              className={inputClass}
+              onChange={setNewPassword}
+              placeholder="At least 12 characters"
+              disabled={savingPassword}
             />
           </div>
           <div>
             <label htmlFor="sec-confirm" className="block text-xs font-semibold text-[#12306B] mb-1.5">
               Confirm New Password
             </label>
-            <input
+            <PasswordInput
               id="sec-confirm"
-              type="password"
               required
-              minLength={8}
+              minLength={MIN_PASSWORD_LENGTH}
               autoComplete="new-password"
               value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              className={inputClass}
+              onChange={setConfirmPassword}
+              placeholder="Repeat your new password"
+              disabled={savingPassword}
             />
+          </div>
+          <div className="sm:col-span-2">
+            <PasswordStrengthMeter password={newPassword} email={user?.email} />
           </div>
           {pwError && (
             <p className="sm:col-span-2 text-xs font-medium text-[#DC2626]" role="alert">

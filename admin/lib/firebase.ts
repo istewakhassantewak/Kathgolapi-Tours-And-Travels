@@ -11,6 +11,7 @@ import {
   updatePassword,
   type Auth,
 } from 'firebase/auth';
+import { PASSWORD_POLICY_MESSAGE } from './password';
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || '',
@@ -100,7 +101,7 @@ export function formatFirebaseAuthError(err: unknown): string {
     case 'auth/too-many-requests':
       return 'Too many tries. Please wait a few minutes and try again.';
     case 'auth/weak-password':
-      return 'Please choose a stronger password (at least 8 characters).';
+      return PASSWORD_POLICY_MESSAGE;
     case 'auth/network-request-failed':
       return 'Network error. Please check your internet connection.';
     default:

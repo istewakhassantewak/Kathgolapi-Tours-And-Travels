@@ -3,8 +3,6 @@ import { Suspense } from 'react';
 import { PackagesClient } from '@/components/PackagesClient';
 import { CardGridSkeleton } from '@/components/Skeletons';
 import { buildPageMetadata } from '@/lib/seo';
-import { serverApiGet } from '@/lib/server-api';
-import type { Theme } from '@/lib/types';
 
 export const metadata: Metadata = buildPageMetadata({
   title: 'Tour Packages',
@@ -15,11 +13,10 @@ export const metadata: Metadata = buildPageMetadata({
 
 export const revalidate = 60;
 
-export default async function PackagesPage() {
-  const res = await serverApiGet<{ items: Theme[] }>('/api/public/themes', 120);
+export default function PackagesPage() {
   return (
     <Suspense fallback={<CardGridSkeleton columns={3} cards={6} withSidebar />}>
-      <PackagesClient themes={res?.items || []} />
+      <PackagesClient />
     </Suspense>
   );
 }

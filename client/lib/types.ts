@@ -305,6 +305,7 @@ export interface SiteSettings {
   whatsappNumber2?: string;
   facebookUrl: string;
   instagramUrl: string;
+  tiktokUrl?: string;
   youtubeUrl: string;
   aboutText: string;
   termsText: string;
