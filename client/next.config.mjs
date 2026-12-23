@@ -146,6 +146,12 @@ const nextConfig = {
       { source: '/themes/:path*', destination: '/', permanent: false },
       { source: '/operators', destination: '/', permanent: false },
       { source: '/operators/:path*', destination: '/', permanent: false },
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'kathgolapitoursandtravels.com' }],
+        destination: 'https://www.kathgolapitoursandtravels.com/:path*',
+        permanent: true,
+      },
     ];
   },
 };
