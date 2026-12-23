@@ -6,10 +6,13 @@ import { useSearchParams } from 'next/navigation';
 import { AlertCircle, CheckCircle2, KeyRound, Loader2 } from 'lucide-react';
 import { PasswordInput, PasswordStrengthMeter } from '@/components/PasswordStrength';
 import { useAuth } from '@/context/AuthContext';
+import { useLanguage } from '@/context/LanguageContext';
+import { translateValidationMessage } from '@/lib/i18n';
 import { evaluatePassword } from '@/lib/password';
 
 function ResetPasswordContent() {
   const searchParams = useSearchParams();
+  const { dict, lang } = useLanguage();
   const oobCode = (searchParams.get('oobCode') || '').trim();
   const { firebaseReady, verifyResetCode, confirmResetPassword } = useAuth();
 
@@ -30,7 +33,7 @@ function ResetPasswordContent() {
     }
     if (!firebaseReady) {
       setChecking(false);
-      setError('Password reset is temporarily unavailable. Please try again later.');
+      setError(dict.auth.resetUnavailable);
       return;
     }
 
@@ -46,7 +49,7 @@ function ResetPasswordContent() {
       .catch(() => {
         if (cancelled) return;
         setCodeValid(false);
-        setError('This reset link is invalid or has expired. Please request a new link.');
+        setError(dict.auth.invalidResetLink);
       })
       .finally(() => {
         if (!cancelled) setChecking(false);
@@ -55,7 +58,7 @@ function ResetPasswordContent() {
     return () => {
       cancelled = true;
     };
-  }, [oobCode, firebaseReady, verifyResetCode]);
+  }, [oobCode, firebaseReady, verifyResetCode, dict.auth.resetUnavailable, dict.auth.invalidResetLink]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -63,11 +66,11 @@ function ResetPasswordContent() {
 
     const check = evaluatePassword(password, email);
     if (!check.isValid) {
-      setError(check.error);
+      setError(translateValidationMessage(lang, check.error));
       return;
     }
     if (password !== confirmPassword) {
-      setError('Password and confirm password do not match.');
+      setError(dict.auth.passwordsDoNotMatch);
       return;
     }
 
@@ -78,7 +81,7 @@ function ResetPasswordContent() {
       setPassword('');
       setConfirmPassword('');
     } catch {
-      setError('Could not reset your password. The link may have expired. Please request a new one.');
+      setError(dict.auth.resetFailed);
     } finally {
       setSubmitting(false);
     }
@@ -89,65 +92,64 @@ function ResetPasswordContent() {
       <div className="w-full max-w-md bg-white rounded-[16px] shadow-[0_4px_20px_rgba(18,48,107,0.10)] p-6 sm:p-8">
         <div className="text-center mb-6">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#D81B60]">
-            Account Security
+            {dict.auth.accountSecurityEyebrow}
           </p>
           <h1 className="mt-1 font-display text-2xl font-bold text-[#12306B]">
-            Reset Password
+            {dict.auth.resetTitle}
           </h1>
           {email && codeValid && !done && (
-            <p className="mt-1.5 text-sm text-[#64748B]">Set a new password for {email}</p>
+            <p className="mt-1.5 text-sm text-[#64748B]">
+              {dict.auth.setNewPasswordFor} {email}
+            </p>
           )}
         </div>
 
         {checking ? (
           <div className="py-10 flex flex-col items-center gap-3 text-sm text-[#64748B]">
             <Loader2 className="w-6 h-6 animate-spin text-[#12306B]" />
-            <span>Checking your reset link...</span>
+            <span>{dict.auth.checkingResetLink}</span>
           </div>
         ) : done ? (
           <div className="space-y-4 text-center">
             <div className="rounded-[12px] bg-green-50 border border-green-200 p-4 text-sm text-[#16A34A] flex flex-col items-center gap-2">
               <CheckCircle2 className="w-6 h-6" />
-              <p className="font-semibold">Your password has been updated.</p>
-              <p className="text-xs text-[#15803D]">
-                You can now sign in with your new password.
-              </p>
+              <p className="font-semibold">{dict.auth.resetSuccess}</p>
             </div>
             <Link
               href="/login"
               className="w-full min-h-[48px] inline-flex items-center justify-center px-4 py-2.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px]"
             >
-              Go to Sign In
+              {dict.auth.goToSignIn}
             </Link>
           </div>
         ) : !oobCode || !codeValid ? (
           <div className="space-y-4 text-center">
             <div className="rounded-[12px] bg-[#FBF3E0] border border-[#C8921F]/40 p-4 text-sm text-[#0F172A] flex flex-col items-center gap-2">
               <AlertCircle className="w-6 h-6 text-[#C8921F]" />
-              <p className="font-semibold">Reset link needed</p>
+              <p className="font-semibold">{dict.auth.resetLinkNeeded}</p>
               <p className="text-xs text-[#64748B]">
-                {error || 'Please open the password reset link sent to your email address, or request a new one.'}
+                {error || dict.auth.resetLinkFallback}
               </p>
             </div>
             <Link
               href="/forgot-password"
               className="w-full min-h-[48px] inline-flex items-center justify-center px-4 py-2.5 bg-[#12306B] hover:bg-[#0C2250] text-white text-sm font-semibold rounded-[10px]"
             >
-              Request New Reset Link
+              {dict.auth.requestNewResetLink}
             </Link>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4" noValidate>
             <div>
               <label htmlFor="reset-password" className="block text-xs font-semibold text-[#12306B] mb-1.5">
-                New Password *
+                {dict.auth.newPassword} *
               </label>
               <PasswordInput
                 id="reset-password"
                 value={password}
                 onChange={setPassword}
                 autoComplete="new-password"
-                placeholder="At least 12 characters"
+                placeholder={dict.auth.atLeast12Placeholder}
                 required
                 disabled={submitting}
               />
@@ -156,14 +158,14 @@ function ResetPasswordContent() {
 
             <div>
               <label htmlFor="reset-confirm" className="block text-xs font-semibold text-[#12306B] mb-1.5">
-                Confirm New Password *
+                {dict.auth.confirmPassword} *
               </label>
               <PasswordInput
                 id="reset-confirm"
                 value={confirmPassword}
                 onChange={setConfirmPassword}
                 autoComplete="new-password"
-                placeholder="Type your new password again"
+                placeholder={dict.auth.confirmNewPasswordPlaceholder}
                 required
                 disabled={submitting}
               />
@@ -182,14 +184,14 @@ function ResetPasswordContent() {
               className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 py-2.5 bg-[#D81B60] hover:bg-[#B0124D] disabled:opacity-60 text-white text-sm font-semibold rounded-[10px]"
             >
               {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <KeyRound className="w-4 h-4" />}
-              Save New Password
+              {dict.auth.saveNewPassword}
             </button>
           </form>
         )}
 
         <p className="mt-6 text-center text-xs font-semibold">
           <Link href="/login" className="text-[#2B6CB0] hover:text-[#D81B60]">
-            &larr; Back to Sign In
+            &larr; {dict.auth.backToSignIn}
           </Link>
         </p>
       </div>

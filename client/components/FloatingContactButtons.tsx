@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { MessageCircle, Phone, X } from 'lucide-react';
+import { useLanguage } from '@/context/LanguageContext';
 import type { SiteSettings } from '@/lib/types';
 
 function cleanTel(raw: string): string {
@@ -31,6 +32,7 @@ function getPageLabel(pathname: string): string {
 
 export function FloatingContactButtons({ settings }: { settings: SiteSettings }) {
   const pathname = usePathname();
+  const { dict } = useLanguage();
   const containerRef = useRef<HTMLDivElement>(null);
   const [openMenu, setOpenMenu] = useState<'phone' | 'whatsapp' | null>(null);
   const [waMessage, setWaMessage] = useState('Assalamu Alaikum! I would like to ask about a trip.');
@@ -89,15 +91,15 @@ export function FloatingContactButtons({ settings }: { settings: SiteSettings })
       {openMenu === 'phone' && phoneNumbers.length > 1 && (
         <div
           role="dialog"
-          aria-label="Choose a phone number"
+          aria-label={dict.floating.callAria}
           className="mb-1 w-60 max-w-[calc(100vw-2rem)] bg-white border border-slate-200 rounded-[14px] shadow-[0_12px_32px_rgba(18,48,107,0.2)] p-2"
         >
           <div className="flex items-center justify-between px-2.5 py-1.5 border-b border-slate-100 mb-1">
-            <span className="text-xs font-bold text-[#12306B]">Call Our Office</span>
+            <span className="text-xs font-bold text-[#12306B]">{dict.floating.callLabel}</span>
             <button
               type="button"
               onClick={() => setOpenMenu(null)}
-              aria-label="Close phone list"
+              aria-label={dict.common.close}
               className="p-1 text-slate-400 hover:text-[#12306B] rounded"
             >
               <X className="w-3.5 h-3.5" />
@@ -114,7 +116,7 @@ export function FloatingContactButtons({ settings }: { settings: SiteSettings })
               <span className="truncate">
                 {num}
                 <span className="block text-[11px] font-normal text-[#64748B]">
-                  Line {idx + 1}
+                  {dict.floating.callLabel} {idx + 1}
                 </span>
               </span>
             </a>
@@ -125,15 +127,15 @@ export function FloatingContactButtons({ settings }: { settings: SiteSettings })
       {openMenu === 'whatsapp' && waNumbers.length > 1 && (
         <div
           role="dialog"
-          aria-label="Choose a WhatsApp number"
+          aria-label={dict.floating.whatsAppAria}
           className="mb-1 w-60 max-w-[calc(100vw-2rem)] bg-white border border-slate-200 rounded-[14px] shadow-[0_12px_32px_rgba(18,48,107,0.2)] p-2"
         >
           <div className="flex items-center justify-between px-2.5 py-1.5 border-b border-slate-100 mb-1">
-            <span className="text-xs font-bold text-[#12306B]">Chat on WhatsApp</span>
+            <span className="text-xs font-bold text-[#12306B]">{dict.floating.whatsAppLabel}</span>
             <button
               type="button"
               onClick={() => setOpenMenu(null)}
-              aria-label="Close WhatsApp list"
+              aria-label={dict.common.close}
               className="p-1 text-slate-400 hover:text-[#12306B] rounded"
             >
               <X className="w-3.5 h-3.5" />
@@ -152,7 +154,7 @@ export function FloatingContactButtons({ settings }: { settings: SiteSettings })
               <span className="truncate">
                 {num}
                 <span className="block text-[11px] font-normal text-[#64748B]">
-                  WhatsApp {idx + 1}
+                  {dict.floating.whatsAppLabel} {idx + 1}
                 </span>
               </span>
             </a>
@@ -163,8 +165,8 @@ export function FloatingContactButtons({ settings }: { settings: SiteSettings })
       {phoneNumbers.length === 1 && (
         <a
           href={`tel:${cleanTel(phoneNumbers[0])}`}
-          aria-label={`Call ${phoneNumbers[0]}`}
-          title={`Call ${phoneNumbers[0]}`}
+          aria-label={`${dict.floating.callAria} ${phoneNumbers[0]}`}
+          title={`${dict.floating.callAria} ${phoneNumbers[0]}`}
           className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#12306B] hover:bg-[#0C2250] text-white shadow-[0_8px_22px_rgba(18,48,107,0.35)] flex items-center justify-center transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#12306B]"
         >
           <Phone className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -175,9 +177,9 @@ export function FloatingContactButtons({ settings }: { settings: SiteSettings })
         <button
           type="button"
           onClick={() => setOpenMenu((m) => (m === 'phone' ? null : 'phone'))}
-          aria-label="Call our office"
+          aria-label={dict.floating.callAria}
           aria-expanded={openMenu === 'phone'}
-          title="Call our office"
+          title={dict.floating.callAria}
           className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#12306B] hover:bg-[#0C2250] text-white shadow-[0_8px_22px_rgba(18,48,107,0.35)] flex items-center justify-center transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#12306B]"
         >
           <Phone className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -189,8 +191,8 @@ export function FloatingContactButtons({ settings }: { settings: SiteSettings })
           href={`https://wa.me/${cleanWa(waNumbers[0])}?text=${encodedMsg}`}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`WhatsApp ${waNumbers[0]}`}
-          title="Chat on WhatsApp"
+          aria-label={`${dict.floating.whatsAppAria} ${waNumbers[0]}`}
+          title={dict.floating.whatsAppAria}
           className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#16A34A] hover:bg-[#15803D] text-white shadow-[0_8px_22px_rgba(22,163,74,0.38)] flex items-center justify-center transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16A34A]"
         >
           <MessageCircle className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -201,9 +203,9 @@ export function FloatingContactButtons({ settings }: { settings: SiteSettings })
         <button
           type="button"
           onClick={() => setOpenMenu((m) => (m === 'whatsapp' ? null : 'whatsapp'))}
-          aria-label="Chat on WhatsApp"
+          aria-label={dict.floating.whatsAppAria}
           aria-expanded={openMenu === 'whatsapp'}
-          title="Chat on WhatsApp"
+          title={dict.floating.whatsAppAria}
           className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#16A34A] hover:bg-[#15803D] text-white shadow-[0_8px_22px_rgba(22,163,74,0.38)] flex items-center justify-center transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16A34A]"
         >
           <MessageCircle className="w-5 h-5 sm:w-6 sm:h-6" />

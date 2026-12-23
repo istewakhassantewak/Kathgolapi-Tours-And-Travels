@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { ArrowRight, Building2, Check, Headphones, ShieldCheck } from 'lucide-react';
 import { EnquiryForm } from '@/components/EnquiryForm';
 import { SITE_URL } from '@/lib/api';
+import { getDictionary } from '@/lib/i18n';
+import { getServerLang } from '@/lib/i18n/server';
 import { buildBreadcrumbJsonLd, buildPageMetadata, safeJsonLd } from '@/lib/seo';
 import type { HotelCategory, TravelScope } from '@/lib/types';
 
@@ -29,7 +31,8 @@ export default async function HotelBookingPage({
     category?: string;
   }>;
 }) {
-  const sp = await searchParams;
+  const [sp, lang] = await Promise.all([searchParams, getServerLang()]);
+  const dict = getDictionary(lang);
   const scope: TravelScope = sp.scope === 'international' ? 'international' : 'domestic';
   const parsedRooms = Number(sp.rooms);
   const rooms =
@@ -78,24 +81,23 @@ export default async function HotelBookingPage({
         <div className="max-w-3xl">
           <span className="inline-flex items-center gap-1.5 bg-[#E8F1FB] text-[#12306B] text-xs font-semibold px-3 py-1.5 rounded-[8px] mb-3">
             <Building2 className="w-4 h-4 text-[#2B6CB0]" />
-            Domestic & International Stays
+            {dict.hotel.eyebrow}
           </span>
           <h1 className="font-display text-3xl md:text-4xl font-bold text-[#12306B]">
-            Hotel Booking Enquiry
+            {dict.hotel.pageTitle}
           </h1>
           <p className="mt-3 text-base sm:text-sm text-[#64748B] leading-relaxed">
-            Tell us your city or destination, stay dates, room count, and preferred hotel category.
-            This is an enquiry only — our team will share available options with you.
+            {dict.hotel.pageSubtitle}
           </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-8 bg-white rounded-[16px] shadow-[0_4px_20px_rgba(18,48,107,0.08)] p-5 sm:p-6 md:p-8">
             <h2 className="font-display text-xl font-bold text-[#12306B] mb-1">
-              Hotel Request Form
+              {dict.hotel.formTitle}
             </h2>
             <p className="text-xs text-[#64748B] mb-5">
-              Choose Any, 3 Star, 4 Star, or 5 Star preference for stays in Bangladesh or abroad.
+              {dict.hotel.formSubtitle}
             </p>
             <EnquiryForm
               defaultServiceType="hotel"
@@ -116,43 +118,45 @@ export default async function HotelBookingPage({
 
           <aside className="lg:col-span-4 space-y-6">
             <div className="bg-white rounded-[16px] shadow-[0_4px_20px_rgba(18,48,107,0.08)] p-5 sm:p-6 space-y-4">
-              <h2 className="font-display text-lg font-bold text-[#12306B]">How It Works</h2>
+              <h2 className="font-display text-lg font-bold text-[#12306B]">
+                {dict.hotel.howItWorksTitle}
+              </h2>
               <ul className="space-y-3 text-sm text-[#0F172A]">
                 <li className="flex items-start gap-2.5">
                   <Check className="w-4 h-4 text-[#16A34A] mt-0.5 shrink-0" />
-                  <span>Choose Domestic or International and enter your city or destination.</span>
+                  <span>{dict.hotel.step1}</span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <Check className="w-4 h-4 text-[#16A34A] mt-0.5 shrink-0" />
-                  <span>Set check-in, check-out, rooms, guests, and preferred star category.</span>
+                  <span>{dict.hotel.step2}</span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <Check className="w-4 h-4 text-[#16A34A] mt-0.5 shrink-0" />
-                  <span>Our travel desk shares matching hotel options by phone or email.</span>
+                  <span>{dict.hotel.step3}</span>
                 </li>
               </ul>
               <div className="pt-3 border-t border-slate-100 space-y-2.5 text-xs text-[#64748B]">
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-[#2B6CB0] shrink-0" />
-                  <span>No online payment needed to send an enquiry.</span>
+                  <span>{dict.hotel.trustLine1}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Headphones className="w-4 h-4 text-[#2B6CB0] shrink-0" />
-                  <span>Need help choosing an area? Our desk can guide you.</span>
+                  <span>{dict.hotel.trustLine2}</span>
                 </div>
               </div>
             </div>
 
             <div className="bg-[#12306B] text-white rounded-[16px] p-5 sm:p-6 space-y-3">
-              <h3 className="font-display text-base font-bold">Need flights too?</h3>
+              <h3 className="font-display text-base font-bold">{dict.hotel.crossTitle}</h3>
               <p className="text-xs text-slate-200 leading-relaxed">
-                Submit a domestic or international air ticket request in one step.
+                {dict.hotel.crossDesc}
               </p>
               <Link
                 href="/air-ticket"
                 className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#FBF3E0] hover:text-white"
               >
-                Go to Air Ticket
+                {dict.hotel.crossCta}
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>

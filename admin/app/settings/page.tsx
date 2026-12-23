@@ -22,15 +22,20 @@ export default function AdminSettingsPage() {
         if (active && data) {
           setForm({
             brandName: data.brandName || 'Kathgolapi Tours and Travels',
+            brandNameBn: data.brandNameBn || '',
             logo: normalizeImageAsset(data.logo),
             heroTitle: data.heroTitle || '',
+            heroTitleBn: data.heroTitleBn || '',
             heroSubtitle: data.heroSubtitle || '',
+            heroSubtitleBn: data.heroSubtitleBn || '',
             heroImage: normalizeImageAsset(data.heroImage),
             contactEmail: data.contactEmail || '',
             contactPhone: data.contactPhone || '',
             contactPhone2: data.contactPhone2 || '',
             contactAddress: data.contactAddress || DEFAULT_OFFICE_ADDRESS,
+            contactAddressBn: data.contactAddressBn || '',
             officeHours: data.officeHours || '',
+            officeHoursBn: data.officeHoursBn || '',
             whatsappNumber: data.whatsappNumber || '',
             whatsappNumber2: data.whatsappNumber2 || '',
             facebookUrl: data.facebookUrl || '',
@@ -38,7 +43,9 @@ export default function AdminSettingsPage() {
             tiktokUrl: data.tiktokUrl || '',
             youtubeUrl: data.youtubeUrl || '',
             aboutText: data.aboutText || '',
+            aboutTextBn: data.aboutTextBn || '',
             termsText: data.termsText || '',
+            termsTextBn: data.termsTextBn || '',
           });
         }
       } catch (err) {
@@ -59,15 +66,20 @@ export default function AdminSettingsPage() {
     try {
       const payload = {
         brandName: form.brandName.trim(),
+        brandNameBn: (form.brandNameBn || '').trim(),
         logo: normalizeImageAsset(form.logo),
         heroTitle: form.heroTitle.trim(),
+        heroTitleBn: (form.heroTitleBn || '').trim(),
         heroSubtitle: form.heroSubtitle.trim(),
+        heroSubtitleBn: (form.heroSubtitleBn || '').trim(),
         heroImage: normalizeImageAsset(form.heroImage),
         contactEmail: form.contactEmail.trim(),
         contactPhone: form.contactPhone.trim(),
         contactPhone2: (form.contactPhone2 || '').trim(),
         contactAddress: form.contactAddress.trim(),
+        contactAddressBn: (form.contactAddressBn || '').trim(),
         officeHours: form.officeHours.trim(),
+        officeHoursBn: (form.officeHoursBn || '').trim(),
         whatsappNumber: form.whatsappNumber.trim(),
         whatsappNumber2: (form.whatsappNumber2 || '').trim(),
         facebookUrl: form.facebookUrl.trim(),
@@ -75,7 +87,9 @@ export default function AdminSettingsPage() {
         tiktokUrl: (form.tiktokUrl || '').trim(),
         youtubeUrl: form.youtubeUrl.trim(),
         aboutText: form.aboutText,
+        aboutTextBn: form.aboutTextBn || '',
         termsText: form.termsText,
+        termsTextBn: form.termsTextBn || '',
       };
       await requestWithReauth(() =>
         adminRequest('/api/admin/settings', {
@@ -146,12 +160,21 @@ export default function AdminSettingsPage() {
             helperText="Wide landscape photo (recommended 1920×800 px or 16:9). Keep main subject centered or slightly right. JPG, PNG, or WebP up to 5 MB."
             onChange={(heroImage) => setForm((p) => ({ ...p, heroImage }))}
           />
-          <div className="sm:col-span-2">
+          <div>
             <label className="block text-xs font-semibold text-[#12306B] mb-1.5">Brand Name *</label>
             <input
               required
               value={form.brandName}
               onChange={(e) => setForm((p) => ({ ...p, brandName: e.target.value }))}
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-[#12306B] mb-1.5">Brand Name (বাংলা)</label>
+            <input
+              maxLength={120}
+              value={form.brandNameBn || ''}
+              onChange={(e) => setForm((p) => ({ ...p, brandNameBn: e.target.value }))}
               className={inputClass}
             />
           </div>
@@ -164,10 +187,28 @@ export default function AdminSettingsPage() {
             />
           </div>
           <div>
+            <label className="block text-xs font-semibold text-[#12306B] mb-1.5">Hero Heading (বাংলা)</label>
+            <input
+              maxLength={140}
+              value={form.heroTitleBn || ''}
+              onChange={(e) => setForm((p) => ({ ...p, heroTitleBn: e.target.value }))}
+              className={inputClass}
+            />
+          </div>
+          <div>
             <label className="block text-xs font-semibold text-[#12306B] mb-1.5">Hero Subtitle</label>
             <input
               value={form.heroSubtitle}
               onChange={(e) => setForm((p) => ({ ...p, heroSubtitle: e.target.value }))}
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-[#12306B] mb-1.5">Hero Subtitle (বাংলা)</label>
+            <input
+              maxLength={360}
+              value={form.heroSubtitleBn || ''}
+              onChange={(e) => setForm((p) => ({ ...p, heroSubtitleBn: e.target.value }))}
               className={inputClass}
             />
           </div>
@@ -177,12 +218,21 @@ export default function AdminSettingsPage() {
       <div className="bg-white rounded-[16px] p-4 sm:p-6 shadow-[0_4px_20px_rgba(18,48,107,0.06)] space-y-5">
         <h2 className="font-display text-base font-bold text-[#12306B]">Contact & Social</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="sm:col-span-2">
+          <div>
             <label className="block text-xs font-semibold text-[#12306B] mb-1.5">Office Address *</label>
             <input
               required
               value={form.contactAddress}
               onChange={(e) => setForm((p) => ({ ...p, contactAddress: e.target.value }))}
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-[#12306B] mb-1.5">Office Address (বাংলা)</label>
+            <input
+              maxLength={300}
+              value={form.contactAddressBn || ''}
+              onChange={(e) => setForm((p) => ({ ...p, contactAddressBn: e.target.value }))}
               className={inputClass}
             />
           </div>
@@ -236,6 +286,15 @@ export default function AdminSettingsPage() {
             />
           </div>
           <div>
+            <label className="block text-xs font-semibold text-[#12306B] mb-1.5">Office Hours (বাংলা)</label>
+            <input
+              maxLength={140}
+              value={form.officeHoursBn || ''}
+              onChange={(e) => setForm((p) => ({ ...p, officeHoursBn: e.target.value }))}
+              className={inputClass}
+            />
+          </div>
+          <div>
             <label className="block text-xs font-semibold text-[#12306B] mb-1.5">Facebook URL</label>
             <input
               value={form.facebookUrl}
@@ -278,23 +337,47 @@ export default function AdminSettingsPage() {
 
       <div className="bg-white rounded-[16px] p-4 sm:p-6 shadow-[0_4px_20px_rgba(18,48,107,0.06)] space-y-5">
         <h2 className="font-display text-base font-bold text-[#12306B]">About & Terms Pages</h2>
-        <div>
-          <label className="block text-xs font-semibold text-[#12306B] mb-1.5">About Us Text</label>
-          <textarea
-            rows={5}
-            value={form.aboutText}
-            onChange={(e) => setForm((p) => ({ ...p, aboutText: e.target.value }))}
-            className={inputClass}
-          />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-semibold text-[#12306B] mb-1.5">About Us Text</label>
+            <textarea
+              rows={5}
+              value={form.aboutText}
+              onChange={(e) => setForm((p) => ({ ...p, aboutText: e.target.value }))}
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-[#12306B] mb-1.5">About Us Text (বাংলা)</label>
+            <textarea
+              rows={5}
+              maxLength={10000}
+              value={form.aboutTextBn || ''}
+              onChange={(e) => setForm((p) => ({ ...p, aboutTextBn: e.target.value }))}
+              className={inputClass}
+            />
+          </div>
         </div>
-        <div>
-          <label className="block text-xs font-semibold text-[#12306B] mb-1.5">Terms & Conditions Text</label>
-          <textarea
-            rows={6}
-            value={form.termsText}
-            onChange={(e) => setForm((p) => ({ ...p, termsText: e.target.value }))}
-            className={inputClass}
-          />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-semibold text-[#12306B] mb-1.5">Terms & Conditions Text</label>
+            <textarea
+              rows={6}
+              value={form.termsText}
+              onChange={(e) => setForm((p) => ({ ...p, termsText: e.target.value }))}
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-[#12306B] mb-1.5">Terms & Conditions Text (বাংলা)</label>
+            <textarea
+              rows={6}
+              maxLength={20000}
+              value={form.termsTextBn || ''}
+              onChange={(e) => setForm((p) => ({ ...p, termsTextBn: e.target.value }))}
+              className={inputClass}
+            />
+          </div>
         </div>
       </div>
     </form>

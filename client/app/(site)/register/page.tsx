@@ -7,31 +7,34 @@ import { AlertCircle, Loader2, UserPlus } from 'lucide-react';
 import { CountrySelect } from '@/components/CountrySelect';
 import { PasswordInput, PasswordStrengthMeter } from '@/components/PasswordStrength';
 import { useAuth } from '@/context/AuthContext';
+import { useLanguage } from '@/context/LanguageContext';
 import { DEFAULT_COUNTRY_CODE } from '@/lib/countries';
+import { translateValidationMessage, type Dictionary, type Lang } from '@/lib/i18n';
 import { evaluatePassword } from '@/lib/password';
 
-function friendlyRegisterError(err: unknown): string {
+function friendlyRegisterError(err: unknown, dict: Dictionary, lang: Lang): string {
   const raw = err instanceof Error ? err.message : '';
   if (raw.includes('auth/email-already-in-use')) {
-    return 'We could not create an account with this email. If you already have an account, please sign in or reset your password.';
+    return dict.auth.registerExistsNeutral;
   }
   if (raw.includes('auth/invalid-email')) {
-    return 'Please enter a valid email address.';
+    return dict.auth.invalidEmailError;
   }
   if (raw.includes('auth/weak-password')) {
-    return 'Please choose a stronger password that meets all rules below.';
+    return dict.auth.weakPwError;
   }
   if (raw.includes('auth/popup-closed-by-user')) {
-    return 'Google sign-in was cancelled.';
+    return dict.auth.googleCancelled;
   }
   if (raw.includes('auth/too-many-requests')) {
-    return 'Too many attempts. Please wait a moment and try again.';
+    return dict.auth.tooManyAttempts;
   }
-  return raw || 'Could not create your account right now. Please try again.';
+  return raw ? translateValidationMessage(lang, raw) : dict.auth.registerNeutralError;
 }
 
 export default function RegisterPage() {
   const router = useRouter();
+  const { dict, lang } = useLanguage();
   const { firebaseReady, authReady, user, registerWithEmail, loginWithGoogle, pushToast } = useAuth();
 
   const [name, setName] = useState('');
@@ -55,7 +58,7 @@ export default function RegisterPage() {
     setError('');
 
     if (!firebaseReady) {
-      setError('Registration is temporarily unavailable. Please try again later or contact our office.');
+      setError(dict.auth.signUpUnavailable);
       return;
     }
 
@@ -65,28 +68,28 @@ export default function RegisterPage() {
     const cleanPhone = phone.trim();
 
     if (cleanName.length < 2 || cleanName.length > 120) {
-      setError('Please enter your full name (2 to 120 characters).');
+      setError(dict.auth.nameLengthError);
       return;
     }
     if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-      setError('Please enter a valid email address.');
+      setError(dict.auth.invalidEmailError);
       return;
     }
     const check = evaluatePassword(password, cleanEmail);
     if (!check.isValid) {
-      setError(check.error);
+      setError(translateValidationMessage(lang, check.error));
       return;
     }
     if (password !== confirmPassword) {
-      setError('Password and confirm password do not match.');
+      setError(dict.auth.passwordsDoNotMatch);
       return;
     }
     if (cleanCity.length < 2 || cleanCity.length > 80) {
-      setError('Please enter your city (2 to 80 characters).');
+      setError(dict.auth.cityLengthError);
       return;
     }
     if (!countryCode) {
-      setError('Please select your country.');
+      setError(dict.auth.countryRequiredError);
       return;
     }
 
@@ -100,10 +103,10 @@ export default function RegisterPage() {
         countryCode,
         phone: cleanPhone,
       });
-      pushToast('success', 'Account created. Please verify your email.');
+      pushToast('success', dict.auth.accountCreatedToast);
       router.replace('/verify-email');
     } catch (err) {
-      setError(friendlyRegisterError(err));
+      setError(friendlyRegisterError(err, dict, lang));
     } finally {
       setSubmitting(false);
     }
@@ -112,16 +115,16 @@ export default function RegisterPage() {
   const handleGoogle = async () => {
     setError('');
     if (!firebaseReady) {
-      setError('Sign-in is temporarily unavailable. Please try again later or contact our office.');
+      setError(dict.auth.signInUnavailable);
       return;
     }
     setSubmitting(true);
     try {
       await loginWithGoogle();
-      pushToast('success', 'Signed in with Google.');
+      pushToast('success', dict.auth.googleSignedInToast);
       router.replace('/account');
     } catch (err) {
-      setError(friendlyRegisterError(err));
+      setError(friendlyRegisterError(err, dict, lang));
     } finally {
       setSubmitting(false);
     }
@@ -135,27 +138,27 @@ export default function RegisterPage() {
       <div className="w-full max-w-lg bg-white rounded-[16px] shadow-[0_4px_20px_rgba(18,48,107,0.10)] p-6 sm:p-8">
         <div className="text-center mb-6">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#D81B60]">
-            Traveler Account
+            {dict.auth.travelerAccountEyebrow}
           </p>
           <h1 className="mt-1 font-display text-2xl font-bold text-[#12306B]">
-            Create Account
+            {dict.auth.registerTitle}
           </h1>
           <p className="mt-1.5 text-sm text-[#64748B]">
-            Save tour packages and track your trip enquiries in one place.
+            {dict.auth.registerSubtitle}
           </p>
         </div>
 
         {!firebaseReady && (
           <div className="mb-5 flex items-start gap-2.5 bg-[#FBF3E0] border border-[#C8921F]/30 text-[#0F172A] rounded-[10px] p-3 text-xs">
             <AlertCircle className="w-4 h-4 text-[#C8921F] shrink-0 mt-0.5" />
-            <span>Account sign-up is temporarily unavailable. You can still send us a trip request anytime.</span>
+            <span>{dict.auth.signUpUnavailableBanner}</span>
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           <div>
             <label htmlFor="reg-name" className="block text-xs font-semibold text-[#12306B] mb-1.5">
-              Full Name *
+              {dict.form.fullName} *
             </label>
             <input
               id="reg-name"
@@ -166,14 +169,14 @@ export default function RegisterPage() {
               maxLength={120}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Your full name"
+              placeholder={dict.form.fullNamePlaceholder}
               className={inputClass}
             />
           </div>
 
           <div>
             <label htmlFor="reg-email" className="block text-xs font-semibold text-[#12306B] mb-1.5">
-              Email Address *
+              {dict.form.email} *
             </label>
             <input
               id="reg-email"
@@ -182,7 +185,7 @@ export default function RegisterPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
+              placeholder={dict.form.emailPlaceholder}
               className={inputClass}
             />
           </div>
@@ -190,7 +193,7 @@ export default function RegisterPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label htmlFor="reg-city" className="block text-xs font-semibold text-[#12306B] mb-1.5">
-                City *
+                {dict.form.city} *
               </label>
               <input
                 id="reg-city"
@@ -201,13 +204,13 @@ export default function RegisterPage() {
                 maxLength={80}
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
-                placeholder="e.g., Dhaka"
+                placeholder={dict.form.cityPlaceholder}
                 className={inputClass}
               />
             </div>
             <div>
               <label htmlFor="reg-country" className="block text-xs font-semibold text-[#12306B] mb-1.5">
-                Country *
+                {dict.form.country} *
               </label>
               <CountrySelect
                 id="reg-country"
@@ -220,7 +223,7 @@ export default function RegisterPage() {
 
           <div>
             <label htmlFor="reg-phone" className="block text-xs font-semibold text-[#12306B] mb-1.5">
-              Phone Number <span className="font-normal text-[#64748B]">(Optional)</span>
+              {dict.form.phone} <span className="font-normal text-[#64748B]">({dict.common.optional})</span>
             </label>
             <input
               id="reg-phone"
@@ -228,21 +231,21 @@ export default function RegisterPage() {
               autoComplete="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              placeholder="e.g., 017XXXXXXXX"
+              placeholder={dict.form.phonePlaceholder}
               className={inputClass}
             />
           </div>
 
           <div>
             <label htmlFor="reg-password" className="block text-xs font-semibold text-[#12306B] mb-1.5">
-              Password *
+              {dict.auth.password} *
             </label>
             <PasswordInput
               id="reg-password"
               value={password}
               onChange={setPassword}
               autoComplete="new-password"
-              placeholder="At least 12 characters"
+              placeholder={dict.auth.atLeast12Placeholder}
               required
               disabled={submitting}
             />
@@ -251,14 +254,14 @@ export default function RegisterPage() {
 
           <div>
             <label htmlFor="reg-confirm" className="block text-xs font-semibold text-[#12306B] mb-1.5">
-              Confirm Password *
+              {dict.auth.confirmPassword} *
             </label>
             <PasswordInput
               id="reg-confirm"
               value={confirmPassword}
               onChange={setConfirmPassword}
               autoComplete="new-password"
-              placeholder="Type your password again"
+              placeholder={dict.auth.confirmPasswordPlaceholder}
               required
               disabled={submitting}
             />
@@ -277,13 +280,13 @@ export default function RegisterPage() {
             className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 py-2.5 bg-[#D81B60] hover:bg-[#B0124D] disabled:opacity-60 text-white text-sm font-semibold rounded-[10px] transition-colors"
           >
             {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
-            Create Account
+            {dict.auth.registerTitle}
           </button>
         </form>
 
         <div className="my-5 flex items-center gap-3">
           <div className="flex-1 h-px bg-slate-200" />
-          <span className="text-xs text-[#64748B]">or</span>
+          <span className="text-xs text-[#64748B]">{dict.common.or}</span>
           <div className="flex-1 h-px bg-slate-200" />
         </div>
 
@@ -293,13 +296,13 @@ export default function RegisterPage() {
           disabled={submitting || !firebaseReady}
           className="w-full min-h-[48px] py-2.5 px-4 border border-slate-200 hover:bg-[#F5F8FC] disabled:opacity-60 text-sm font-semibold text-[#12306B] rounded-[10px] transition-colors"
         >
-          Continue with Google
+          {dict.auth.continueWithGoogle}
         </button>
 
         <p className="mt-6 text-center text-sm text-[#64748B]">
-          Already have an account?{' '}
+          {dict.auth.haveAccount}{' '}
           <Link href="/login" className="text-[#2B6CB0] font-semibold hover:text-[#D81B60]">
-            Sign in
+            {dict.auth.signInLink}
           </Link>
         </p>
       </div>

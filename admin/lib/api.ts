@@ -130,15 +130,20 @@ export function isSafeUrl(url: string | undefined | null): boolean {
 
 export const EMPTY_SETTINGS: SiteSettings = {
   brandName: 'Kathgolapi Tours and Travels',
+  brandNameBn: '',
   logo: { url: '', publicId: '' },
   heroTitle: '',
+  heroTitleBn: '',
   heroSubtitle: '',
+  heroSubtitleBn: '',
   heroImage: { url: '', publicId: '' },
   contactEmail: '',
   contactPhone: '',
   contactPhone2: '',
   contactAddress: DEFAULT_OFFICE_ADDRESS,
+  contactAddressBn: '',
   officeHours: '',
+  officeHoursBn: '',
   whatsappNumber: '',
   whatsappNumber2: '',
   facebookUrl: '',
@@ -146,7 +151,9 @@ export const EMPTY_SETTINGS: SiteSettings = {
   tiktokUrl: '',
   youtubeUrl: '',
   aboutText: '',
+  aboutTextBn: '',
   termsText: '',
+  termsTextBn: '',
 };
 
 const BANGLA_MAP: Record<string, string> = {

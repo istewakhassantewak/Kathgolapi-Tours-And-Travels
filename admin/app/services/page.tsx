@@ -11,7 +11,14 @@ const FIELDS: FieldConfig[] = [
     type: 'text',
     required: true,
     span: 'half',
-    helpText: 'Service name shown on cards and the detail page (Bangla or English).',
+    helpText: 'Service name shown on cards and the detail page.',
+  },
+  {
+    name: 'titleBn',
+    label: 'Service Title (বাংলা)',
+    type: 'text',
+    span: 'half',
+    helpText: 'Optional Bangla service title.',
   },
   {
     name: 'slug',
@@ -20,7 +27,7 @@ const FIELDS: FieldConfig[] = [
     required: true,
     autoSlugFrom: 'title',
     span: 'half',
-    helpText: 'Short unique web address generated automatically (supports Bangla titles too).',
+    helpText: 'Short unique web address generated automatically.',
   },
   {
     name: 'type',
@@ -51,8 +58,15 @@ const FIELDS: FieldConfig[] = [
     name: 'summary',
     label: 'Short Summary',
     type: 'textarea',
-    span: 'full',
+    span: 'half',
     helpText: 'One or two sentences shown on the services list and homepage.',
+  },
+  {
+    name: 'summaryBn',
+    label: 'Short Summary (বাংলা)',
+    type: 'textarea',
+    span: 'half',
+    helpText: 'Optional Bangla summary.',
   },
   {
     name: 'contentHtml',
@@ -62,6 +76,13 @@ const FIELDS: FieldConfig[] = [
     helpText: 'Detailed overview. Safe HTML tags (p, h2, h3, strong, em, ul, ol, li, a) are allowed.',
   },
   {
+    name: 'contentHtmlBn',
+    label: 'Full Description (বাংলা — Rich HTML)',
+    type: 'rich-html',
+    span: 'full',
+    helpText: 'Optional Bangla description (same safe HTML tags allowed).',
+  },
+  {
     name: 'features',
     label: 'Key Features',
     type: 'string-list',
@@ -69,11 +90,25 @@ const FIELDS: FieldConfig[] = [
     helpText: 'Highlights included with this service. Put one item per line.',
   },
   {
+    name: 'featuresBn',
+    label: 'Key Features (বাংলা)',
+    type: 'string-list',
+    span: 'half',
+    helpText: 'Optional Bangla features, one per line.',
+  },
+  {
     name: 'requiredDocuments',
     label: 'Required Documents',
     type: 'string-list',
     span: 'half',
     helpText: 'Checklist of documents applicants should prepare. Put one item per line.',
+  },
+  {
+    name: 'requiredDocumentsBn',
+    label: 'Required Documents (বাংলা)',
+    type: 'string-list',
+    span: 'half',
+    helpText: 'Optional Bangla document checklist, one per line.',
   },
   {
     name: 'coverImage',

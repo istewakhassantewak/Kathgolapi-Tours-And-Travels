@@ -49,15 +49,20 @@ export function formatNumber(value: number | string | null | undefined): string 
 
 export const EMPTY_SETTINGS: SiteSettings = {
   brandName: 'Kathgolapi Tours and Travels',
+  brandNameBn: '',
   logo: { url: '/logo-header.png', publicId: '' },
   heroTitle: '',
+  heroTitleBn: '',
   heroSubtitle: '',
+  heroSubtitleBn: '',
   heroImage: { url: '', publicId: '' },
   contactEmail: '',
   contactPhone: '',
   contactPhone2: '',
   contactAddress: DEFAULT_OFFICE_ADDRESS,
+  contactAddressBn: '',
   officeHours: '',
+  officeHoursBn: '',
   whatsappNumber: '',
   whatsappNumber2: '',
   facebookUrl: '',
@@ -65,7 +70,9 @@ export const EMPTY_SETTINGS: SiteSettings = {
   tiktokUrl: '',
   youtubeUrl: '',
   aboutText: '',
+  aboutTextBn: '',
   termsText: '',
+  termsTextBn: '',
 };
 
 export class ApiError extends Error {
@@ -286,10 +293,23 @@ export const PACKAGE_TYPE_LABELS: Record<string, string> = {
   umrah: 'Umrah',
 };
 
-export function getPackageDestinationLabel(pkg: {
-  destinationNames?: string[];
-  destinationName?: string;
-}): string {
+export function getPackageDestinationLabel(
+  pkg: {
+    destinationNames?: string[];
+    destinationName?: string;
+    destinationNamesBn?: string[];
+    destinationNameBn?: string;
+  },
+  lang: 'en' | 'bn' = 'en'
+): string {
+  if (lang === 'bn') {
+    if (Array.isArray(pkg.destinationNamesBn) && pkg.destinationNamesBn.some((s) => s?.trim())) {
+      return pkg.destinationNamesBn.filter(Boolean).join(' + ');
+    }
+    if (pkg.destinationNameBn?.trim()) {
+      return pkg.destinationNameBn;
+    }
+  }
   if (Array.isArray(pkg.destinationNames) && pkg.destinationNames.length > 0) {
     return pkg.destinationNames.filter(Boolean).join(' + ');
   }

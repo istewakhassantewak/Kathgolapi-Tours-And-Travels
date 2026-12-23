@@ -2,7 +2,8 @@
 
 import React, { useState } from 'react';
 import { Check, Eye, EyeOff, X } from 'lucide-react';
-import { evaluatePassword, MIN_PASSWORD_LENGTH } from '@/lib/password';
+import { useLanguage } from '@/context/LanguageContext';
+import { evaluatePassword } from '@/lib/password';
 
 interface PasswordInputProps {
   id: string;
@@ -19,13 +20,14 @@ export function PasswordInput({
   id,
   value,
   onChange,
-  placeholder = 'Enter password',
+  placeholder,
   autoComplete = 'current-password',
   required = false,
   disabled = false,
   className = '',
 }: PasswordInputProps) {
   const [visible, setVisible] = useState(false);
+  const { dict } = useLanguage();
 
   return (
     <div className="relative">
@@ -34,7 +36,7 @@ export function PasswordInput({
         type={visible ? 'text' : 'password'}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
+        placeholder={placeholder || dict.auth.password}
         autoComplete={autoComplete}
         required={required}
         disabled={disabled}
@@ -44,7 +46,7 @@ export function PasswordInput({
         type="button"
         onClick={() => setVisible((v) => !v)}
         disabled={disabled}
-        aria-label={visible ? 'Hide password' : 'Show password'}
+        aria-label={visible ? dict.auth.hidePassword : dict.auth.showPassword}
         className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 inline-flex items-center justify-center rounded-[8px] text-[#64748B] hover:text-[#12306B] hover:bg-slate-100 disabled:opacity-50"
       >
         {visible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -60,6 +62,7 @@ export function PasswordStrengthMeter({
   password: string;
   email?: string;
 }) {
+  const { dict } = useLanguage();
   const result = evaluatePassword(password, email);
 
   const barColors: Record<number, string> = {
@@ -78,21 +81,29 @@ export function PasswordStrengthMeter({
     4: 'text-[#16A34A]',
   };
 
+  const scoreLabels: Record<number, string> = {
+    0: dict.auth.strengthWeak,
+    1: dict.auth.strengthWeak,
+    2: dict.auth.strengthFair,
+    3: dict.auth.strengthGood,
+    4: dict.auth.strengthStrong,
+  };
+
   const items = [
-    { key: 'length', ok: result.checks.length, label: `At least ${MIN_PASSWORD_LENGTH} characters` },
-    { key: 'upper', ok: result.checks.upper, label: 'One capital letter (A-Z)' },
-    { key: 'lower', ok: result.checks.lower, label: 'One small letter (a-z)' },
-    { key: 'number', ok: result.checks.number, label: 'One number (0-9)' },
-    { key: 'symbol', ok: result.checks.symbol, label: 'One symbol (! @ # $ %)' },
-    { key: 'notCommon', ok: result.checks.notCommon && result.checks.notEmailPart, label: 'Not a common password or email name' },
+    { key: 'length', ok: result.checks.length, label: dict.auth.ruleLength },
+    { key: 'upper', ok: result.checks.upper, label: dict.auth.ruleUpper },
+    { key: 'lower', ok: result.checks.lower, label: dict.auth.ruleLower },
+    { key: 'number', ok: result.checks.number, label: dict.auth.ruleNumber },
+    { key: 'symbol', ok: result.checks.symbol, label: dict.auth.ruleSymbol },
+    { key: 'notCommon', ok: result.checks.notCommon && result.checks.notEmailPart, label: dict.auth.ruleNotCommon },
   ];
 
   return (
     <div className="mt-2.5 space-y-2 rounded-[10px] bg-[#F5F8FC] border border-slate-200/80 p-3">
       <div className="flex items-center justify-between gap-2 text-xs">
-        <span className="font-medium text-[#64748B]">Password strength</span>
+        <span className="font-medium text-[#64748B]">{dict.auth.strengthLabel}</span>
         <span className={`font-semibold ${password ? textColors[result.score] : 'text-[#64748B]'}`}>
-          {password ? result.label : 'Not entered'}
+          {password ? scoreLabels[result.score] || result.label : dict.auth.notEntered}
         </span>
       </div>
       <div className="grid grid-cols-4 gap-1.5" aria-hidden="true">

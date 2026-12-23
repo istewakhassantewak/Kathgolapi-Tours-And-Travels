@@ -41,6 +41,13 @@ async function getSettingsDoc() {
   if (existing) {
     return {
       ...existing,
+      brandNameBn: existing.brandNameBn || '',
+      heroTitleBn: existing.heroTitleBn || '',
+      heroSubtitleBn: existing.heroSubtitleBn || '',
+      contactAddressBn: existing.contactAddressBn || '',
+      officeHoursBn: existing.officeHoursBn || '',
+      aboutTextBn: existing.aboutTextBn || '',
+      termsTextBn: existing.termsTextBn || '',
       contactPhone2: existing.contactPhone2 || '',
       whatsappNumber2: existing.whatsappNumber2 || '',
       tiktokUrl: existing.tiktokUrl || '',
@@ -48,15 +55,20 @@ async function getSettingsDoc() {
   }
   return {
     brandName: 'Kathgolapi Tours and Travels',
+    brandNameBn: '',
     logo: { url: '', publicId: '' },
     heroTitle: '',
+    heroTitleBn: '',
     heroSubtitle: '',
+    heroSubtitleBn: '',
     heroImage: { url: '', publicId: '' },
     contactEmail: '',
     contactPhone: '',
     contactPhone2: '',
     contactAddress: DEFAULT_OFFICE_ADDRESS,
+    contactAddressBn: '',
     officeHours: '',
+    officeHoursBn: '',
     whatsappNumber: '',
     whatsappNumber2: '',
     facebookUrl: '',
@@ -64,7 +76,9 @@ async function getSettingsDoc() {
     tiktokUrl: '',
     youtubeUrl: '',
     aboutText: '',
+    aboutTextBn: '',
     termsText: '',
+    termsTextBn: '',
   };
 }
 

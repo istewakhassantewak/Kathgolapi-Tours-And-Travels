@@ -16,14 +16,18 @@ import type {
 
 interface PackageFormState {
   title: string;
+  titleBn: string;
   slug: string;
   route: string;
+  routeBn: string;
   scope: 'domestic' | 'international' | '';
   packageType: PackageType;
   destinationSlug: string;
   destinationName: string;
+  destinationNameBn: string;
   destinationSlugs: string[];
   destinationNames: string[];
+  destinationNamesBn: string[];
   categorySlug: string;
   categoryName: string;
   operatorSlug: string;
@@ -35,24 +39,32 @@ interface PackageFormState {
   coverImage: ImageAsset;
   gallery: ImageAsset[];
   summary: string;
+  summaryBn: string;
   overviewHtml: string;
+  overviewHtmlBn: string;
   itinerary: ItineraryDay[];
   inclusionsText: string;
+  inclusionsBnText: string;
   exclusionsText: string;
+  exclusionsBnText: string;
   published: boolean;
   featured: boolean;
 }
 
 const EMPTY_FORM: PackageFormState = {
   title: '',
+  titleBn: '',
   slug: '',
   route: '',
+  routeBn: '',
   scope: '',
   packageType: 'tour',
   destinationSlug: '',
   destinationName: '',
+  destinationNameBn: '',
   destinationSlugs: [],
   destinationNames: [],
+  destinationNamesBn: [],
   categorySlug: '',
   categoryName: '',
   operatorSlug: '',
@@ -64,10 +76,14 @@ const EMPTY_FORM: PackageFormState = {
   coverImage: { url: '', publicId: '', thumbUrl: '', storage: '', path: '' },
   gallery: [],
   summary: '',
+  summaryBn: '',
   overviewHtml: '',
+  overviewHtmlBn: '',
   itinerary: [],
   inclusionsText: '',
+  inclusionsBnText: '',
   exclusionsText: '',
+  exclusionsBnText: '',
   published: false,
   featured: false,
 };
@@ -157,12 +173,15 @@ export default function AdminPackagesPage() {
     setEditingId(pkg._id);
     setForm({
       title: pkg.title || '',
+      titleBn: pkg.titleBn || '',
       slug: pkg.slug || '',
       route: pkg.route || '',
+      routeBn: pkg.routeBn || '',
       scope: pkg.scope === 'domestic' || pkg.scope === 'international' ? pkg.scope : '',
       packageType: pkg.packageType || 'tour',
       destinationSlug: pkg.destinationSlug || '',
       destinationName: pkg.destinationName || '',
+      destinationNameBn: pkg.destinationNameBn || '',
       destinationSlugs:
         pkg.destinationSlugs && pkg.destinationSlugs.length > 0
           ? pkg.destinationSlugs
@@ -175,6 +194,12 @@ export default function AdminPackagesPage() {
           : pkg.destinationName
             ? [pkg.destinationName]
             : [],
+      destinationNamesBn:
+        pkg.destinationNamesBn && pkg.destinationNamesBn.length > 0
+          ? pkg.destinationNamesBn
+          : pkg.destinationNameBn
+            ? [pkg.destinationNameBn]
+            : [],
       categorySlug: pkg.categorySlug || '',
       categoryName: pkg.categoryName || '',
       operatorSlug: pkg.operatorSlug || '',
@@ -186,14 +211,20 @@ export default function AdminPackagesPage() {
       coverImage: normalizeImageAsset(pkg.coverImage),
       gallery: (pkg.gallery || []).map((g) => normalizeImageAsset(g)).filter((g) => g.url),
       summary: pkg.summary || '',
+      summaryBn: pkg.summaryBn || '',
       overviewHtml: pkg.overviewHtml || '',
+      overviewHtmlBn: pkg.overviewHtmlBn || '',
       itinerary: (pkg.itinerary || []).map((d) => ({
         day: d.day,
         title: d.title,
+        titleBn: d.titleBn || '',
         description: d.description || '',
+        descriptionBn: d.descriptionBn || '',
       })),
       inclusionsText: (pkg.inclusions || []).join('\n'),
+      inclusionsBnText: (pkg.inclusionsBn || []).join('\n'),
       exclusionsText: (pkg.exclusions || []).join('\n'),
+      exclusionsBnText: (pkg.exclusionsBn || []).join('\n'),
       published: Boolean(pkg.published),
       featured: Boolean(pkg.featured),
     });
@@ -207,7 +238,7 @@ export default function AdminPackagesPage() {
       ...prev,
       itinerary: [
         ...prev.itinerary,
-        { day: prev.itinerary.length + 1, title: '', description: '' },
+        { day: prev.itinerary.length + 1, title: '', titleBn: '', description: '', descriptionBn: '' },
       ],
     }));
   };
@@ -242,19 +273,25 @@ export default function AdminPackagesPage() {
       .map((d, idx) => ({
         day: Number(d.day) || idx + 1,
         title: d.title.trim(),
+        titleBn: (d.titleBn || '').trim(),
         description: d.description.trim(),
+        descriptionBn: (d.descriptionBn || '').trim(),
       }));
 
     const payload = {
       title: form.title.trim(),
+      titleBn: form.titleBn.trim(),
       slug: form.slug.trim(),
       route: form.route.trim(),
+      routeBn: form.routeBn.trim(),
       scope: form.scope,
       packageType: form.packageType,
       destinationSlug: form.destinationSlugs[0] || form.destinationSlug.trim(),
       destinationName: form.destinationNames[0] || form.destinationName.trim(),
+      destinationNameBn: form.destinationNamesBn[0] || form.destinationNameBn.trim(),
       destinationSlugs: form.destinationSlugs,
       destinationNames: form.destinationNames,
+      destinationNamesBn: form.destinationNamesBn,
       categorySlug: form.categorySlug.trim(),
       categoryName: form.categoryName.trim(),
       operatorSlug: form.operatorSlug.trim(),
@@ -268,10 +305,14 @@ export default function AdminPackagesPage() {
         .map((g) => normalizeImageAsset(g))
         .filter((g) => g.url),
       summary: form.summary.trim(),
+      summaryBn: form.summaryBn.trim(),
       overviewHtml: form.overviewHtml,
+      overviewHtmlBn: form.overviewHtmlBn,
       itinerary: cleanItinerary,
       inclusions: form.inclusionsText.split(/\r?\n/).map((s) => s.trim()).filter(Boolean),
+      inclusionsBn: form.inclusionsBnText.split(/\r?\n/).map((s) => s.trim()).filter(Boolean),
       exclusions: form.exclusionsText.split(/\r?\n/).map((s) => s.trim()).filter(Boolean),
+      exclusionsBn: form.exclusionsBnText.split(/\r?\n/).map((s) => s.trim()).filter(Boolean),
       published: Boolean(form.published),
       featured: Boolean(form.featured),
     };
@@ -565,7 +606,7 @@ export default function AdminPackagesPage() {
 
             <form onSubmit={handleSave} className="overflow-y-auto px-4 sm:px-6 py-5 space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="sm:col-span-2">
+                <div>
                   <label className="block text-xs font-semibold text-[#12306B] mb-1.5">Title *</label>
                   <input
                     required
@@ -578,6 +619,15 @@ export default function AdminPackagesPage() {
                         slug: slugTouched ? prev.slug : slugify(title, 'package'),
                       }));
                     }}
+                    className={inputClass}
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#12306B] mb-1.5">Title (বাংলা)</label>
+                  <input
+                    maxLength={140}
+                    value={form.titleBn}
+                    onChange={(e) => setForm((prev) => ({ ...prev, titleBn: e.target.value }))}
                     className={inputClass}
                   />
                 </div>
@@ -631,12 +681,22 @@ export default function AdminPackagesPage() {
                     <option value="umrah">Umrah Package</option>
                   </select>
                 </div>
-                <div className="sm:col-span-2">
+                <div>
                   <label className="block text-xs font-semibold text-[#12306B] mb-1.5">Route</label>
                   <input
                     value={form.route}
                     onChange={(e) => setForm((prev) => ({ ...prev, route: e.target.value }))}
                     placeholder="e.g., Dhaka – Maldives – Sri Lanka – Dhaka"
+                    className={inputClass}
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#12306B] mb-1.5">Route (বাংলা)</label>
+                  <input
+                    maxLength={220}
+                    value={form.routeBn}
+                    onChange={(e) => setForm((prev) => ({ ...prev, routeBn: e.target.value }))}
+                    placeholder="যেমন: ঢাকা → মালদ্বীপ → শ্রীলঙ্কা → ঢাকা"
                     className={inputClass}
                   />
                 </div>
@@ -672,12 +732,18 @@ export default function AdminPackagesPage() {
                                   const nextNames = nextSlugs.map(
                                     (s) => destinations.find((x) => x.slug === s)?.name || s
                                   );
+                                  const nextNamesBn = nextSlugs.map((s) => {
+                                    const match = destinations.find((x) => x.slug === s);
+                                    return match?.nameBn || match?.name || s;
+                                  });
                                   return {
                                     ...prev,
                                     destinationSlugs: nextSlugs,
                                     destinationNames: nextNames,
+                                    destinationNamesBn: nextNamesBn,
                                     destinationSlug: nextSlugs[0] || '',
                                     destinationName: nextNames[0] || '',
+                                    destinationNameBn: nextNamesBn[0] || '',
                                   };
                                 });
                               }}
@@ -689,6 +755,24 @@ export default function AdminPackagesPage() {
                       })}
                     </div>
                   )}
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-semibold text-[#12306B] mb-1.5">
+                    Destination Names (বাংলা, comma-separated — optional)
+                  </label>
+                  <input
+                    value={form.destinationNamesBn.join(', ')}
+                    onChange={(e) => {
+                      const next = e.target.value.split(',').map((s) => s.trim()).filter(Boolean);
+                      setForm((prev) => ({
+                        ...prev,
+                        destinationNamesBn: next,
+                        destinationNameBn: next[0] || '',
+                      }));
+                    }}
+                    placeholder="যেমন: মালদ্বীপ, শ্রীলঙ্কা"
+                    className={inputClass}
+                  />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
@@ -758,23 +842,47 @@ export default function AdminPackagesPage() {
               </div>
 
               <div className="space-y-4 pt-2 border-t border-slate-100">
-                <div>
-                  <label className="block text-xs font-semibold text-[#12306B] mb-1.5">Short Summary</label>
-                  <textarea
-                    rows={2}
-                    value={form.summary}
-                    onChange={(e) => setForm((prev) => ({ ...prev, summary: e.target.value }))}
-                    className={inputClass}
-                  />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-[#12306B] mb-1.5">Short Summary</label>
+                    <textarea
+                      rows={2}
+                      value={form.summary}
+                      onChange={(e) => setForm((prev) => ({ ...prev, summary: e.target.value }))}
+                      className={inputClass}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#12306B] mb-1.5">Short Summary (বাংলা)</label>
+                    <textarea
+                      rows={2}
+                      maxLength={800}
+                      value={form.summaryBn}
+                      onChange={(e) => setForm((prev) => ({ ...prev, summaryBn: e.target.value }))}
+                      className={inputClass}
+                    />
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-xs font-semibold text-[#12306B] mb-1.5">Overview (Rich HTML)</label>
-                  <textarea
-                    rows={5}
-                    value={form.overviewHtml}
-                    onChange={(e) => setForm((prev) => ({ ...prev, overviewHtml: e.target.value }))}
-                    className={`${inputClass} font-mono text-xs`}
-                  />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-[#12306B] mb-1.5">Overview (Rich HTML)</label>
+                    <textarea
+                      rows={5}
+                      value={form.overviewHtml}
+                      onChange={(e) => setForm((prev) => ({ ...prev, overviewHtml: e.target.value }))}
+                      className={`${inputClass} font-mono text-xs`}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#12306B] mb-1.5">Overview (বাংলা — Rich HTML)</label>
+                    <textarea
+                      rows={5}
+                      maxLength={15000}
+                      value={form.overviewHtmlBn}
+                      onChange={(e) => setForm((prev) => ({ ...prev, overviewHtmlBn: e.target.value }))}
+                      className={`${inputClass} font-mono text-xs`}
+                    />
+                  </div>
                 </div>
               </div>
 
@@ -803,19 +911,38 @@ export default function AdminPackagesPage() {
                         Remove
                       </button>
                     </div>
-                    <input
-                      placeholder="Day title"
-                      value={day.title}
-                      onChange={(e) => updateItineraryDay(idx, { title: e.target.value })}
-                      className={inputClass}
-                    />
-                    <textarea
-                      rows={2}
-                      placeholder="Activities and highlights for this day"
-                      value={day.description}
-                      onChange={(e) => updateItineraryDay(idx, { description: e.target.value })}
-                      className={inputClass}
-                    />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <input
+                        placeholder="Day title"
+                        value={day.title}
+                        onChange={(e) => updateItineraryDay(idx, { title: e.target.value })}
+                        className={inputClass}
+                      />
+                      <input
+                        placeholder="দিনের শিরোনাম (বাংলা)"
+                        maxLength={160}
+                        value={day.titleBn || ''}
+                        onChange={(e) => updateItineraryDay(idx, { titleBn: e.target.value })}
+                        className={inputClass}
+                      />
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <textarea
+                        rows={2}
+                        placeholder="Activities and highlights for this day"
+                        value={day.description}
+                        onChange={(e) => updateItineraryDay(idx, { description: e.target.value })}
+                        className={inputClass}
+                      />
+                      <textarea
+                        rows={2}
+                        placeholder="এই দিনের কার্যক্রম ও বিবরণ (বাংলা)"
+                        maxLength={2000}
+                        value={day.descriptionBn || ''}
+                        onChange={(e) => updateItineraryDay(idx, { descriptionBn: e.target.value })}
+                        className={inputClass}
+                      />
+                    </div>
                   </div>
                 ))}
               </div>
@@ -834,12 +961,34 @@ export default function AdminPackagesPage() {
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-[#12306B] mb-1.5">
+                    Inclusions (বাংলা — one per line)
+                  </label>
+                  <textarea
+                    rows={4}
+                    value={form.inclusionsBnText}
+                    onChange={(e) => setForm((prev) => ({ ...prev, inclusionsBnText: e.target.value }))}
+                    className={inputClass}
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#12306B] mb-1.5">
                     Exclusions (one per line)
                   </label>
                   <textarea
                     rows={4}
                     value={form.exclusionsText}
                     onChange={(e) => setForm((prev) => ({ ...prev, exclusionsText: e.target.value }))}
+                    className={inputClass}
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#12306B] mb-1.5">
+                    Exclusions (বাংলা — one per line)
+                  </label>
+                  <textarea
+                    rows={4}
+                    value={form.exclusionsBnText}
+                    onChange={(e) => setForm((prev) => ({ ...prev, exclusionsBnText: e.target.value }))}
                     className={inputClass}
                   />
                 </div>

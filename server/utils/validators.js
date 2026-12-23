@@ -60,21 +60,27 @@ const itineraryDaySchema = z
   .object({
     day: z.number().int().min(1).max(60),
     title: z.string().trim().min(1).max(160),
+    titleBn: z.string().trim().max(160).default(''),
     description: z.string().trim().max(2000).default(''),
+    descriptionBn: z.string().trim().max(2000).default(''),
   })
   .strict();
 
 export const packageSchema = z
   .object({
     title: z.string().trim().min(2).max(140),
+    titleBn: z.string().trim().max(140).default(''),
     slug: slugSchema,
     route: z.string().trim().max(220).default(''),
+    routeBn: z.string().trim().max(220).default(''),
     scope: z.enum(['domestic', 'international']),
     packageType: z.enum(['tour', 'hajj', 'umrah']).default('tour'),
     destinationSlug: z.string().trim().toLowerCase().max(160).default(''),
     destinationName: z.string().trim().max(120).default(''),
+    destinationNameBn: z.string().trim().max(120).default(''),
     destinationSlugs: z.array(z.string().trim().toLowerCase().max(160)).max(12).default([]),
     destinationNames: z.array(z.string().trim().max(120)).max(12).default([]),
+    destinationNamesBn: z.array(z.string().trim().max(120)).max(12).default([]),
     categorySlug: z.string().trim().toLowerCase().max(160).default(''),
     categoryName: z.string().trim().max(120).default(''),
     operatorSlug: z.string().trim().toLowerCase().max(160).default(''),
@@ -86,10 +92,14 @@ export const packageSchema = z
     coverImage: imageAssetSchema.default({ url: '', publicId: '' }),
     gallery: z.array(imageAssetSchema).max(12).default([]),
     summary: z.string().trim().max(800).default(''),
+    summaryBn: z.string().trim().max(800).default(''),
     overviewHtml: z.string().max(15000).default(''),
+    overviewHtmlBn: z.string().max(15000).default(''),
     itinerary: z.array(itineraryDaySchema).max(40).default([]),
     inclusions: z.array(z.string().trim().max(200)).max(40).default([]),
+    inclusionsBn: z.array(z.string().trim().max(200)).max(40).default([]),
     exclusions: z.array(z.string().trim().max(200)).max(40).default([]),
+    exclusionsBn: z.array(z.string().trim().max(200)).max(40).default([]),
     published: z.boolean().default(false),
     featured: z.boolean().default(false),
   })
@@ -98,14 +108,20 @@ export const packageSchema = z
 export const destinationSchema = z
   .object({
     name: z.string().trim().min(2).max(120),
+    nameBn: z.string().trim().max(120).default(''),
     slug: slugSchema,
     country: z.string().trim().max(100).default(''),
+    countryBn: z.string().trim().max(100).default(''),
     scope: z.enum(['domestic', 'international']),
     tagline: z.string().trim().max(220).default(''),
+    taglineBn: z.string().trim().max(220).default(''),
     description: z.string().trim().max(4000).default(''),
+    descriptionBn: z.string().trim().max(4000).default(''),
     image: imageAssetSchema.default({ url: '', publicId: '' }),
     bestMonths: z.array(z.string().trim().max(20)).max(12).default([]),
+    bestMonthsBn: z.array(z.string().trim().max(20)).max(12).default([]),
     highlights: z.array(z.string().trim().max(160)).max(24).default([]),
+    highlightsBn: z.array(z.string().trim().max(160)).max(24).default([]),
     published: z.boolean().default(false),
     featured: z.boolean().default(false),
   })
@@ -145,10 +161,14 @@ export const operatorSchema = z
 export const blogSchema = z
   .object({
     title: z.string().trim().min(2).max(180),
+    titleBn: z.string().trim().max(180).default(''),
     slug: slugSchema,
     excerpt: z.string().trim().max(600).default(''),
+    excerptBn: z.string().trim().max(600).default(''),
     contentHtml: z.string().max(50000).default(''),
+    contentHtmlBn: z.string().max(50000).default(''),
     category: z.string().trim().max(80).default(''),
+    categoryBn: z.string().trim().max(80).default(''),
     author: z.string().trim().max(100).default(''),
     readMinutes: z.number().int().min(1).max(120).default(3),
     coverImage: imageAssetSchema.default({ url: '', publicId: '' }),
@@ -161,10 +181,14 @@ export const blogSchema = z
 export const bannerSchema = z
   .object({
     title: z.string().trim().min(2).max(140),
+    titleBn: z.string().trim().max(140).default(''),
     slug: slugSchema,
     subtitle: z.string().trim().max(360).default(''),
+    subtitleBn: z.string().trim().max(360).default(''),
     badge: z.string().trim().max(60).default(''),
+    badgeBn: z.string().trim().max(60).default(''),
     ctaLabel: z.string().trim().max(60).default(''),
+    ctaLabelBn: z.string().trim().max(60).default(''),
     ctaHref: safeUrl.default(''),
     image: imageAssetSchema.default({ url: '', publicId: '' }),
     startDate: z.string().trim().max(40).optional().nullable(),
@@ -178,12 +202,17 @@ export const bannerSchema = z
 export const serviceSchema = z
   .object({
     title: z.string().trim().min(2).max(140),
+    titleBn: z.string().trim().max(140).default(''),
     slug: slugSchema,
     type: z.enum(['air-ticket', 'hajj', 'umrah', 'student-visa', 'other']).default('other'),
     summary: z.string().trim().max(800).default(''),
+    summaryBn: z.string().trim().max(800).default(''),
     contentHtml: z.string().max(30000).default(''),
+    contentHtmlBn: z.string().max(30000).default(''),
     features: z.array(z.string().trim().max(220)).max(40).default([]),
+    featuresBn: z.array(z.string().trim().max(220)).max(40).default([]),
     requiredDocuments: z.array(z.string().trim().max(220)).max(40).default([]),
+    requiredDocumentsBn: z.array(z.string().trim().max(220)).max(40).default([]),
     coverImage: imageAssetSchema.default({ url: '', publicId: '' }),
     sortOrder: z.number().int().min(0).max(1000).default(0),
     published: z.boolean().default(false),
@@ -194,14 +223,19 @@ export const serviceSchema = z
 export const visaServiceSchema = z
   .object({
     country: z.string().trim().min(2).max(120),
+    countryBn: z.string().trim().max(120).default(''),
     slug: slugSchema,
     visaType: z
       .enum(['tourist', 'business', 'student', 'work', 'medical', 'umrah', 'other'])
       .default('other'),
     summary: z.string().trim().max(1000).default(''),
+    summaryBn: z.string().trim().max(1000).default(''),
     requiredDocuments: z.array(z.string().trim().max(220)).max(40).default([]),
+    requiredDocumentsBn: z.array(z.string().trim().max(220)).max(40).default([]),
     processingTime: z.string().trim().max(160).default(''),
+    processingTimeBn: z.string().trim().max(160).default(''),
     notes: z.string().trim().max(2000).default(''),
+    notesBn: z.string().trim().max(2000).default(''),
     image: imageAssetSchema.default({ url: '', publicId: '' }),
     sortOrder: z.number().int().min(0).max(1000).default(0),
     published: z.boolean().default(false),
@@ -212,7 +246,9 @@ export const visaServiceSchema = z
 export const popularRouteSchema = z
   .object({
     from: z.string().trim().min(2).max(100),
+    fromBn: z.string().trim().max(100).default(''),
     to: z.string().trim().min(2).max(100),
+    toBn: z.string().trim().max(100).default(''),
     slug: slugSchema,
     scope: z.enum(['domestic', 'international']).default('international'),
     sortOrder: z.number().int().min(0).max(1000).default(0),
@@ -234,8 +270,10 @@ export const airlineSchema = z
 export const faqSchema = z
   .object({
     question: z.string().trim().min(4).max(260),
+    questionBn: z.string().trim().max(260).default(''),
     slug: slugSchema,
     answer: z.string().trim().min(4).max(2000),
+    answerBn: z.string().trim().max(2000).default(''),
     sortOrder: z.number().int().min(0).max(1000).default(0),
     published: z.boolean().default(false),
   })
@@ -259,7 +297,9 @@ export const monthlyGuideSchema = z
     ]),
     slug: slugSchema,
     summary: z.string().trim().max(600).default(''),
+    summaryBn: z.string().trim().max(600).default(''),
     tips: z.string().trim().max(1200).default(''),
+    tipsBn: z.string().trim().max(1200).default(''),
     recommendedDestinationSlugs: z.array(z.string().trim().toLowerCase().max(160)).max(20).default([]),
     sortOrder: z.number().int().min(0).max(1000).default(0),
     published: z.boolean().default(false),
@@ -677,15 +717,20 @@ export const adminInviteAcceptSchema = z
 export const siteSettingsSchema = z
   .object({
     brandName: z.string().trim().min(2).max(120),
+    brandNameBn: z.string().trim().max(120).default(''),
     logo: imageAssetSchema.default({ url: '', publicId: '' }),
     heroTitle: z.string().trim().max(140).default(''),
+    heroTitleBn: z.string().trim().max(140).default(''),
     heroSubtitle: z.string().trim().max(360).default(''),
+    heroSubtitleBn: z.string().trim().max(360).default(''),
     heroImage: imageAssetSchema.default({ url: '', publicId: '' }),
     contactEmail: z.string().trim().max(160).refine((v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), 'Invalid email').default(''),
     contactPhone: z.string().trim().max(60).default(''),
     contactPhone2: z.string().trim().max(60).default(''),
     contactAddress: z.string().trim().min(5).max(300),
+    contactAddressBn: z.string().trim().max(300).default(''),
     officeHours: z.string().trim().max(140).default(''),
+    officeHoursBn: z.string().trim().max(140).default(''),
     whatsappNumber: z.string().trim().max(40).default(''),
     whatsappNumber2: z.string().trim().max(40).default(''),
     facebookUrl: safeUrl.default(''),
@@ -693,6 +738,8 @@ export const siteSettingsSchema = z
     tiktokUrl: safeUrl.default(''),
     youtubeUrl: safeUrl.default(''),
     aboutText: z.string().max(10000).default(''),
+    aboutTextBn: z.string().max(10000).default(''),
     termsText: z.string().max(20000).default(''),
+    termsTextBn: z.string().max(20000).default(''),
   })
   .strict();

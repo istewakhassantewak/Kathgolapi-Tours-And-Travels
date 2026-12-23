@@ -375,11 +375,22 @@ function syncPackageDestinations(d) {
   )
     .map((s) => String(s || '').trim())
     .filter(Boolean);
+  const namesBn = (
+    Array.isArray(d.destinationNamesBn) && d.destinationNamesBn.length > 0
+      ? d.destinationNamesBn
+      : d.destinationNameBn
+        ? [d.destinationNameBn]
+        : []
+  )
+    .map((s) => String(s || '').trim())
+    .filter(Boolean);
   return {
     destinationSlugs: slugs,
     destinationNames: names,
     destinationSlug: slugs[0] || d.destinationSlug || '',
     destinationName: names[0] || d.destinationName || '',
+    destinationNamesBn: namesBn,
+    destinationNameBn: namesBn[0] || d.destinationNameBn || '',
   };
 }
 
@@ -387,6 +398,7 @@ registerCrudRoutes('packages', Package, packageSchema, 'title', (d) => d.title, 
   ...d,
   ...syncPackageDestinations(d),
   overviewHtml: sanitizeRichText(d.overviewHtml),
+  overviewHtmlBn: sanitizeRichText(d.overviewHtmlBn),
 }));
 registerCrudRoutes('destinations', Destination, destinationSchema, 'name', (d) => d.name);
 registerCrudRoutes('themes', Theme, themeSchema, 'name', (d) => d.name);
@@ -394,6 +406,7 @@ registerCrudRoutes('operators', Operator, operatorSchema, 'name', (d) => d.name)
 registerCrudRoutes('blogs', Blog, blogSchema, 'title', (d) => d.title, (d) => ({
   ...d,
   contentHtml: sanitizeRichText(d.contentHtml),
+  contentHtmlBn: sanitizeRichText(d.contentHtmlBn),
   publishedAt: d.publishedAt ? new Date(d.publishedAt) : d.published ? new Date() : null,
 }));
 registerCrudRoutes('banners', Banner, bannerSchema, 'title', (d) => d.title, (d) => ({
@@ -404,6 +417,7 @@ registerCrudRoutes('banners', Banner, bannerSchema, 'title', (d) => d.title, (d)
 registerCrudRoutes('services', Service, serviceSchema, 'title', (d) => d.title, (d) => ({
   ...d,
   contentHtml: sanitizeRichText(d.contentHtml),
+  contentHtmlBn: sanitizeRichText(d.contentHtmlBn),
 }));
 registerCrudRoutes(
   'visa-services',
@@ -794,15 +808,20 @@ router.get('/settings', async (_req, res, next) => {
       doc = {
         key: 'main',
         brandName: 'Kathgolapi Tours and Travels',
+        brandNameBn: '',
         logo: { url: '', publicId: '' },
         heroTitle: '',
+        heroTitleBn: '',
         heroSubtitle: '',
+        heroSubtitleBn: '',
         heroImage: { url: '', publicId: '' },
         contactEmail: '',
         contactPhone: '',
         contactPhone2: '',
         contactAddress: DEFAULT_OFFICE_ADDRESS,
+        contactAddressBn: '',
         officeHours: '',
+        officeHoursBn: '',
         whatsappNumber: '',
         whatsappNumber2: '',
         facebookUrl: '',
@@ -810,7 +829,9 @@ router.get('/settings', async (_req, res, next) => {
         tiktokUrl: '',
         youtubeUrl: '',
         aboutText: '',
+        aboutTextBn: '',
         termsText: '',
+        termsTextBn: '',
       };
     }
     res.json(doc);
@@ -836,7 +857,9 @@ router.put('/settings', requireRecentReauth, async (req, res, next) => {
     const clean = {
       ...parsed.data,
       aboutText: sanitizeRichText(parsed.data.aboutText),
+      aboutTextBn: sanitizeRichText(parsed.data.aboutTextBn),
       termsText: sanitizeRichText(parsed.data.termsText),
+      termsTextBn: sanitizeRichText(parsed.data.termsTextBn),
     };
 
     const updated = await SiteSettings.findOneAndUpdate(

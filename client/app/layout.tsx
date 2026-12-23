@@ -1,8 +1,11 @@
 import type { Metadata, Viewport } from 'next';
-import { Hind_Siliguri, Inter, Poppins } from 'next/font/google';
+import { Anek_Bangla, Inter, Poppins } from 'next/font/google';
 import { AuthProvider } from '@/context/AuthContext';
+import { LanguageProvider } from '@/context/LanguageContext';
 import { ToastContainer } from '@/components/ui';
 import { DEFAULT_OFFICE_ADDRESS, SITE_URL } from '@/lib/api';
+import { getDictionary } from '@/lib/i18n';
+import { getServerLang } from '@/lib/i18n/server';
 import './globals.css';
 
 const poppins = Poppins({
@@ -19,10 +22,10 @@ const inter = Inter({
   display: 'swap',
 });
 
-const hindSiliguri = Hind_Siliguri({
+const anekBangla = Anek_Bangla({
   subsets: ['bengali', 'latin'],
   weight: ['400', '500', '600', '700'],
-  variable: '--font-hind-siliguri',
+  variable: '--font-anek-bangla',
   display: 'swap',
 });
 
@@ -115,20 +118,24 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const lang = await getServerLang();
+  const dict = getDictionary(lang);
   return (
-    <html lang="en" className={`${poppins.variable} ${inter.variable} ${hindSiliguri.variable}`} suppressHydrationWarning>
+    <html lang={lang} className={`${poppins.variable} ${inter.variable} ${anekBangla.variable}`} suppressHydrationWarning>
       <body className="bg-white text-[#0F172A] antialiased min-h-screen flex flex-col" suppressHydrationWarning>
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2.5 focus:rounded-[10px] focus:bg-[#12306B] focus:text-white focus:text-sm focus:font-semibold focus:shadow-lg"
-        >
-          Skip to main content
-        </a>
-        <AuthProvider>
-          {children}
-          <ToastContainer />
-        </AuthProvider>
+        <LanguageProvider initialLang={lang}>
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2.5 focus:rounded-[10px] focus:bg-[#12306B] focus:text-white focus:text-sm focus:font-semibold focus:shadow-lg"
+          >
+            {dict.skipToContent}
+          </a>
+          <AuthProvider>
+            {children}
+            <ToastContainer />
+          </AuthProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

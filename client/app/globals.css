@@ -16,8 +16,8 @@
   --color-success: #16a34a;
   --color-warning: #f59e0b;
   --color-danger: #dc2626;
-  --font-display: var(--font-poppins), var(--font-hind-siliguri), "Poppins", "Hind Siliguri", system-ui, sans-serif;
-  --font-sans: var(--font-inter), var(--font-hind-siliguri), "Inter", "Hind Siliguri", system-ui, sans-serif;
+  --font-display: var(--font-poppins), var(--font-anek-bangla), "Poppins", "Anek Bangla", system-ui, sans-serif;
+  --font-sans: var(--font-inter), var(--font-anek-bangla), "Inter", "Anek Bangla", system-ui, sans-serif;
 }
 
 @layer base {
@@ -37,6 +37,20 @@
   h3,
   h4 {
     font-family: var(--font-display);
+  }
+  html[lang="bn"] {
+    --font-display: var(--font-anek-bangla), var(--font-poppins), "Anek Bangla", "Poppins", system-ui, sans-serif;
+    --font-sans: var(--font-anek-bangla), var(--font-inter), "Anek Bangla", "Inter", system-ui, sans-serif;
+  }
+  html[lang="bn"],
+  html[lang="bn"] body {
+    font-family: var(--font-anek-bangla), var(--font-inter), system-ui, sans-serif;
+  }
+  html[lang="bn"] h1,
+  html[lang="bn"] h2,
+  html[lang="bn"] h3,
+  html[lang="bn"] h4 {
+    font-family: var(--font-anek-bangla), var(--font-poppins), system-ui, sans-serif;
   }
   h1,
   h2 {
@@ -85,17 +99,23 @@
 .rich-content h2 {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #12306b;
   margin-top: 1.5rem;
   margin-bottom: 0.75rem;
+  background-image: linear-gradient(180deg, #0b2459 0%, #17469a 55%, #2563eb 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .rich-content h3 {
   font-size: 1.2rem;
   font-weight: 600;
-  color: #12306b;
   margin-top: 1.25rem;
   margin-bottom: 0.5rem;
+  background-image: linear-gradient(180deg, #0b2459 0%, #17469a 55%, #2563eb 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .rich-content p {
@@ -143,37 +163,105 @@
 
 .text-shine-dark {
   background-image: linear-gradient(
-    110deg,
-    #0c2250 0%,
-    #12306b 30%,
-    #2b6cb0 44%,
-    #0ea5e9 52%,
-    #38bdf8 58%,
-    #12306b 72%,
-    #0c2250 100%
+    180deg,
+    #0a2152 0%,
+    #143d85 48%,
+    #2563eb 100%
   );
-  background-size: 250% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: textShine 5s linear infinite;
 }
 
 .text-shine-pink {
   background-image: linear-gradient(
-    110deg,
+    180deg,
     #12306b 0%,
-    #2b6cb0 35%,
-    #0ea5e9 50%,
-    #38bdf8 58%,
-    #1d4ed8 74%,
-    #12306b 100%
+    #1d4ed8 100%
   );
-  background-size: 240% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: textShine 4.2s linear infinite;
+}
+
+.text-blue-gradient {
+  background-image: linear-gradient(
+    180deg,
+    #0a2152 0%,
+    #16428e 52%,
+    #2563eb 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+a.text-blue-gradient:hover,
+button.text-blue-gradient:hover,
+.group:hover .text-blue-gradient {
+  background-image: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: #d81b60;
+}
+
+main :is(h1, h2, h3, h4)[class*="text-[#12306B]"]:not([class*="text-white"]),
+main :is(h1, h2, h3, h4)[class*="text-[#0F172A]"]:not([class*="text-white"]),
+main :is(h1, h2, h3, h4)[class*="text-[#0C2250]"]:not([class*="text-white"]) {
+  background-image: linear-gradient(
+    180deg,
+    #0a2152 0%,
+    #16428e 55%,
+    #2563eb 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@keyframes btnShine {
+  0% {
+    transform: translateX(-160%) skewX(-22deg);
+  }
+  42%,
+  100% {
+    transform: translateX(260%) skewX(-22deg);
+  }
+}
+
+.btn-shine,
+button[class*="bg-[#D81B60]"]:not(.fixed):not(.absolute),
+a[class*="bg-[#D81B60]"]:not(.fixed):not(.absolute),
+button[class*="bg-[#12306B]"]:not(.fixed):not(.absolute),
+a[class*="bg-[#12306B]"]:not(.fixed):not(.absolute),
+button[class*="bg-[#2B6CB0]"]:not(.fixed):not(.absolute),
+a[class*="bg-[#2B6CB0]"]:not(.fixed):not(.absolute) {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.btn-shine::after,
+button[class*="bg-[#D81B60]"]:not(.fixed):not(.absolute)::after,
+a[class*="bg-[#D81B60]"]:not(.fixed):not(.absolute)::after,
+button[class*="bg-[#12306B]"]:not(.fixed):not(.absolute)::after,
+a[class*="bg-[#12306B]"]:not(.fixed):not(.absolute)::after,
+button[class*="bg-[#2B6CB0]"]:not(.fixed):not(.absolute)::after,
+a[class*="bg-[#2B6CB0]"]:not(.fixed):not(.absolute)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 55%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.38) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  pointer-events: none;
+  z-index: 1;
+  transform: translateX(-160%) skewX(-22deg);
+  animation: btnShine 3.6s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -190,7 +278,8 @@
   }
   .text-shine,
   .text-shine-dark,
-  .text-shine-pink {
+  .text-shine-pink,
+  .text-blue-gradient {
     animation: none;
     background-image: none;
     -webkit-background-clip: border-box;
@@ -204,5 +293,28 @@
   }
   .text-shine-pink {
     color: #2b6cb0;
+  }
+  .text-blue-gradient {
+    color: #12306b;
+  }
+  main :is(h1, h2, h3, h4)[class*="text-[#12306B]"]:not([class*="text-white"]),
+  main :is(h1, h2, h3, h4)[class*="text-[#0F172A]"]:not([class*="text-white"]),
+  main :is(h1, h2, h3, h4)[class*="text-[#0C2250]"]:not([class*="text-white"]),
+  .rich-content h2,
+  .rich-content h3 {
+    background-image: none;
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+    color: #12306b;
+  }
+  .btn-shine::after,
+  button[class*="bg-[#D81B60]"]:not(.fixed):not(.absolute)::after,
+  a[class*="bg-[#D81B60]"]:not(.fixed):not(.absolute)::after,
+  button[class*="bg-[#12306B]"]:not(.fixed):not(.absolute)::after,
+  a[class*="bg-[#12306B]"]:not(.fixed):not(.absolute)::after,
+  button[class*="bg-[#2B6CB0]"]:not(.fixed):not(.absolute)::after,
+  a[class*="bg-[#2B6CB0]"]:not(.fixed):not(.absolute)::after {
+    animation: none;
+    display: none;
   }
 }

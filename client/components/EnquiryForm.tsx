@@ -6,7 +6,16 @@ import { ArrowLeftRight, CheckCircle2, Loader2 } from 'lucide-react';
 import { AirportSelect } from '@/components/AirportSelect';
 import { CountrySelect } from '@/components/CountrySelect';
 import { useAuth } from '@/context/AuthContext';
-import { apiRequest, SERVICE_TYPE_LABELS } from '@/lib/api';
+import { useLanguage } from '@/context/LanguageContext';
+import { apiRequest } from '@/lib/api';
+import {
+  getCabinClassLabel,
+  getHotelCategoryLabel,
+  getScopeLabel,
+  getServiceTypeLabel,
+  getTripTypeLabel,
+  translateValidationMessage,
+} from '@/lib/i18n';
 import {
   addDaysIso,
   DOMESTIC_AIRPORTS,
@@ -50,6 +59,7 @@ export function EnquiryForm({
   compact = false,
 }: EnquiryFormProps) {
   const { authReady, user, profile, getIdToken, refreshProfile, pushToast } = useAuth();
+  const { lang, dict } = useLanguage();
   const todayIso = useMemo(() => getTodayDhakaIso(), []);
 
   const [fullName, setFullName] = useState('');
@@ -282,23 +292,23 @@ export function EnquiryForm({
       const cleanCity = city.trim();
 
       if (cleanName.length < 2 || cleanName.length > 120) {
-        setError('Please enter your full name (2 to 120 characters).');
+        setError(dict.form.validation.fullNameMin);
         return;
       }
       if (!cleanPhone && !cleanEmail) {
-        setError('Please enter a phone number or an email address.');
+        setError(dict.form.validation.phoneOrEmail);
         return;
       }
       if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-        setError('Please enter a valid email address.');
+        setError(dict.form.validation.invalidEmail);
         return;
       }
       if (cleanCity.length < 2 || cleanCity.length > 80) {
-        setError('Please enter your city (2 to 80 characters).');
+        setError(dict.form.validation.cityMin);
         return;
       }
       if (!getCountryByCode(countryCode)) {
-        setError('Please select a country.');
+        setError(dict.form.validation.invalidCountry);
         return;
       }
 
@@ -311,7 +321,7 @@ export function EnquiryForm({
       if (!hasProfileName) {
         const cleanName = fullName.trim();
         if (cleanName.length < 2 || cleanName.length > 120) {
-          setError('Please enter your full name (2 to 120 characters).');
+          setError(dict.form.validation.fullNameMin);
           return;
         }
         payload.fullName = cleanName;
@@ -320,11 +330,11 @@ export function EnquiryForm({
         const cleanPhone = phone.trim();
         const cleanEmail = email.trim();
         if (!cleanPhone && !cleanEmail) {
-          setError('Please enter a phone number or an email address.');
+          setError(dict.form.validation.phoneOrEmail);
           return;
         }
         if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-          setError('Please enter a valid email address.');
+          setError(dict.form.validation.invalidEmail);
           return;
         }
         if (cleanPhone) payload.phone = cleanPhone;
@@ -333,14 +343,14 @@ export function EnquiryForm({
       if (!hasProfileCity) {
         const cleanCity = city.trim();
         if (cleanCity.length < 2 || cleanCity.length > 80) {
-          setError('Please enter your city (2 to 80 characters).');
+          setError(dict.form.validation.cityMin);
           return;
         }
         payload.city = cleanCity;
       }
       if (!hasProfileCountry) {
         if (!getCountryByCode(countryCode)) {
-          setError('Please select a country.');
+          setError(dict.form.validation.invalidCountry);
           return;
         }
         payload.countryCode = countryCode;
@@ -357,47 +367,47 @@ export function EnquiryForm({
       if (!fromAirport) {
         setError(
           airScope === 'domestic'
-            ? 'Please select a Bangladesh departure airport.'
-            : 'Please select a departure airport from the list.'
+            ? dict.form.validation.fromInvalidBd
+            : dict.form.validation.fromInvalid
         );
         return;
       }
       if (!toAirport) {
         setError(
           airScope === 'domestic'
-            ? 'Please select a Bangladesh destination airport.'
-            : 'Please select a destination airport from the list.'
+            ? dict.form.validation.toInvalidBd
+            : dict.form.validation.toInvalid
         );
         return;
       }
       if (fromAirport.code === toAirport.code) {
-        setError('Departure and destination airports must be different.');
+        setError(dict.form.validation.sameAirport);
         return;
       }
       if (!departureDate) {
-        setError('Please select your departure date.');
+        setError(dict.form.validation.departureRequired);
         return;
       }
       if (departureDate < todayIso) {
-        setError('Departure date cannot be in the past.');
+        setError(dict.form.validation.departurePast);
         return;
       }
       if (tripType === 'round-trip') {
         if (!returnDate) {
-          setError('Please select your return date for a round-trip request.');
+          setError(dict.form.validation.returnRequired);
           return;
         }
         if (returnDate < todayIso) {
-          setError('Return date cannot be in the past.');
+          setError(dict.form.validation.returnPast);
           return;
         }
         if (returnDate < departureDate) {
-          setError('Return date cannot be before departure date.');
+          setError(dict.form.validation.returnBeforeDeparture);
           return;
         }
       }
       if (numInfants > numAdults) {
-        setError('Infants cannot be more than adults.');
+        setError(dict.form.validation.infantsMoreThanAdults);
         return;
       }
 
@@ -419,23 +429,23 @@ export function EnquiryForm({
     if (isHotel) {
       const cleanDest = hotelDestination.trim();
       if (cleanDest.length < 2 || cleanDest.length > 120) {
-        setError('Please enter a city or destination (2 to 120 characters).');
+        setError(dict.form.validation.hotelDestRequired);
         return;
       }
       if (!checkIn) {
-        setError('Please select your check-in date.');
+        setError(dict.form.validation.checkInRequired);
         return;
       }
       if (checkIn < todayIso) {
-        setError('Check-in date cannot be in the past.');
+        setError(dict.form.validation.checkInPast);
         return;
       }
       if (!checkOut) {
-        setError('Please select your check-out date.');
+        setError(dict.form.validation.checkOutRequired);
         return;
       }
       if (checkOut <= checkIn) {
-        setError('Check-out date must be after check-in date.');
+        setError(dict.form.validation.checkOutAfterCheckIn);
         return;
       }
 
@@ -452,7 +462,7 @@ export function EnquiryForm({
     }
 
     if (turnstileEnabled && !captchaToken) {
-      setError('Please complete the security check and try again.');
+      setError(dict.form.validation.captchaFailed);
       return;
     }
 
@@ -474,9 +484,12 @@ export function EnquiryForm({
       setSubmitted(true);
       setCaptchaToken('');
       setTurnstileResetKey((k) => k + 1);
-      pushToast('success', 'Your enquiry has been received.');
+      pushToast('success', dict.form.toastReceived);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Could not send enquiry. Please try again.';
+      const rawMsg = err instanceof Error ? err.message : '';
+      const msg = rawMsg
+        ? translateValidationMessage(lang, rawMsg)
+        : dict.form.validation.submitFailed;
       setError(msg);
       setCaptchaToken('');
       setTurnstileResetKey((k) => k + 1);
@@ -490,17 +503,19 @@ export function EnquiryForm({
     return (
       <div className="bg-[#F5F8FC] border border-[#2B6CB0]/20 rounded-[16px] p-6 text-center">
         <CheckCircle2 className="w-10 h-10 text-[#16A34A] mx-auto mb-3" />
-        <h3 className="font-display text-lg font-bold text-[#12306B]">Request Sent</h3>
+        <h3 className="font-display text-lg font-bold text-[#12306B]">{dict.form.successTitle}</h3>
         <p className="mt-2 text-sm text-[#64748B]">
-          Thank you{submittedName ? `, ${submittedName}` : ''}. Our team received your{' '}
-          {SERVICE_TYPE_LABELS[serviceType]?.toLowerCase() || 'travel'} enquiry and will contact you soon.
+          {dict.form.successDescPrefix}{submittedName ? `, ${submittedName}` : ''}.{' '}
+          {dict.form.successDescMiddle}{' '}
+          {getServiceTypeLabel(lang, serviceType)}{' '}
+          {dict.form.successDescSuffix}
         </p>
         <button
           type="button"
           onClick={() => setSubmitted(false)}
           className="mt-4 text-sm font-semibold text-[#2B6CB0] hover:text-[#D81B60]"
         >
-          Send another enquiry
+          {dict.form.sendAnother}
         </button>
       </div>
     );
@@ -528,13 +543,13 @@ export function EnquiryForm({
 
       {defaultPackageTitle && (
         <div className="bg-[#E8F1FB] text-[#12306B] text-xs font-medium rounded-[10px] px-3.5 py-2.5">
-          Selected Package: <span className="font-semibold">{defaultPackageTitle}</span>
+          {dict.form.selectedPackage} <span className="font-semibold">{defaultPackageTitle}</span>
         </div>
       )}
 
       {defaultServiceTitle && !isAirTicket && !isHotel && (
         <div className="bg-[#E8F1FB] text-[#12306B] text-xs font-medium rounded-[10px] px-3.5 py-2.5">
-          Selected Service: <span className="font-semibold">{defaultServiceTitle}</span>
+          {dict.form.selectedService} <span className="font-semibold">{defaultServiceTitle}</span>
         </div>
       )}
 
@@ -545,7 +560,7 @@ export function EnquiryForm({
             <div
               className="inline-flex p-1 bg-white border border-slate-200 rounded-[10px]"
               role="tablist"
-              aria-label="Flight type"
+              aria-label={dict.form.flightTypeAria}
             >
               {(['domestic', 'international'] as const).map((tab) => (
                 <button
@@ -560,7 +575,7 @@ export function EnquiryForm({
                       : 'text-[#64748B] hover:text-[#12306B]'
                   }`}
                 >
-                  {tab === 'domestic' ? 'Domestic' : 'International'}
+                  {getScopeLabel(lang, tab)}
                 </button>
               ))}
             </div>
@@ -580,7 +595,7 @@ export function EnquiryForm({
                       : 'text-[#64748B] hover:text-[#12306B]'
                   }`}
                 >
-                  {mode === 'one-way' ? 'One-way' : 'Round-trip'}
+                  {getTripTypeLabel(lang, mode)}
                 </button>
               ))}
             </div>
@@ -592,7 +607,7 @@ export function EnquiryForm({
                 className="block text-xs font-semibold text-[#12306B] mb-1.5"
                 htmlFor={`enq-air-from-${source}`}
               >
-                From *
+                {dict.common.from} *
               </label>
               {airScope === 'domestic' ? (
                 <select
@@ -602,7 +617,7 @@ export function EnquiryForm({
                   onChange={(e) => setAirFrom(e.target.value)}
                   className={inputClass}
                 >
-                  <option value="">Select departure airport</option>
+                  <option value="">{dict.form.selectDepartureAirport}</option>
                   {DOMESTIC_AIRPORTS.filter((a) => !toCode || a.code !== toCode).map((airport) => {
                     const label = formatAirportLabel(airport);
                     return (
@@ -618,7 +633,7 @@ export function EnquiryForm({
                   value={airFrom}
                   onChange={setAirFrom}
                   excludeCode={toCode}
-                  placeholder="Search departure airport"
+                  placeholder={dict.form.fromAirportPlaceholder}
                   required
                 />
               )}
@@ -628,7 +643,7 @@ export function EnquiryForm({
               <button
                 type="button"
                 onClick={handleSwapAirports}
-                aria-label="Swap departure and destination"
+                aria-label={dict.form.swapAirportsAria}
                 className="hidden sm:inline-flex items-center justify-center w-11 h-11 rounded-[10px] bg-white border border-slate-200 text-[#2B6CB0] hover:bg-[#E8F1FB] hover:text-[#12306B] shrink-0"
               >
                 <ArrowLeftRight className="w-4 h-4" />
@@ -640,7 +655,7 @@ export function EnquiryForm({
                 className="block text-xs font-semibold text-[#12306B] mb-1.5"
                 htmlFor={`enq-air-to-${source}`}
               >
-                To *
+                {dict.form.toAirport} *
               </label>
               {airScope === 'domestic' ? (
                 <select
@@ -650,7 +665,7 @@ export function EnquiryForm({
                   onChange={(e) => setAirTo(e.target.value)}
                   className={inputClass}
                 >
-                  <option value="">Select destination airport</option>
+                  <option value="">{dict.form.selectDestinationAirport}</option>
                   {DOMESTIC_AIRPORTS.filter((a) => !fromCode || a.code !== fromCode).map((airport) => {
                     const label = formatAirportLabel(airport);
                     return (
@@ -666,7 +681,7 @@ export function EnquiryForm({
                   value={airTo}
                   onChange={setAirTo}
                   excludeCode={fromCode}
-                  placeholder="Search destination airport"
+                  placeholder={dict.form.toAirportPlaceholder}
                   required
                 />
               )}
@@ -679,7 +694,7 @@ export function EnquiryForm({
                 className="block text-xs font-semibold text-[#12306B] mb-1.5"
                 htmlFor={`enq-air-dep-${source}`}
               >
-                Departure Date *
+                {dict.form.departureDate} *
               </label>
               <input
                 id={`enq-air-dep-${source}`}
@@ -703,7 +718,7 @@ export function EnquiryForm({
                   className="block text-xs font-semibold text-[#12306B] mb-1.5"
                   htmlFor={`enq-air-ret-${source}`}
                 >
-                  Return Date *
+                  {dict.form.returnDate} *
                 </label>
                 <input
                   id={`enq-air-ret-${source}`}
@@ -724,7 +739,7 @@ export function EnquiryForm({
                 className="block text-xs font-semibold text-[#12306B] mb-1.5"
                 htmlFor={`enq-air-ad-${source}`}
               >
-                Adults *
+                {dict.form.adults} *
               </label>
               <input
                 id={`enq-air-ad-${source}`}
@@ -745,7 +760,7 @@ export function EnquiryForm({
                 className="block text-xs font-semibold text-[#12306B] mb-1.5"
                 htmlFor={`enq-air-ch-${source}`}
               >
-                Children
+                {dict.form.children}
               </label>
               <input
                 id={`enq-air-ch-${source}`}
@@ -762,7 +777,7 @@ export function EnquiryForm({
                 className="block text-xs font-semibold text-[#12306B] mb-1.5"
                 htmlFor={`enq-air-inf-${source}`}
               >
-                Infants
+                {dict.form.infants}
               </label>
               <input
                 id={`enq-air-inf-${source}`}
@@ -784,7 +799,7 @@ export function EnquiryForm({
                 className="block text-xs font-semibold text-[#12306B] mb-1.5"
                 htmlFor={`enq-air-cabin-${source}`}
               >
-                Cabin Class
+                {dict.form.cabinClass}
               </label>
               <select
                 id={`enq-air-cabin-${source}`}
@@ -796,10 +811,10 @@ export function EnquiryForm({
                 }
                 className={inputClass}
               >
-                <option value="economy">Economy</option>
-                <option value="premium-economy">Premium Economy</option>
-                <option value="business">Business</option>
-                <option value="first">First Class</option>
+                <option value="economy">{getCabinClassLabel(lang, 'economy')}</option>
+                <option value="premium-economy">{getCabinClassLabel(lang, 'premium-economy')}</option>
+                <option value="business">{getCabinClassLabel(lang, 'business')}</option>
+                <option value="first">{getCabinClassLabel(lang, 'first')}</option>
               </select>
             </div>
             <div>
@@ -807,7 +822,7 @@ export function EnquiryForm({
                 className="block text-xs font-semibold text-[#12306B] mb-1.5"
                 htmlFor={`enq-air-line-${source}`}
               >
-                Preferred Airline
+                {dict.form.preferredAirline}
               </label>
               <select
                 id={`enq-air-line-${source}`}
@@ -816,7 +831,7 @@ export function EnquiryForm({
                 disabled={airlinesLoading}
                 className={inputClass}
               >
-                <option value="">Any airline</option>
+                <option value="">{dict.form.anyAirline}</option>
                 {scopedAirlines.map((airline) => (
                   <option key={airline._id} value={airline.name}>
                     {airline.name}
@@ -826,7 +841,7 @@ export function EnquiryForm({
             </div>
           </div>
           <p className="text-[11px] text-[#64748B]">
-            This is a ticket enquiry only. Our team will confirm seat availability and options.
+            {dict.form.airTicketEnquiryNote}
           </p>
         </div>
       )}
@@ -835,11 +850,11 @@ export function EnquiryForm({
       {isHotel && (
         <div className="bg-[#F5F8FC] border border-slate-200/80 rounded-[12px] p-4 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2.5">
-            <p className="text-xs font-bold text-[#12306B]">Hotel Request Details</p>
+            <p className="text-xs font-bold text-[#12306B]">{dict.form.hotelDetailsTitle}</p>
             <div
               className="inline-flex p-1 bg-white border border-slate-200 rounded-[10px]"
               role="tablist"
-              aria-label="Hotel location type"
+              aria-label={dict.form.hotelLocationAria}
             >
               {(['domestic', 'international'] as const).map((tab) => (
                 <button
@@ -854,7 +869,7 @@ export function EnquiryForm({
                       : 'text-[#64748B] hover:text-[#12306B]'
                   }`}
                 >
-                  {tab === 'domestic' ? 'Domestic' : 'International'}
+                  {getScopeLabel(lang, tab)}
                 </button>
               ))}
             </div>
@@ -865,7 +880,7 @@ export function EnquiryForm({
               className="block text-xs font-semibold text-[#12306B] mb-1.5"
               htmlFor={`enq-hotel-dest-${source}`}
             >
-              City or Destination *
+              {dict.form.hotelDestination} *
             </label>
             <input
               id={`enq-hotel-dest-${source}`}
@@ -875,11 +890,7 @@ export function EnquiryForm({
               maxLength={120}
               value={hotelDestination}
               onChange={(e) => setHotelDestination(e.target.value)}
-              placeholder={
-                hotelScope === 'domestic'
-                  ? "e.g., Cox's Bazar, Sylhet, Sajek"
-                  : 'e.g., Dubai, Bangkok, Kuala Lumpur'
-              }
+              placeholder={dict.form.hotelDestinationPlaceholder}
               className={inputClass}
             />
           </div>
@@ -890,7 +901,7 @@ export function EnquiryForm({
                 className="block text-xs font-semibold text-[#12306B] mb-1.5"
                 htmlFor={`enq-hotel-in-${source}`}
               >
-                Check-in Date *
+                {dict.form.checkIn} *
               </label>
               <input
                 id={`enq-hotel-in-${source}`}
@@ -913,7 +924,7 @@ export function EnquiryForm({
                 className="block text-xs font-semibold text-[#12306B] mb-1.5"
                 htmlFor={`enq-hotel-out-${source}`}
               >
-                Check-out Date *
+                {dict.form.checkOut} *
               </label>
               <input
                 id={`enq-hotel-out-${source}`}
@@ -933,7 +944,7 @@ export function EnquiryForm({
                 className="block text-xs font-semibold text-[#12306B] mb-1.5"
                 htmlFor={`enq-hotel-rooms-${source}`}
               >
-                Rooms *
+                {dict.form.rooms} *
               </label>
               <input
                 id={`enq-hotel-rooms-${source}`}
@@ -950,7 +961,7 @@ export function EnquiryForm({
                 className="block text-xs font-semibold text-[#12306B] mb-1.5"
                 htmlFor={`enq-hotel-ad-${source}`}
               >
-                Adults *
+                {dict.form.adults} *
               </label>
               <input
                 id={`enq-hotel-ad-${source}`}
@@ -969,7 +980,7 @@ export function EnquiryForm({
                 className="block text-xs font-semibold text-[#12306B] mb-1.5"
                 htmlFor={`enq-hotel-ch-${source}`}
               >
-                Children
+                {dict.form.children}
               </label>
               <input
                 id={`enq-hotel-ch-${source}`}
@@ -990,7 +1001,7 @@ export function EnquiryForm({
               className="block text-xs font-semibold text-[#12306B] mb-1.5"
               htmlFor={`enq-hotel-cat-${source}`}
             >
-              Preferred Hotel Category
+              {dict.form.hotelCategory}
             </label>
             <select
               id={`enq-hotel-cat-${source}`}
@@ -998,14 +1009,14 @@ export function EnquiryForm({
               onChange={(e) => setHotelCategory(e.target.value as HotelCategory)}
               className={inputClass}
             >
-              <option value="any">Any</option>
-              <option value="3-star">3 Star</option>
-              <option value="4-star">4 Star</option>
-              <option value="5-star">5 Star</option>
+              <option value="any">{getHotelCategoryLabel(lang, 'any')}</option>
+              <option value="3-star">{getHotelCategoryLabel(lang, '3-star')}</option>
+              <option value="4-star">{getHotelCategoryLabel(lang, '4-star')}</option>
+              <option value="5-star">{getHotelCategoryLabel(lang, '5-star')}</option>
             </select>
           </div>
           <p className="text-[11px] text-[#64748B]">
-            This is a hotel enquiry only. Our team will share available hotel options shortly.
+            {dict.form.hotelEnquiryNote}
           </p>
         </div>
       )}
@@ -1013,14 +1024,14 @@ export function EnquiryForm({
       {/* Shared Stage 1 Customer Details Block */}
       {!authReady && user && (
         <div className="flex items-center gap-2 text-xs text-[#64748B] py-2">
-          <Loader2 className="w-4 h-4 animate-spin" /> Loading your profile...
+          <Loader2 className="w-4 h-4 animate-spin" /> {dict.form.loadingProfile}
         </div>
       )}
 
       {profileComplete && profile ? (
         <div className="bg-[#F5F8FC] border border-slate-200 rounded-[12px] p-4 space-y-2 text-sm">
           <p className="text-[#0F172A] leading-relaxed">
-            We will contact you at{' '}
+            {dict.form.contactAtPrefix}{' '}
             <span className="font-semibold text-[#12306B] break-all">{contactSummary}</span>.
           </p>
           <p className="text-xs text-[#64748B]">
@@ -1031,14 +1042,14 @@ export function EnquiryForm({
             href="/account"
             className="inline-block text-xs font-semibold text-[#2B6CB0] hover:text-[#D81B60] underline underline-offset-2"
           >
-            Edit profile
+            {dict.form.editProfile}
           </Link>
         </div>
       ) : (
         <div className="space-y-3.5">
           {isSignedIn && (
             <p className="text-xs text-[#64748B] bg-[#F5F8FC] border border-slate-200 rounded-[10px] px-3.5 py-2.5">
-              Please add the missing details below once. We will save them to your profile.
+              {dict.form.missingDetailsNote}
             </p>
           )}
 
@@ -1049,7 +1060,7 @@ export function EnquiryForm({
                   className="block text-xs font-semibold text-[#12306B] mb-1.5"
                   htmlFor={`enq-name-${source}`}
                 >
-                  Full Name *
+                  {dict.form.fullName} *
                 </label>
                 <input
                   id={`enq-name-${source}`}
@@ -1059,7 +1070,7 @@ export function EnquiryForm({
                   maxLength={120}
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Your full name"
+                  placeholder={dict.form.fullNamePlaceholder}
                   className={inputClass}
                 />
               </div>
@@ -1072,7 +1083,7 @@ export function EnquiryForm({
                     className="block text-xs font-semibold text-[#12306B] mb-1.5"
                     htmlFor={`enq-phone-${source}`}
                   >
-                    Phone
+                    {dict.form.phone}
                   </label>
                   <input
                     id={`enq-phone-${source}`}
@@ -1080,7 +1091,7 @@ export function EnquiryForm({
                     maxLength={40}
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    placeholder="e.g., 01600412502"
+                    placeholder={dict.form.phonePlaceholder}
                     className={inputClass}
                   />
                 </div>
@@ -1089,7 +1100,7 @@ export function EnquiryForm({
                     className="block text-xs font-semibold text-[#12306B] mb-1.5"
                     htmlFor={`enq-email-${source}`}
                   >
-                    Email
+                    {dict.form.email}
                   </label>
                   <input
                     id={`enq-email-${source}`}
@@ -1097,14 +1108,14 @@ export function EnquiryForm({
                     maxLength={180}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="name@example.com"
+                    placeholder={dict.form.emailPlaceholder}
                     className={inputClass}
                   />
                 </div>
                 <p
                   className={`${compact ? '' : 'sm:col-span-2'} -mt-1.5 text-[11px] text-[#64748B]`}
                 >
-                  Please enter a phone number, an email address, or both.
+                  {dict.form.phoneOrEmailHelper}
                 </p>
               </>
             )}
@@ -1115,7 +1126,7 @@ export function EnquiryForm({
                   className="block text-xs font-semibold text-[#12306B] mb-1.5"
                   htmlFor={`enq-city-${source}`}
                 >
-                  City *
+                  {dict.form.city} *
                 </label>
                 <input
                   id={`enq-city-${source}`}
@@ -1125,7 +1136,7 @@ export function EnquiryForm({
                   maxLength={80}
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
-                  placeholder="e.g., Dhaka"
+                  placeholder={dict.form.cityPlaceholder}
                   className={inputClass}
                 />
               </div>
@@ -1137,7 +1148,7 @@ export function EnquiryForm({
                   className="block text-xs font-semibold text-[#12306B] mb-1.5"
                   htmlFor={`enq-country-${source}`}
                 >
-                  Country *
+                  {dict.form.country} *
                 </label>
                 <CountrySelect
                   id={`enq-country-${source}`}
@@ -1164,7 +1175,7 @@ export function EnquiryForm({
         className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#D81B60] hover:bg-[#B0124D] disabled:opacity-60 text-white text-sm font-semibold rounded-[10px] transition-colors"
       >
         {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
-        {submitting ? 'Sending...' : 'Send Enquiry'}
+        {submitting ? dict.form.submitting : dict.form.submitEnquiry}
       </button>
     </form>
   );

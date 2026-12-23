@@ -1,12 +1,18 @@
+'use client';
+
 import Link from 'next/link';
 import { Mail, MapPin, Phone } from 'lucide-react';
 import { BrandLogo } from '@/components/ui';
+import { useLanguage } from '@/context/LanguageContext';
 import { DEFAULT_OFFICE_ADDRESS } from '@/lib/api';
+import { pickLang } from '@/lib/i18n';
 import type { NavCounts, SiteSettings } from '@/lib/types';
 
 export function Footer({ settings }: { settings: SiteSettings; counts?: NavCounts }) {
+  const { lang, dict } = useLanguage();
   const year = new Date().getFullYear();
-  const address = settings.contactAddress || DEFAULT_OFFICE_ADDRESS;
+  const brandName = pickLang(lang, settings.brandName || 'Kathgolapi Tours and Travels', settings.brandNameBn);
+  const address = pickLang(lang, settings.contactAddress || DEFAULT_OFFICE_ADDRESS, settings.contactAddressBn);
 
   return (
     <footer className="bg-[#0C2250] text-white mt-auto">
@@ -16,42 +22,42 @@ export function Footer({ settings }: { settings: SiteSettings; counts?: NavCount
             <Link href="/" className="inline-flex items-center bg-white rounded-[12px] px-4 py-2.5 shadow-sm">
               <BrandLogo
                 src={settings.logo?.url}
-                alt={settings.brandName || 'Kathgolapi Tours and Travels'}
-                width={150}
+                alt={brandName}
+                width={84}
                 height={56}
                 className="h-12 sm:h-14 w-auto object-contain"
               />
             </Link>
             <p className="mt-4 text-base sm:text-sm text-slate-300 leading-relaxed max-w-xs">
-              Plan your next domestic or international holiday with clear details and trusted local coordination.
+              {dict.footer.tagline}
             </p>
           </div>
 
           <div>
-            <h3 className="font-display text-sm font-semibold text-white mb-3 sm:mb-4">Explore</h3>
+            <h3 className="font-display text-sm font-semibold text-white mb-3 sm:mb-4">{dict.footer.quickLinks}</h3>
             <ul className="space-y-1 sm:space-y-2.5 text-base sm:text-sm text-slate-300">
-              <li><Link href="/packages" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Packages</Link></li>
-              <li><Link href="/air-ticket" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Air Ticket</Link></li>
-              <li><Link href="/hotel-booking" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Hotel Booking</Link></li>
-              <li><Link href="/services" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Services</Link></li>
-              <li><Link href="/visa" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Visa Processing</Link></li>
-              <li><Link href="/destinations" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Destinations</Link></li>
-              <li><Link href="/blogs" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Blog</Link></li>
+              <li><Link href="/packages" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">{dict.nav.packages}</Link></li>
+              <li><Link href="/air-ticket" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">{dict.enums.serviceType['air-ticket']}</Link></li>
+              <li><Link href="/hotel-booking" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">{dict.enums.serviceType.hotel}</Link></li>
+              <li><Link href="/services" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">{dict.nav.services}</Link></li>
+              <li><Link href="/visa" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">{dict.nav.visa}</Link></li>
+              <li><Link href="/destinations" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">{dict.destinations.pageTitle}</Link></li>
+              <li><Link href="/blogs" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">{dict.nav.blog}</Link></li>
             </ul>
           </div>
 
           <div>
-            <h3 className="font-display text-sm font-semibold text-white mb-3 sm:mb-4">Company</h3>
+            <h3 className="font-display text-sm font-semibold text-white mb-3 sm:mb-4">{dict.footer.services}</h3>
             <ul className="space-y-1 sm:space-y-2.5 text-base sm:text-sm text-slate-300">
-              <li><Link href="/about" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">About Us</Link></li>
-              <li><Link href="/plan-trip" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Plan My Trip</Link></li>
-              <li><Link href="/contact" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Contact</Link></li>
-              <li><Link href="/terms" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">Terms & Conditions</Link></li>
+              <li><Link href="/about" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">{dict.about.pageTitle}</Link></li>
+              <li><Link href="/plan-trip" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">{dict.nav.planTrip}</Link></li>
+              <li><Link href="/contact" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">{dict.nav.contact}</Link></li>
+              <li><Link href="/terms" className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#D81B60] transition-colors">{dict.footer.terms}</Link></li>
             </ul>
           </div>
 
           <div>
-            <h3 className="font-display text-sm font-semibold text-white mb-3 sm:mb-4">Office</h3>
+            <h3 className="font-display text-sm font-semibold text-white mb-3 sm:mb-4">{dict.footer.contactTitle}</h3>
             <ul className="space-y-3 text-base sm:text-sm text-slate-300">
               <li className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-[#C8921F] mt-1 shrink-0" />
@@ -82,7 +88,7 @@ export function Footer({ settings }: { settings: SiteSettings; counts?: NavCount
         </div>
 
         <div className="mt-10 sm:mt-12 pt-6 border-t border-[#C8921F]/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-300 text-center sm:text-left">
-          <p>© {year} {settings.brandName || 'Kathgolapi Tours and Travels'}. All rights reserved.</p>
+          <p>© {year} {brandName}. {dict.footer.rights}</p>
           <p className="break-all sm:break-normal">www.kathgolapitoursandtravels.com</p>
         </div>
       </div>

@@ -4,6 +4,8 @@ import { ArrowRight, Check, Headphones, Plane, ShieldCheck } from 'lucide-react'
 import { EnquiryForm } from '@/components/EnquiryForm';
 import { SafeNextImage } from '@/components/ui';
 import { SITE_URL } from '@/lib/api';
+import { getDictionary, getScopeLabel, pickLang } from '@/lib/i18n';
+import { getServerLang } from '@/lib/i18n/server';
 import { buildBreadcrumbJsonLd, buildPageMetadata, safeJsonLd } from '@/lib/seo';
 import { serverApiGet } from '@/lib/server-api';
 import type { Airline, PopularRoute, TravelScope } from '@/lib/types';
@@ -35,10 +37,12 @@ export default async function AirTicketPage({
   }>;
 }) {
   const sp = await searchParams;
-  const [airlinesRes, routesRes] = await Promise.all([
+  const [lang, airlinesRes, routesRes] = await Promise.all([
+    getServerLang(),
     serverApiGet<{ items: Airline[] }>('/api/public/airlines', 60),
     serverApiGet<{ items: PopularRoute[] }>('/api/public/popular-routes', 60),
   ]);
+  const dict = getDictionary(lang);
 
   const airlines = airlinesRes?.items || [];
   const popularRoutes = routesRes?.items || [];
@@ -94,24 +98,23 @@ export default async function AirTicketPage({
         <div className="max-w-3xl">
           <span className="inline-flex items-center gap-1.5 bg-[#E8F1FB] text-[#12306B] text-xs font-semibold px-3 py-1.5 rounded-[8px] mb-3">
             <Plane className="w-4 h-4 text-[#2B6CB0]" />
-            Domestic & International Flights
+            {dict.airTicket.eyebrow}
           </span>
           <h1 className="font-display text-3xl md:text-4xl font-bold text-[#12306B]">
-            Air Ticket Enquiry
+            {dict.airTicket.pageTitle}
           </h1>
           <p className="mt-3 text-base sm:text-sm text-[#64748B] leading-relaxed">
-            Choose Domestic or International, enter your flight plan, and share your contact details.
-            This is an enquiry only — our team will call or message you with available options.
+            {dict.airTicket.pageSubtitle}
           </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-8 bg-white rounded-[16px] shadow-[0_4px_20px_rgba(18,48,107,0.08)] p-5 sm:p-6 md:p-8">
             <h2 className="font-display text-xl font-bold text-[#12306B] mb-1">
-              Flight Request Form
+              {dict.airTicket.formTitle}
             </h2>
             <p className="text-xs text-[#64748B] mb-5">
-              Domestic routes cover all 8 Bangladesh airports. International routes let you search major airports worldwide.
+              {dict.airTicket.formSubtitle}
             </p>
             <EnquiryForm
               defaultServiceType="air-ticket"
@@ -135,43 +138,45 @@ export default async function AirTicketPage({
 
           <aside className="lg:col-span-4 space-y-6">
             <div className="bg-white rounded-[16px] shadow-[0_4px_20px_rgba(18,48,107,0.08)] p-5 sm:p-6 space-y-4">
-              <h2 className="font-display text-lg font-bold text-[#12306B]">How It Works</h2>
+              <h2 className="font-display text-lg font-bold text-[#12306B]">
+                {dict.airTicket.howItWorksTitle}
+              </h2>
               <ul className="space-y-3 text-sm text-[#0F172A]">
                 <li className="flex items-start gap-2.5">
                   <Check className="w-4 h-4 text-[#16A34A] mt-0.5 shrink-0" />
-                  <span>Pick Domestic or International and select your airports and dates.</span>
+                  <span>{dict.airTicket.step1}</span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <Check className="w-4 h-4 text-[#16A34A] mt-0.5 shrink-0" />
-                  <span>Send your request in less than a minute — no online payment required.</span>
+                  <span>{dict.airTicket.step2}</span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <Check className="w-4 h-4 text-[#16A34A] mt-0.5 shrink-0" />
-                  <span>Our travel desk replies with seat availability and airline options.</span>
+                  <span>{dict.airTicket.step3}</span>
                 </li>
               </ul>
               <div className="pt-3 border-t border-slate-100 space-y-2.5 text-xs text-[#64748B]">
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-[#2B6CB0] shrink-0" />
-                  <span>Reliable booking support from our Dhaka desk.</span>
+                  <span>{dict.airTicket.trustLine1}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Headphones className="w-4 h-4 text-[#2B6CB0] shrink-0" />
-                  <span>Need help with dates or transit? Reach out any time.</span>
+                  <span>{dict.airTicket.trustLine2}</span>
                 </div>
               </div>
             </div>
 
             <div className="bg-[#12306B] text-white rounded-[16px] p-5 sm:p-6 space-y-3">
-              <h3 className="font-display text-base font-bold">Also need a hotel stay?</h3>
+              <h3 className="font-display text-base font-bold">{dict.airTicket.crossTitle}</h3>
               <p className="text-xs text-slate-200 leading-relaxed">
-                Send a quick domestic or international hotel enquiry alongside your flight.
+                {dict.airTicket.crossDesc}
               </p>
               <Link
                 href="/hotel-booking"
                 className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#FBF3E0] hover:text-white"
               >
-                Go to Hotel Booking
+                {dict.airTicket.crossCta}
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
@@ -181,9 +186,11 @@ export default async function AirTicketPage({
         {popularRoutes.length > 0 && (
           <section className="bg-white rounded-[16px] shadow-[0_4px_20px_rgba(18,48,107,0.08)] p-5 sm:p-6 md:p-8">
             <div className="mb-5">
-              <h2 className="font-display text-xl font-bold text-[#12306B]">Popular Routes</h2>
+              <h2 className="font-display text-xl font-bold text-[#12306B]">
+                {dict.airTicket.popularRoutesTitle}
+              </h2>
               <p className="mt-1 text-sm text-[#64748B]">
-                Select a route to jump straight to the enquiry form.
+                {dict.airTicket.popularRoutesSubtitle}
               </p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
@@ -200,12 +207,12 @@ export default async function AirTicketPage({
                   >
                     <div className="min-w-0">
                       <p className="font-display text-sm font-bold text-[#12306B] flex items-center gap-1.5 flex-wrap">
-                        <span>{route.from}</span>
+                        <span>{pickLang(lang, route.from, route.fromBn)}</span>
                         <ArrowRight className="w-3.5 h-3.5 text-[#D81B60] shrink-0" />
-                        <span>{route.to}</span>
+                        <span>{pickLang(lang, route.to, route.toBn)}</span>
                       </p>
                       <p className="mt-1 text-xs text-[#64748B]">
-                        {route.scope === 'domestic' ? 'Domestic' : 'International'}
+                        {getScopeLabel(lang, route.scope === 'domestic' ? 'domestic' : 'international')}
                       </p>
                     </div>
                     <Plane className="w-4 h-4 text-[#2B6CB0] group-hover:text-[#D81B60] shrink-0" />
@@ -219,7 +226,7 @@ export default async function AirTicketPage({
         {airlines.length > 0 && (
           <section className="bg-white rounded-[16px] shadow-[0_4px_20px_rgba(18,48,107,0.08)] p-5 sm:p-6 md:p-8">
             <h2 className="font-display text-xl font-bold text-[#12306B] mb-5">
-              Airlines We Assist With
+              {dict.airTicket.airlinesTitle}
             </h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5">
               {airlines.map((airline) => (
@@ -238,10 +245,10 @@ export default async function AirTicketPage({
                     />
                   )}
                   <span className="text-xs font-semibold text-[#12306B]">{airline.name}</span>
-                  <span className="text-[10px] text-[#64748B] capitalize">
+                  <span className="text-[10px] text-[#64748B]">
                     {airline.scope === 'both' || !airline.scope
-                      ? 'Domestic & Intl'
-                      : airline.scope}
+                      ? dict.airTicket.scopeBoth
+                      : getScopeLabel(lang, airline.scope)}
                   </span>
                 </div>
               ))}

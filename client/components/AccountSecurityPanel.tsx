@@ -12,40 +12,43 @@ import {
 } from 'lucide-react';
 import { PasswordInput, PasswordStrengthMeter } from '@/components/PasswordStrength';
 import { useAuth } from '@/context/AuthContext';
+import { useLanguage } from '@/context/LanguageContext';
+import { translateValidationMessage, type Dictionary } from '@/lib/i18n';
 import { evaluatePassword } from '@/lib/password';
 
-function friendlySecurityError(err: unknown): string {
+function friendlySecurityError(err: unknown, dict: Dictionary, lang: 'en' | 'bn'): string {
   const raw = err instanceof Error ? err.message : '';
   if (
     raw.includes('auth/wrong-password') ||
     raw.includes('auth/invalid-credential') ||
     raw.includes('auth/invalid-login-credentials')
   ) {
-    return 'Your current password is incorrect. Please try again.';
+    return dict.auth.wrongCurrentPw;
   }
   if (raw.includes('auth/popup-closed-by-user')) {
-    return 'Google verification was cancelled. No password was added.';
+    return dict.auth.googleCancelledPw;
   }
   if (raw.includes('auth/requires-recent-login')) {
-    return 'For your safety, please sign out, sign in again, and retry.';
+    return dict.auth.requiresRecentLogin;
   }
   if (raw.includes('auth/provider-already-linked')) {
-    return 'A password is already linked to this account.';
+    return dict.auth.providerAlreadyLinked;
   }
   if (raw.includes('auth/credential-already-in-use')) {
-    return 'This email password login is already in use by another account.';
+    return dict.auth.credentialInUse;
   }
   if (raw.includes('auth/weak-password')) {
-    return 'Please choose a stronger password that meets all rules below.';
+    return dict.auth.weakPwError;
   }
   if (raw.includes('auth/too-many-requests')) {
-    return 'Too many attempts. Please wait a moment and try again.';
+    return dict.auth.tooManyAttempts;
   }
-  return raw || 'Could not update your security settings. Please try again.';
+  return raw ? translateValidationMessage(lang, raw) : dict.auth.securityUpdateFailed;
 }
 
 export function AccountSecurityPanel() {
   const router = useRouter();
+  const { lang, dict } = useLanguage();
   const {
     user,
     profile,
@@ -87,11 +90,11 @@ export function AccountSecurityPanel() {
 
     const check = evaluatePassword(setNewPassword, accountEmail);
     if (!check.isValid) {
-      setSetError(check.error);
+      setSetError(translateValidationMessage(lang, check.error));
       return;
     }
     if (setNewPassword !== setConfirmPassword) {
-      setSetError('Password and confirm password do not match.');
+      setSetError(dict.auth.passwordsDoNotMatch);
       return;
     }
 
@@ -100,12 +103,10 @@ export function AccountSecurityPanel() {
       await setPasswordForGoogleUser(setNewPassword);
       setSetNewPassword('');
       setSetConfirmPassword('');
-      setSetSuccess(
-        'Password added! Both Google and Email & Password now open this same account.'
-      );
-      pushToast('success', 'Password added to your account.');
+      setSetSuccess(dict.auth.setPasswordSuccess);
+      pushToast('success', dict.auth.pwAddedToast);
     } catch (err) {
-      setSetError(friendlySecurityError(err));
+      setSetError(friendlySecurityError(err, dict, lang));
     } finally {
       setSettingPassword(false);
     }
@@ -117,20 +118,20 @@ export function AccountSecurityPanel() {
     setChangeSuccess('');
 
     if (!currentPassword) {
-      setChangeError('Please enter your current password.');
+      setChangeError(dict.auth.enterCurrentPw);
       return;
     }
     const check = evaluatePassword(changeNewPassword, accountEmail);
     if (!check.isValid) {
-      setChangeError(check.error);
+      setChangeError(translateValidationMessage(lang, check.error));
       return;
     }
     if (changeNewPassword !== changeConfirmPassword) {
-      setChangeError('New password and confirm password do not match.');
+      setChangeError(dict.auth.passwordsDoNotMatch);
       return;
     }
     if (currentPassword === changeNewPassword) {
-      setChangeError('New password must be different from your current password.');
+      setChangeError(dict.auth.pwMustDiffer);
       return;
     }
 
@@ -140,10 +141,10 @@ export function AccountSecurityPanel() {
       setCurrentPassword('');
       setChangeNewPassword('');
       setChangeConfirmPassword('');
-      setChangeSuccess('Your password has been updated.');
-      pushToast('success', 'Password updated.');
+      setChangeSuccess(dict.auth.changePasswordSuccess);
+      pushToast('success', dict.auth.pwUpdatedToast);
     } catch (err) {
-      setChangeError(friendlySecurityError(err));
+      setChangeError(friendlySecurityError(err, dict, lang));
     } finally {
       setChangingPassword(false);
     }
@@ -156,7 +157,7 @@ export function AccountSecurityPanel() {
       await logoutEverywhere();
       router.replace('/login');
     } catch (err) {
-      setSignOutError(friendlySecurityError(err));
+      setSignOutError(friendlySecurityError(err, dict, lang));
       setSigningOutAll(false);
     }
   };
@@ -166,38 +167,38 @@ export function AccountSecurityPanel() {
       {/* Connected sign-in methods */}
       <section className="bg-white rounded-[16px] p-6 shadow-[0_4px_20px_rgba(18,48,107,0.08)]">
         <h2 className="font-display text-lg font-bold text-[#12306B] flex items-center gap-2">
-          <ShieldCheck className="w-5 h-5 text-[#2B6CB0]" /> Sign-in Methods
+          <ShieldCheck className="w-5 h-5 text-[#2B6CB0]" /> {dict.auth.signInMethods}
         </h2>
         <p className="mt-1 text-sm text-[#64748B]">
-          Ways you can sign in to <strong className="text-[#0F172A]">{accountEmail}</strong>.
+          <strong className="text-[#0F172A]">{accountEmail}</strong>
         </p>
 
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="border border-slate-200 rounded-[12px] p-4 flex items-center justify-between gap-3">
             <div>
-              <p className="text-sm font-semibold text-[#12306B]">Google</p>
-              <p className="text-xs text-[#64748B] mt-0.5">One-click sign-in with Google</p>
+              <p className="text-sm font-semibold text-[#12306B]">{dict.auth.methodGoogle}</p>
+              <p className="text-xs text-[#64748B] mt-0.5">{dict.auth.googleMethodDesc}</p>
             </div>
             <span
               className={`px-2.5 py-1 rounded-[8px] text-xs font-semibold shrink-0 ${
                 hasGoogle ? 'bg-green-50 text-[#16A34A]' : 'bg-slate-100 text-[#64748B]'
               }`}
             >
-              {hasGoogle ? 'Connected' : 'Not connected'}
+              {hasGoogle ? dict.auth.connected : dict.auth.notConnected}
             </span>
           </div>
 
           <div className="border border-slate-200 rounded-[12px] p-4 flex items-center justify-between gap-3">
             <div>
-              <p className="text-sm font-semibold text-[#12306B]">Email & Password</p>
-              <p className="text-xs text-[#64748B] mt-0.5">Sign in with your email and password</p>
+              <p className="text-sm font-semibold text-[#12306B]">{dict.auth.methodEmailPassword}</p>
+              <p className="text-xs text-[#64748B] mt-0.5">{dict.auth.emailMethodDesc}</p>
             </div>
             <span
               className={`px-2.5 py-1 rounded-[8px] text-xs font-semibold shrink-0 ${
                 hasPassword ? 'bg-green-50 text-[#16A34A]' : 'bg-[#FBF3E0] text-[#9A6E12]'
               }`}
             >
-              {hasPassword ? 'Connected' : 'Not set'}
+              {hasPassword ? dict.auth.connected : dict.auth.notSet}
             </span>
           </div>
         </div>
@@ -207,25 +208,25 @@ export function AccountSecurityPanel() {
       <section className="bg-white rounded-[16px] p-6 shadow-[0_4px_20px_rgba(18,48,107,0.08)]">
         <h2 className="font-display text-lg font-bold text-[#12306B] flex items-center gap-2">
           <KeyRound className="w-5 h-5 text-[#2B6CB0]" />
-          {hasPassword ? 'Change Password' : 'Set a Password'}
+          {hasPassword ? dict.auth.changePasswordTitle : dict.auth.setPasswordTitle}
         </h2>
 
         {!hasPassword ? (
           <>
             <p className="mt-1 text-sm text-[#64748B]">
-              You signed in with Google. Add a password so you can also sign in with your email and password. When you submit, we will ask you to confirm with Google once. Both methods will open this same account.
+              {dict.auth.setPasswordDesc}
             </p>
             <form onSubmit={handleSetPassword} className="mt-5 space-y-4 max-w-lg" noValidate>
               <div>
                 <label htmlFor="sec-set-pw" className="block text-xs font-semibold text-[#12306B] mb-1.5">
-                  New Password *
+                  {dict.auth.newPassword} *
                 </label>
                 <PasswordInput
                   id="sec-set-pw"
                   value={setNewPassword}
                   onChange={setSetNewPassword}
                   autoComplete="new-password"
-                  placeholder="At least 12 characters"
+                  placeholder={dict.auth.ruleLength}
                   required
                   disabled={settingPassword}
                 />
@@ -234,14 +235,14 @@ export function AccountSecurityPanel() {
 
               <div>
                 <label htmlFor="sec-set-pw-confirm" className="block text-xs font-semibold text-[#12306B] mb-1.5">
-                  Confirm Password *
+                  {dict.auth.confirmPassword} *
                 </label>
                 <PasswordInput
                   id="sec-set-pw-confirm"
                   value={setConfirmPassword}
                   onChange={setSetConfirmPassword}
                   autoComplete="new-password"
-                  placeholder="Type your password again"
+                  placeholder={dict.auth.confirmPassword}
                   required
                   disabled={settingPassword}
                 />
@@ -267,26 +268,26 @@ export function AccountSecurityPanel() {
                 className="min-h-[46px] inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#D81B60] hover:bg-[#B0124D] disabled:opacity-60 text-white text-sm font-semibold rounded-[10px]"
               >
                 {settingPassword && <Loader2 className="w-4 h-4 animate-spin" />}
-                Confirm with Google & Set Password
+                {dict.auth.confirmGoogleSetPw}
               </button>
             </form>
           </>
         ) : (
           <>
             <p className="mt-1 text-sm text-[#64748B]">
-              Enter your current password first to save a new password.
+              {dict.auth.enterCurrentPw}
             </p>
             <form onSubmit={handleChangePassword} className="mt-5 space-y-4 max-w-lg" noValidate>
               <div>
                 <label htmlFor="sec-cur-pw" className="block text-xs font-semibold text-[#12306B] mb-1.5">
-                  Current Password *
+                  {dict.auth.currentPassword} *
                 </label>
                 <PasswordInput
                   id="sec-cur-pw"
                   value={currentPassword}
                   onChange={setCurrentPassword}
                   autoComplete="current-password"
-                  placeholder="Enter your current password"
+                  placeholder={dict.auth.currentPassword}
                   required
                   disabled={changingPassword}
                 />
@@ -294,14 +295,14 @@ export function AccountSecurityPanel() {
 
               <div>
                 <label htmlFor="sec-new-pw" className="block text-xs font-semibold text-[#12306B] mb-1.5">
-                  New Password *
+                  {dict.auth.newPassword} *
                 </label>
                 <PasswordInput
                   id="sec-new-pw"
                   value={changeNewPassword}
                   onChange={setChangeNewPassword}
                   autoComplete="new-password"
-                  placeholder="At least 12 characters"
+                  placeholder={dict.auth.ruleLength}
                   required
                   disabled={changingPassword}
                 />
@@ -310,14 +311,14 @@ export function AccountSecurityPanel() {
 
               <div>
                 <label htmlFor="sec-new-pw-confirm" className="block text-xs font-semibold text-[#12306B] mb-1.5">
-                  Confirm New Password *
+                  {dict.auth.confirmPassword} *
                 </label>
                 <PasswordInput
                   id="sec-new-pw-confirm"
                   value={changeConfirmPassword}
                   onChange={setChangeConfirmPassword}
                   autoComplete="new-password"
-                  placeholder="Type your new password again"
+                  placeholder={dict.auth.confirmPassword}
                   required
                   disabled={changingPassword}
                 />
@@ -343,7 +344,7 @@ export function AccountSecurityPanel() {
                 className="min-h-[46px] inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#D81B60] hover:bg-[#B0124D] disabled:opacity-60 text-white text-sm font-semibold rounded-[10px]"
               >
                 {changingPassword && <Loader2 className="w-4 h-4 animate-spin" />}
-                Update Password
+                {dict.auth.changePasswordBtn}
               </button>
             </form>
           </>
@@ -353,10 +354,10 @@ export function AccountSecurityPanel() {
       {/* Sign out everywhere */}
       <section className="bg-white rounded-[16px] p-6 shadow-[0_4px_20px_rgba(18,48,107,0.08)]">
         <h2 className="font-display text-lg font-bold text-[#12306B] flex items-center gap-2">
-          <LogOut className="w-5 h-5 text-[#DC2626]" /> Sign Out Everywhere
+          <LogOut className="w-5 h-5 text-[#DC2626]" /> {dict.auth.signOutEverywhere}
         </h2>
         <p className="mt-1 text-sm text-[#64748B] max-w-xl">
-          Lost a device or used a shared computer? This signs your account out on all phones, tablets, and browsers.
+          {dict.auth.sessionsDesc}
         </p>
 
         {signOutError && (
@@ -373,12 +374,12 @@ export function AccountSecurityPanel() {
               onClick={() => setConfirmSignOutAll(true)}
               className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 border border-red-200 bg-red-50 hover:bg-red-100 text-[#DC2626] text-sm font-semibold rounded-[10px]"
             >
-              <LogOut className="w-4 h-4" /> Sign out everywhere
+              <LogOut className="w-4 h-4" /> {dict.auth.signOutEverywhere}
             </button>
           ) : (
             <div className="rounded-[12px] border border-red-200 bg-red-50/70 p-4 max-w-md space-y-3">
               <p className="text-xs font-semibold text-[#991B1B]">
-                Are you sure? You will need to sign in again on every device.
+                {dict.auth.confirmSignOutAllPrompt}
               </p>
               <div className="flex flex-wrap gap-2">
                 <button
@@ -388,7 +389,7 @@ export function AccountSecurityPanel() {
                   className="min-h-[42px] inline-flex items-center gap-2 px-4 py-2 bg-[#DC2626] hover:bg-[#B91C1C] disabled:opacity-60 text-white text-xs font-semibold rounded-[8px]"
                 >
                   {signingOutAll && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                  Yes, sign out all devices
+                  {dict.auth.confirmSignOutAllBtn}
                 </button>
                 <button
                   type="button"
@@ -396,7 +397,7 @@ export function AccountSecurityPanel() {
                   onClick={() => setConfirmSignOutAll(false)}
                   className="min-h-[42px] px-4 py-2 bg-white border border-slate-200 text-[#0F172A] text-xs font-semibold rounded-[8px]"
                 >
-                  Cancel
+                  {dict.common.cancel}
                 </button>
               </div>
             </div>

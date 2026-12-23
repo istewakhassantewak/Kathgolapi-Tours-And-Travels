@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { useLanguage } from '@/context/LanguageContext';
 import { assetUrl, isSafeUrl } from '@/lib/api';
 
 function isServerUploadUrl(url: string): boolean {
@@ -303,6 +304,7 @@ export function SkeletonCard() {
 
 export function ToastContainer() {
   const { toasts, dismissToast } = useAuth();
+  const { dict } = useLanguage();
   if (toasts.length === 0) return null;
 
   return (
@@ -330,7 +332,7 @@ export function ToastContainer() {
               type="button"
               onClick={() => dismissToast(toast.id)}
               className="min-w-[44px] min-h-[44px] -my-2.5 -mr-2.5 inline-flex items-center justify-center rounded-[8px] text-slate-400 hover:text-slate-700"
-              aria-label="Close notification"
+              aria-label={dict.common.dismiss}
             >
               <X className="w-4 h-4" />
             </button>
@@ -345,7 +347,7 @@ export function ConfirmModal({
   open,
   title,
   message,
-  confirmLabel = 'Delete',
+  confirmLabel,
   onCancel,
   onConfirm,
 }: {
@@ -356,6 +358,7 @@ export function ConfirmModal({
   onCancel: () => void;
   onConfirm: () => void;
 }) {
+  const { dict } = useLanguage();
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -387,14 +390,14 @@ export function ConfirmModal({
             onClick={onCancel}
             className="min-h-[44px] px-4 py-2 text-sm font-medium text-[#0F172A] border border-slate-200 rounded-[10px] hover:bg-slate-50"
           >
-            Cancel
+            {dict.common.cancel}
           </button>
           <button
             type="button"
             onClick={onConfirm}
             className="min-h-[44px] px-4 py-2 text-sm font-semibold text-white bg-[#DC2626] hover:bg-red-700 rounded-[10px]"
           >
-            {confirmLabel}
+            {confirmLabel || dict.common.delete}
           </button>
         </div>
       </div>

@@ -14,6 +14,8 @@ import {
 import { EnquiryForm } from '@/components/EnquiryForm';
 import { SafeNextImage } from '@/components/ui';
 import { assetUrl, sanitizeDisplayHtml, SERVICE_TYPE_LABELS, SITE_URL } from '@/lib/api';
+import { getDictionary, getScopeLabel, getServiceTypeLabel, pickLang, pickLangList } from '@/lib/i18n';
+import { getServerLang } from '@/lib/i18n/server';
 import { buildBreadcrumbJsonLd, buildPageMetadata, safeJsonLd } from '@/lib/seo';
 import { serverApiGet, serverMetadataGet } from '@/lib/server-api';
 import type { ServiceItem, ServiceType } from '@/lib/types';
@@ -68,12 +70,22 @@ export default async function ServiceDetailPage({
   if (slug.toLowerCase() === 'student-visa') {
     redirect('/visa/student-visa-consultancy');
   }
-  const sp = await searchParams;
-  const service = await serverApiGet<ServiceItem>(`/api/public/services/${encodeURIComponent(slug)}`, 60);
+  const [lang, sp, service] = await Promise.all([
+    getServerLang(),
+    searchParams,
+    serverApiGet<ServiceItem>(`/api/public/services/${encodeURIComponent(slug)}`, 60),
+  ]);
   if (!service) notFound();
   if (service.type === 'student-visa') {
     redirect('/visa/student-visa-consultancy');
   }
+
+  const dict = getDictionary(lang);
+  const title = pickLang(lang, service.title, service.titleBn);
+  const summary = pickLang(lang, service.summary, service.summaryBn);
+  const contentHtml = pickLang(lang, service.contentHtml, service.contentHtmlBn);
+  const features = pickLangList(lang, service.features, service.featuresBn);
+  const requiredDocuments = pickLangList(lang, service.requiredDocuments, service.requiredDocumentsBn);
 
   const parsedPassengers = Number(sp.passengers);
   const adults =
@@ -116,7 +128,7 @@ export default async function ServiceDetailPage({
           href="/services"
           className="inline-flex items-center gap-1.5 text-sm font-medium text-[#2B6CB0] hover:text-[#D81B60] mb-5"
         >
-          <ArrowLeft className="w-4 h-4" /> All Services
+          <ArrowLeft className="w-4 h-4" /> {dict.home.allServices}
         </Link>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -126,7 +138,7 @@ export default async function ServiceDetailPage({
                 <div className="aspect-[16/9] relative bg-[#E8F1FB]">
                   <SafeNextImage
                     src={service.coverImage.url}
-                    alt={service.title}
+                    alt={title}
                     className="w-full h-full"
                     sizes="(max-width: 1024px) 100vw, 66vw"
                     priority
@@ -138,35 +150,35 @@ export default async function ServiceDetailPage({
               <div className="p-6 md:p-8">
                 <span className="inline-flex items-center gap-1.5 bg-[#E8F1FB] text-[#12306B] text-xs font-semibold px-3 py-1.5 rounded-[8px] mb-3">
                   <TypeBadgeIcon type={service.type} />
-                  {SERVICE_TYPE_LABELS[service.type] || 'Service'}
+                  {getServiceTypeLabel(lang, service.type)}
                 </span>
 
                 <h1 className="font-display text-2xl md:text-3xl font-bold text-[#12306B]">
-                  {service.title}
+                  {title}
                 </h1>
 
-                {service.summary && (
+                {summary && (
                   <p className="mt-4 text-base sm:text-[15px] text-[#0F172A] leading-relaxed">
-                    {service.summary}
+                    {summary}
                   </p>
                 )}
 
-                {service.contentHtml && (
+                {contentHtml && (
                   <div
                     className="mt-5 rich-content text-base sm:text-sm text-[#0F172A]"
-                    dangerouslySetInnerHTML={{ __html: sanitizeDisplayHtml(service.contentHtml) }}
+                    dangerouslySetInnerHTML={{ __html: sanitizeDisplayHtml(contentHtml) }}
                   />
                 )}
               </div>
             </div>
 
-            {service.features?.length > 0 && (
+            {features.length > 0 && (
               <section className="bg-white rounded-[16px] shadow-[0_4px_20px_rgba(18,48,107,0.08)] p-5 sm:p-6 md:p-8">
                 <h2 className="font-display text-xl font-bold text-[#12306B] mb-4">
-                  Key Features
+                  {dict.services.featuresTitle}
                 </h2>
                 <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-base sm:text-sm text-[#0F172A]">
-                  {service.features.map((item) => (
+                  {features.map((item) => (
                     <li key={item} className="flex items-start gap-2.5">
                       <Check className="w-4 h-4 text-[#16A34A] mt-1 sm:mt-0.5 shrink-0" />
                       <span>{item}</span>
@@ -176,14 +188,14 @@ export default async function ServiceDetailPage({
               </section>
             )}
 
-            {service.requiredDocuments?.length > 0 && (
+            {requiredDocuments.length > 0 && (
               <section className="bg-white rounded-[16px] shadow-[0_4px_20px_rgba(18,48,107,0.08)] p-5 sm:p-6 md:p-8">
                 <h2 className="font-display text-xl font-bold text-[#12306B] mb-4 flex items-center gap-2">
                   <FileText className="w-5 h-5 text-[#2B6CB0]" />
-                  Required Documents
+                  {dict.services.documentsTitle}
                 </h2>
                 <ul className="space-y-2.5 text-base sm:text-sm text-[#0F172A]">
-                  {service.requiredDocuments.map((doc) => (
+                  {requiredDocuments.map((doc) => (
                     <li key={doc} className="flex items-start gap-2.5">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#D81B60] mt-2 shrink-0" />
                       <span>{doc}</span>
@@ -196,9 +208,9 @@ export default async function ServiceDetailPage({
             {isAirTicket && popularRoutes.length > 0 && (
               <section className="bg-white rounded-[16px] shadow-[0_4px_20px_rgba(18,48,107,0.08)] p-5 sm:p-6 md:p-8">
                 <div className="mb-5">
-                  <h2 className="font-display text-xl font-bold text-[#12306B]">Popular Routes</h2>
+                  <h2 className="font-display text-xl font-bold text-[#12306B]">{dict.airTicket.popularRoutesTitle}</h2>
                   <p className="mt-1 text-sm text-[#64748B]">
-                    Tap any route to pre-fill the ticket enquiry form.
+                    {dict.home.routesSubtitle}
                   </p>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -216,12 +228,12 @@ export default async function ServiceDetailPage({
                       >
                         <div className="min-w-0">
                           <p className="font-display text-sm font-bold text-[#12306B] flex items-center gap-1.5 flex-wrap">
-                            <span>{route.from}</span>
+                            <span>{pickLang(lang, route.from, route.fromBn)}</span>
                             <ArrowRight className="w-3.5 h-3.5 text-[#D81B60] shrink-0" />
-                            <span>{route.to}</span>
+                            <span>{pickLang(lang, route.to, route.toBn)}</span>
                           </p>
                           <p className="mt-1 text-xs text-[#64748B]">
-                            {route.scope === 'domestic' ? 'Domestic' : 'International'}
+                            {getScopeLabel(lang, route.scope)}
                           </p>
                         </div>
                         <Plane className="w-4 h-4 text-[#2B6CB0] group-hover:text-[#D81B60] shrink-0" />
@@ -235,7 +247,7 @@ export default async function ServiceDetailPage({
             {isAirTicket && airlines.length > 0 && (
               <section className="bg-white rounded-[16px] shadow-[0_4px_20px_rgba(18,48,107,0.08)] p-5 sm:p-6 md:p-8">
                 <h2 className="font-display text-xl font-bold text-[#12306B] mb-5">
-                  Airlines We Book With
+                  {dict.form.preferredAirline}
                 </h2>
                 <div className="flex flex-wrap gap-2.5">
                   {airlines.map((airline) => (
@@ -256,26 +268,26 @@ export default async function ServiceDetailPage({
             className="lg:col-span-4 min-w-0 lg:sticky lg:top-24 scroll-mt-24 bg-white rounded-[16px] shadow-[0_4px_20px_rgba(18,48,107,0.1)] p-5 sm:p-6"
           >
             <h2 className="font-display text-lg font-bold text-[#12306B] mb-1">
-              {isAirTicket ? 'Request Air Ticket' : 'Send Enquiry'}
+              {isAirTicket ? dict.home.flightCardBtn : dict.common.sendEnquiry}
             </h2>
             <p className="text-xs text-[#64748B] mb-4">
               {isAirTicket
-                ? 'Enquiry only — our team will call or message you with available options.'
-                : 'Share your details and our team will contact you shortly.'}
+                ? dict.form.airTicketEnquiryNote
+                : dict.services.enquireSubtitle}
             </p>
             {isAirTicket && (
               <Link
                 href="/air-ticket"
                 className="mb-4 w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-[#E8F1FB] hover:bg-[#DCE9F8] text-[#12306B] text-xs font-semibold rounded-[10px] transition-colors"
               >
-                Open Full Air Ticket Form
+                {dict.airTicket.pageTitle}
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             )}
             <EnquiryForm
               compact
               defaultServiceType={service.type}
-              defaultServiceTitle={service.title}
+              defaultServiceTitle={title}
               defaultServiceSlug={service.slug}
               defaultDetails={{
                 from: sp.from?.trim() || undefined,

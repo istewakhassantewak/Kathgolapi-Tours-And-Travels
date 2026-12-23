@@ -4,14 +4,18 @@ import { CrudManager, type FieldConfig } from '@/components/admin/CrudManager';
 import type { BlogPost } from '@/lib/types';
 
 const FIELDS: FieldConfig[] = [
-  { name: 'title', label: 'Article Title', type: 'text', required: true, span: 'full', helpText: 'Clear title travelers will see on the blog page.' },
+  { name: 'title', label: 'Article Title', type: 'text', required: true, span: 'half', helpText: 'Clear title travelers will see on the blog page.' },
+  { name: 'titleBn', label: 'Article Title (বাংলা)', type: 'text', span: 'half', helpText: 'Optional Bangla article title.' },
   { name: 'slug', label: 'Slug', type: 'text', required: true, autoSlugFrom: 'title', span: 'half', helpText: 'Web address ending, e.g., best-time-to-visit-sylhet.' },
+  { name: 'author', label: 'Author', type: 'text', span: 'half', helpText: 'Name of the writer or team (not translated).' },
   { name: 'category', label: 'Category', type: 'text', span: 'half', helpText: 'Short topic label like Travel Tips or Guides.' },
-  { name: 'author', label: 'Author', type: 'text', span: 'half', helpText: 'Name of the writer or team.' },
+  { name: 'categoryBn', label: 'Category (বাংলা)', type: 'text', span: 'half', helpText: 'Optional Bangla category label.' },
   { name: 'readMinutes', label: 'Read Minutes', type: 'number', min: 1, max: 120, defaultValue: 3, span: 'half', helpText: 'Estimated reading time in minutes.' },
   { name: 'publishedAt', label: 'Publish Date', type: 'date', span: 'half', helpText: 'Date shown on the article. Leave blank to use today when published.' },
-  { name: 'excerpt', label: 'Short Excerpt', type: 'textarea', span: 'full', helpText: 'A 1–2 sentence preview shown in blog cards and search results.' },
+  { name: 'excerpt', label: 'Short Excerpt', type: 'textarea', span: 'half', helpText: 'A 1–2 sentence preview shown in blog cards and search results.' },
+  { name: 'excerptBn', label: 'Short Excerpt (বাংলা)', type: 'textarea', span: 'half', helpText: 'Optional Bangla excerpt.' },
   { name: 'contentHtml', label: 'Content (Rich HTML)', type: 'rich-html', span: 'full', helpText: 'Full article text. Simple HTML tags like <p>, <h2>, <ul>, <li>, and <strong> are allowed.' },
+  { name: 'contentHtmlBn', label: 'Content (বাংলা — Rich HTML)', type: 'rich-html', span: 'full', helpText: 'Optional Bangla article text (same safe HTML tags allowed).' },
   { name: 'coverImage', label: 'Cover Image', type: 'image', folder: 'blogs', span: 'full', helpText: 'Main photo for the article. JPG, PNG, or WebP (max 5 MB).' },
   { name: 'published', label: 'Published', type: 'checkbox', span: 'half', helpText: 'Turn on so visitors can read this article.' },
   { name: 'featured', label: 'Featured', type: 'checkbox', span: 'half', helpText: 'Show this article near the top on the homepage.' },

@@ -5,9 +5,11 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { AlertCircle, CheckCircle2, Loader2, MailCheck, RefreshCw } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { useLanguage } from '@/context/LanguageContext';
 
 function VerifyEmailContent() {
   const searchParams = useSearchParams();
+  const { dict } = useLanguage();
   const oobCode = (searchParams.get('oobCode') || '').trim();
   const { firebaseReady, authReady, user, profile, resendVerification, verifyEmailCode, refreshProfile, pushToast } =
     useAuth();
@@ -33,7 +35,7 @@ function VerifyEmailContent() {
     }
     if (!firebaseReady) {
       setCheckingCode(false);
-      setCodeError('Email verification is temporarily unavailable.');
+      setCodeError(dict.auth.verifyUnavailable);
       return;
     }
     let cancelled = false;
@@ -43,12 +45,12 @@ function VerifyEmailContent() {
       .then(() => {
         if (!cancelled) {
           setCodeVerified(true);
-          pushToast('success', 'Your email is now verified.');
+          pushToast('success', dict.auth.emailVerifiedToast);
         }
       })
       .catch(() => {
         if (!cancelled) {
-          setCodeError('This verification link is invalid or has expired. You can request a new email below.');
+          setCodeError(dict.auth.verifyLinkInvalid);
         }
       })
       .finally(() => {
@@ -57,7 +59,7 @@ function VerifyEmailContent() {
     return () => {
       cancelled = true;
     };
-  }, [oobCode, firebaseReady, verifyEmailCode, pushToast]);
+  }, [oobCode, firebaseReady, verifyEmailCode, pushToast, dict.auth.verifyUnavailable, dict.auth.emailVerifiedToast, dict.auth.verifyLinkInvalid]);
 
   const handleResend = async () => {
     setMessage('');
@@ -66,10 +68,10 @@ function VerifyEmailContent() {
     try {
       await resendVerification();
       setCooldown(60);
-      setMessage('A new verification email has been sent. Please check your inbox and spam folder.');
-      pushToast('success', 'Verification email sent.');
+      setMessage(dict.auth.verificationSent);
+      pushToast('success', dict.auth.verificationSent);
     } catch {
-      setCodeError('Could not send the verification email right now. Please wait a minute and try again.');
+      setCodeError(dict.auth.verifySendFailed);
     } finally {
       setSending(false);
     }
@@ -83,12 +85,12 @@ function VerifyEmailContent() {
       const updated = await refreshProfile();
       if (updated?.emailVerified) {
         setCodeVerified(true);
-        pushToast('success', 'Your email is verified!');
+        pushToast('success', dict.auth.emailVerifiedToast);
       } else {
-        setMessage('Your email is not verified yet. Please click the link inside the email we sent you.');
+        setMessage(dict.auth.verifyNotYet);
       }
     } catch {
-      setCodeError('Could not check your email status. Please try again.');
+      setCodeError(dict.auth.verifyCheckFailed);
     } finally {
       setCheckingStatus(false);
     }
@@ -100,31 +102,31 @@ function VerifyEmailContent() {
     <div className="bg-[#F5F8FC] min-h-[calc(100vh-140px)] flex items-center justify-center py-12 px-4">
       <div className="w-full max-w-md bg-white rounded-[16px] shadow-[0_4px_20px_rgba(18,48,107,0.10)] p-6 sm:p-8 text-center">
         <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#D81B60]">
-          Email Verification
+          {dict.auth.emailVerificationEyebrow}
         </p>
         <h1 className="mt-1 font-display text-2xl font-bold text-[#12306B]">
-          Verify Your Email
+          {dict.auth.verifyTitle}
         </h1>
 
         {checkingCode || !authReady ? (
           <div className="py-10 flex flex-col items-center gap-3 text-sm text-[#64748B]">
             <Loader2 className="w-6 h-6 animate-spin text-[#12306B]" />
-            <span>Checking your email verification link...</span>
+            <span>{dict.auth.checkingVerifyLink}</span>
           </div>
         ) : isVerified ? (
           <div className="mt-6 space-y-4">
             <div className="rounded-[12px] bg-green-50 border border-green-200 p-5 flex flex-col items-center gap-2 text-[#16A34A]">
               <CheckCircle2 className="w-8 h-8" />
-              <p className="font-semibold text-base">Email verified!</p>
+              <p className="font-semibold text-base">{dict.auth.emailVerifiedTitle}</p>
               <p className="text-xs text-[#15803D]">
-                Your account is ready. Enquiries linked to your email will now appear in your account.
+                {dict.auth.emailVerifiedDesc}
               </p>
             </div>
             <Link
               href={user ? '/account' : '/login'}
               className="w-full min-h-[48px] inline-flex items-center justify-center px-4 py-2.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px]"
             >
-              {user ? 'Go to My Account' : 'Sign In'}
+              {user ? dict.auth.goToMyAccount : dict.auth.loginTitle}
             </Link>
           </div>
         ) : !user ? (
@@ -136,13 +138,13 @@ function VerifyEmailContent() {
               </p>
             )}
             <p className="text-sm text-[#64748B] leading-relaxed">
-              Sign in to resend your verification email or check your verification status.
+              {dict.auth.signInToVerify}
             </p>
             <Link
               href="/login"
               className="w-full min-h-[48px] inline-flex items-center justify-center px-4 py-2.5 bg-[#12306B] hover:bg-[#0C2250] text-white text-sm font-semibold rounded-[10px]"
             >
-              Go to Sign In
+              {dict.auth.goToSignIn}
             </Link>
           </div>
         ) : (
@@ -150,9 +152,9 @@ function VerifyEmailContent() {
             <div className="rounded-[12px] bg-[#FBF3E0] border border-[#C8921F]/40 p-4 flex items-start gap-3">
               <MailCheck className="w-5 h-5 text-[#C8921F] shrink-0 mt-0.5" />
               <div className="text-xs leading-relaxed text-[#0F172A]">
-                <p className="font-semibold">Check your email inbox</p>
+                <p className="font-semibold">{dict.auth.checkInboxTitle}</p>
                 <p className="text-[#64748B] mt-0.5">
-                  We sent a verification link to <strong className="text-[#0F172A]">{user.email}</strong>. Click it to verify your email and see all enquiries sent with this address.
+                  {dict.auth.checkInboxDescPrefix} <strong className="text-[#0F172A]">{user.email}</strong>. {dict.auth.checkInboxDescSuffix}
                 </p>
               </div>
             </div>
@@ -177,7 +179,7 @@ function VerifyEmailContent() {
               className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 py-2.5 bg-[#D81B60] hover:bg-[#B0124D] disabled:opacity-60 text-white text-sm font-semibold rounded-[10px]"
             >
               {checkingStatus ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
-              I verified my email
+              {dict.auth.iHaveVerified}
             </button>
 
             <button
@@ -187,12 +189,12 @@ function VerifyEmailContent() {
               className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 py-2.5 border border-slate-200 hover:bg-[#F5F8FC] disabled:opacity-60 text-sm font-semibold text-[#12306B] rounded-[10px]"
             >
               {sending && <Loader2 className="w-4 h-4 animate-spin" />}
-              {cooldown > 0 ? `Resend email in ${cooldown}s` : 'Resend verification email'}
+              {cooldown > 0 ? `${dict.auth.resendInPrefix} ${cooldown}${dict.auth.secondsShort}` : dict.auth.resendVerification}
             </button>
 
             <p className="pt-2 text-center text-xs">
               <Link href="/account" className="text-[#2B6CB0] font-semibold hover:text-[#D81B60]">
-                Continue to My Account &rarr;
+                {dict.auth.continueToMyAccount} &rarr;
               </Link>
             </p>
           </div>

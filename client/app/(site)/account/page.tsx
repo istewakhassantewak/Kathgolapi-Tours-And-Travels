@@ -18,14 +18,17 @@ import { CountrySelect } from '@/components/CountrySelect';
 import { AccountListSkeleton } from '@/components/Skeletons';
 import { EmptyState, SafeNextImage } from '@/components/ui';
 import { useAuth } from '@/context/AuthContext';
+import { useLanguage } from '@/context/LanguageContext';
 import { apiRequest, formatNumber } from '@/lib/api';
 import { DEFAULT_COUNTRY_CODE } from '@/lib/countries';
+import { getLeadStatusLabel, pickLang, translateValidationMessage } from '@/lib/i18n';
 import type { Lead, TourPackage } from '@/lib/types';
 
 type AccountTab = 'overview' | 'security';
 
 export default function AccountPage() {
   const router = useRouter();
+  const { dict, lang } = useLanguage();
   const {
     authReady,
     user,
@@ -37,6 +40,7 @@ export default function AccountPage() {
     toggleSavedPackage,
     pushToast,
   } = useAuth();
+  const dateLocale = lang === 'bn' ? 'bn-BD' : 'en-US';
 
   const [activeTab, setActiveTab] = useState<AccountTab>('overview');
   const [displayName, setDisplayName] = useState('');
@@ -101,11 +105,11 @@ export default function AccountPage() {
       setEnquiries(enqRes.items || []);
       setMatchedByEmail(Boolean(enqRes.matchedByEmail));
     } catch (err) {
-      setDataError(err instanceof Error ? err.message : 'Could not load your account details.');
+      setDataError(err instanceof Error ? translateValidationMessage(lang, err.message) : dict.auth.accountLoadError);
     } finally {
       setLoadingData(false);
     }
-  }, [user, getIdToken]);
+  }, [user, getIdToken, lang, dict.auth.accountLoadError]);
 
   useEffect(() => {
     if (authReady && user) {
@@ -133,9 +137,9 @@ export default function AccountPage() {
         token
       );
       await refreshProfile();
-      pushToast('success', 'Profile updated.');
+      pushToast('success', dict.auth.profileUpdated);
     } catch (err) {
-      pushToast('error', err instanceof Error ? err.message : 'Could not update profile.');
+      pushToast('error', err instanceof Error ? translateValidationMessage(lang, err.message) : dict.auth.profileUpdateFailed);
     } finally {
       setSavingProfile(false);
     }
@@ -150,9 +154,9 @@ export default function AccountPage() {
     setSendingVerify(true);
     try {
       await resendVerification();
-      pushToast('success', 'Verification email sent. Please check your inbox.');
-    } catch (err) {
-      pushToast('error', err instanceof Error ? err.message : 'Could not send verification email.');
+      pushToast('success', dict.auth.verificationSent);
+    } catch {
+      pushToast('error', dict.auth.verifySendFailed);
     } finally {
       setSendingVerify(false);
     }
@@ -162,13 +166,13 @@ export default function AccountPage() {
     try {
       const updated = await refreshProfile();
       if (updated?.emailVerified) {
-        pushToast('success', 'Your email is verified.');
+        pushToast('success', dict.auth.emailVerifiedToast);
         void loadAccountData();
       } else {
-        pushToast('info', 'Email is not verified yet. Please click the link in your inbox.');
+        pushToast('info', dict.auth.verifyNotYetToast);
       }
     } catch {
-      pushToast('error', 'Could not refresh status.');
+      pushToast('error', dict.auth.refreshStatusFailed);
     }
   };
 
@@ -207,10 +211,10 @@ export default function AccountPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#D81B60]">
-              My Account
+              {dict.auth.accountTitle}
             </p>
             <h1 className="font-display text-2xl md:text-3xl font-bold text-[#12306B]">
-              Welcome{profile?.displayName ? `, ${profile.displayName}` : ''}
+              {dict.auth.welcomeUser}{profile?.displayName ? `, ${profile.displayName}` : ''}
             </h1>
             <p className="text-sm text-[#64748B] mt-1">{profile?.email || user.email}</p>
           </div>
@@ -220,7 +224,7 @@ export default function AccountPage() {
               onClick={() => void handleLogout()}
               className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-[#12306B] rounded-[10px]"
             >
-              <LogOut className="w-3.5 h-3.5" /> Sign Out
+              <LogOut className="w-3.5 h-3.5" /> {dict.auth.signOut}
             </button>
           </div>
         </div>
@@ -236,7 +240,7 @@ export default function AccountPage() {
                 : 'text-[#64748B] hover:text-[#12306B]'
             }`}
           >
-            <User className="w-4 h-4" /> Profile & Trips
+            <User className="w-4 h-4" /> {dict.auth.tabProfileAndTrips}
           </button>
           <button
             type="button"
@@ -247,7 +251,7 @@ export default function AccountPage() {
                 : 'text-[#64748B] hover:text-[#12306B]'
             }`}
           >
-            <ShieldCheck className="w-4 h-4" /> Security
+            <ShieldCheck className="w-4 h-4" /> {dict.auth.tabSecurity}
           </button>
         </div>
 
@@ -256,11 +260,11 @@ export default function AccountPage() {
             <div className="flex items-start gap-3">
               <AlertCircle className="w-5 h-5 text-[#C8921F] shrink-0 mt-0.5" />
               <div className="text-sm">
-                <p className="font-semibold text-[#0F172A]">Please verify your email address</p>
+                <p className="font-semibold text-[#0F172A]">{dict.auth.verifyBannerTitle}</p>
                 <p className="text-xs text-[#64748B] mt-0.5">
-                  Verify your email to see enquiries submitted with this address and keep your account safe.{' '}
+                  {dict.auth.verifyBannerDesc}{' '}
                   <Link href="/verify-email" className="font-semibold text-[#12306B] underline">
-                    Open verification page
+                    {dict.auth.openVerifyPage}
                   </Link>
                 </p>
               </div>
@@ -272,14 +276,14 @@ export default function AccountPage() {
                 onClick={() => void handleResendVerification()}
                 className="min-h-[44px] px-3.5 py-2 bg-[#C8921F] hover:bg-[#B07E14] text-white text-xs font-semibold rounded-[8px] disabled:opacity-60"
               >
-                {sendingVerify ? 'Sending...' : 'Resend email'}
+                {sendingVerify ? dict.auth.sendingShort : dict.auth.resendShort}
               </button>
               <button
                 type="button"
                 onClick={() => void handleRefreshVerification()}
                 className="min-h-[44px] inline-flex items-center gap-1 px-3.5 py-2 bg-white border border-[#C8921F]/40 text-[#12306B] text-xs font-semibold rounded-[8px]"
               >
-                <MailCheck className="w-3.5 h-3.5" /> I verified
+                <MailCheck className="w-3.5 h-3.5" /> {dict.auth.iVerifiedShort}
               </button>
             </div>
           </div>
@@ -297,7 +301,7 @@ export default function AccountPage() {
                   onClick={() => void loadAccountData()}
                   className="min-h-[38px] px-4 py-1.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-xs font-semibold rounded-[8px] shrink-0"
                 >
-                  Try again
+                  {dict.common.tryAgain}
                 </button>
               </div>
             )}
@@ -306,12 +310,12 @@ export default function AccountPage() {
               {/* Profile */}
               <section className="bg-white rounded-[16px] p-6 shadow-[0_4px_20px_rgba(18,48,107,0.08)]">
                 <h2 className="font-display text-lg font-bold text-[#12306B] flex items-center gap-2 mb-4">
-                  <User className="w-5 h-5 text-[#2B6CB0]" /> Profile Details
+                  <User className="w-5 h-5 text-[#2B6CB0]" /> {dict.auth.profileDetailsTitle}
                 </h2>
                 <form onSubmit={handleSaveProfile} className="space-y-4">
                   <div>
                     <label htmlFor="prof-email" className="block text-xs font-semibold text-[#12306B] mb-1.5">
-                      Email
+                      {dict.nav.email}
                     </label>
                     <input
                       id="prof-email"
@@ -323,33 +327,33 @@ export default function AccountPage() {
                   </div>
                   <div>
                     <label htmlFor="prof-name" className="block text-xs font-semibold text-[#12306B] mb-1.5">
-                      Full Name
+                      {dict.form.fullName}
                     </label>
                     <input
                       id="prof-name"
                       type="text"
                       value={displayName}
                       onChange={(e) => setDisplayName(e.target.value)}
-                      placeholder="Your full name"
+                      placeholder={dict.form.fullNamePlaceholder}
                       className={inputClass}
                     />
                   </div>
                   <div>
                     <label htmlFor="prof-phone" className="block text-xs font-semibold text-[#12306B] mb-1.5">
-                      Phone Number
+                      {dict.form.phone}
                     </label>
                     <input
                       id="prof-phone"
                       type="tel"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      placeholder="Your phone number"
+                      placeholder={dict.form.phonePlaceholder}
                       className={inputClass}
                     />
                   </div>
                   <div>
                     <label htmlFor="prof-city" className="block text-xs font-semibold text-[#12306B] mb-1.5">
-                      City *
+                      {dict.form.city} *
                     </label>
                     <input
                       id="prof-city"
@@ -359,13 +363,13 @@ export default function AccountPage() {
                       maxLength={80}
                       value={city}
                       onChange={(e) => setCity(e.target.value)}
-                      placeholder="e.g., Dhaka"
+                      placeholder={dict.form.cityPlaceholder}
                       className={inputClass}
                     />
                   </div>
                   <div>
                     <label htmlFor="prof-country" className="block text-xs font-semibold text-[#12306B] mb-1.5">
-                      Country *
+                      {dict.form.country} *
                     </label>
                     <CountrySelect
                       id="prof-country"
@@ -379,7 +383,7 @@ export default function AccountPage() {
                     className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 py-2.5 bg-[#D81B60] hover:bg-[#B0124D] disabled:opacity-60 text-white text-sm font-semibold rounded-[10px]"
                   >
                     {savingProfile && <Loader2 className="w-4 h-4 animate-spin" />}
-                    Save Changes
+                    {dict.auth.saveChangesBtn}
                   </button>
                 </form>
               </section>
@@ -389,77 +393,80 @@ export default function AccountPage() {
                 <section className="bg-white rounded-[16px] p-6 shadow-[0_4px_20px_rgba(18,48,107,0.08)]">
                   <div className="flex items-center justify-between mb-4">
                     <h2 className="font-display text-lg font-bold text-[#12306B] flex items-center gap-2">
-                      <Heart className="w-5 h-5 text-[#D81B60]" /> Saved Packages
+                      <Heart className="w-5 h-5 text-[#D81B60]" /> {dict.auth.tabSaved}
                     </h2>
                     <Link href="/packages" className="text-xs font-semibold text-[#2B6CB0] hover:text-[#D81B60]">
-                      Browse all
+                      {dict.auth.browseAll}
                     </Link>
                   </div>
 
                   {loadingData ? (
                     <AccountListSkeleton rows={2} />
                   ) : dataError ? (
-                    <p className="text-sm text-[#64748B] py-4">Saved packages could not be loaded. Use Try again above.</p>
+                    <p className="text-sm text-[#64748B] py-4">{dict.auth.savedLoadError}</p>
                   ) : savedPackages.length === 0 ? (
                     <EmptyState
-                      title="No saved packages yet"
-                      description="Tap the heart icon on any tour package to save it here."
+                      title={dict.auth.noSaved}
+                      description={dict.auth.noSavedDesc}
                       action={
                         <Link
                           href="/packages"
                           className="inline-block px-4 py-2 bg-[#12306B] text-white text-xs font-semibold rounded-[10px]"
                         >
-                          Explore Packages
+                          {dict.auth.explorePackages}
                         </Link>
                       }
                     />
                   ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      {savedPackages.map((pkg) => (
-                        <div
-                          key={pkg._id}
-                          className="border border-slate-200 rounded-[12px] overflow-hidden flex gap-3 p-2.5"
-                        >
-                          <Link href={`/packages/${pkg.slug}`} className="w-24 h-20 rounded-[8px] overflow-hidden shrink-0 bg-[#E8F1FB]">
-                            <SafeNextImage src={pkg.coverImage?.thumbUrl || pkg.coverImage?.url} alt={pkg.title} className="w-full h-full" sizes="96px" />
-                          </Link>
-                          <div className="min-w-0 flex-1 flex flex-col justify-between">
-                            <Link href={`/packages/${pkg.slug}`} className="font-display text-sm font-semibold text-[#12306B] hover:text-[#D81B60] line-clamp-2">
-                              {pkg.title}
+                      {savedPackages.map((pkg) => {
+                        const pkgTitle = pickLang(lang, pkg.title, pkg.titleBn);
+                        return (
+                          <div
+                            key={pkg._id}
+                            className="border border-slate-200 rounded-[12px] overflow-hidden flex gap-3 p-2.5"
+                          >
+                            <Link href={`/packages/${pkg.slug}`} className="w-24 h-20 rounded-[8px] overflow-hidden shrink-0 bg-[#E8F1FB]">
+                              <SafeNextImage src={pkg.coverImage?.thumbUrl || pkg.coverImage?.url} alt={pkgTitle} className="w-full h-full" sizes="96px" />
                             </Link>
-                            <div className="flex items-center justify-between gap-2 mt-1">
-                              <span className="text-xs font-medium text-[#64748B]">
-                                Ask for details
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => void handleRemoveSaved(pkg.slug)}
-                                aria-label={`Remove ${pkg.title}`}
-                                className="min-w-[44px] min-h-[44px] -mr-2.5 -my-2.5 inline-flex items-center justify-center rounded-[8px] text-slate-400 hover:text-[#DC2626]"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </button>
+                            <div className="min-w-0 flex-1 flex flex-col justify-between">
+                              <Link href={`/packages/${pkg.slug}`} className="font-display text-sm font-semibold text-[#12306B] hover:text-[#D81B60] line-clamp-2">
+                                {pkgTitle}
+                              </Link>
+                              <div className="flex items-center justify-between gap-2 mt-1">
+                                <span className="text-xs font-medium text-[#64748B]">
+                                  {dict.home.askForDetails}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => void handleRemoveSaved(pkg.slug)}
+                                  aria-label={`${dict.auth.removeLabel} ${pkgTitle}`}
+                                  className="min-w-[44px] min-h-[44px] -mr-2.5 -my-2.5 inline-flex items-center justify-center rounded-[8px] text-slate-400 hover:text-[#DC2626]"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   )}
                 </section>
 
                 <section className="bg-white rounded-[16px] p-6 shadow-[0_4px_20px_rgba(18,48,107,0.08)]">
                   <div className="flex items-center justify-between mb-4">
-                    <h2 className="font-display text-lg font-bold text-[#12306B]">My Enquiries</h2>
+                    <h2 className="font-display text-lg font-bold text-[#12306B]">{dict.auth.tabEnquiries}</h2>
                     <Link href="/plan-trip" className="text-xs font-semibold text-[#D81B60] hover:text-[#B0124D]">
-                      + New enquiry
+                      {dict.auth.newEnquiryLink}
                     </Link>
                   </div>
 
                   {!loadingData && !dataError && !matchedByEmail && profile && !profile.emailVerified && (
                     <div className="mb-4 rounded-[10px] bg-[#F5F8FC] border border-slate-200 px-3.5 py-2.5 text-xs text-[#64748B]">
-                      Enquiries matched by email appear only after you verify your email address.{' '}
+                      {dict.auth.verifyEmailLinkNotice}{' '}
                       <Link href="/verify-email" className="font-semibold text-[#2B6CB0] hover:text-[#D81B60]">
-                        Verify now
+                        {dict.auth.verifyNow}
                       </Link>
                     </div>
                   )}
@@ -467,17 +474,17 @@ export default function AccountPage() {
                   {loadingData ? (
                     <AccountListSkeleton rows={3} />
                   ) : dataError ? (
-                    <p className="text-sm text-[#64748B] py-4">Your enquiries could not be loaded. Use Try again above.</p>
+                    <p className="text-sm text-[#64748B] py-4">{dict.auth.enquiriesLoadError}</p>
                   ) : enquiries.length === 0 ? (
                     <EmptyState
-                      title="No trip requests yet"
-                      description="When you send an enquiry or custom plan, you can track its status right here."
+                      title={dict.auth.noEnquiries}
+                      description={dict.auth.noEnquiriesDesc}
                       action={
                         <Link
                           href="/plan-trip"
                           className="inline-block px-4 py-2 bg-[#D81B60] hover:bg-[#B0124D] text-white text-xs font-semibold rounded-[10px]"
                         >
-                          Plan My Trip
+                          {dict.home.ctaButton}
                         </Link>
                       }
                     />
@@ -489,22 +496,22 @@ export default function AccountPage() {
                           <div key={lead._id} className="border border-slate-200 rounded-[12px] p-4 space-y-2.5">
                             <div className="flex items-start justify-between gap-2">
                               <p className="font-semibold text-[#12306B] text-base leading-snug">
-                                {lead.packageTitle || lead.serviceTitle || lead.destination || 'General Enquiry'}
+                                {lead.packageTitle || lead.serviceTitle || lead.destination || dict.auth.generalEnquiry}
                               </p>
-                              <span className={`inline-block px-2.5 py-1 rounded-[8px] text-xs font-semibold capitalize shrink-0 ${statusStyle[lead.status]}`}>
-                                {lead.status}
+                              <span className={`inline-block px-2.5 py-1 rounded-[8px] text-xs font-semibold shrink-0 ${statusStyle[lead.status]}`}>
+                                {getLeadStatusLabel(lang, lead.status)}
                               </span>
                             </div>
                             <dl className="grid grid-cols-2 gap-2 text-xs text-[#64748B]">
                               <div>
-                                <dt>Travelers</dt>
+                                <dt>{dict.auth.travelersLabel}</dt>
                                 <dd className="font-semibold text-[#0F172A] tabular-nums">{formatNumber(lead.travelers)}</dd>
                               </div>
                               <div>
-                                <dt>Sent</dt>
+                                <dt>{dict.auth.sentLabel}</dt>
                                 <dd className="font-medium text-[#0F172A]">
                                   {lead.createdAt
-                                    ? new Date(lead.createdAt).toLocaleDateString('en-US', {
+                                    ? new Date(lead.createdAt).toLocaleDateString(dateLocale, {
                                         year: 'numeric',
                                         month: 'short',
                                         day: 'numeric',
@@ -514,7 +521,7 @@ export default function AccountPage() {
                               </div>
                               {lead.travelDate && (
                                 <div className="col-span-2">
-                                  <dt>Preferred Date</dt>
+                                  <dt>{dict.auth.preferredDateLabel}</dt>
                                   <dd className="font-medium text-[#0F172A]">{lead.travelDate}</dd>
                                 </div>
                               )}
@@ -528,10 +535,10 @@ export default function AccountPage() {
                         <table className="w-full text-sm text-left">
                           <thead>
                             <tr className="border-b border-slate-200 text-xs font-semibold text-[#64748B]">
-                              <th className="py-2.5 pr-4">Trip / Package</th>
-                              <th className="py-2.5 pr-4">Travelers</th>
-                              <th className="py-2.5 pr-4">Status</th>
-                              <th className="py-2.5">Date</th>
+                              <th className="py-2.5 pr-4">{dict.auth.tripPackageCol}</th>
+                              <th className="py-2.5 pr-4">{dict.auth.travelersLabel}</th>
+                              <th className="py-2.5 pr-4">{dict.auth.statusCol}</th>
+                              <th className="py-2.5">{dict.auth.dateCol}</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-slate-100">
@@ -539,21 +546,21 @@ export default function AccountPage() {
                               <tr key={lead._id}>
                                 <td className="py-3 pr-4">
                                   <p className="font-medium text-[#12306B]">
-                                    {lead.packageTitle || lead.serviceTitle || lead.destination || 'General Enquiry'}
+                                    {lead.packageTitle || lead.serviceTitle || lead.destination || dict.auth.generalEnquiry}
                                   </p>
                                   {lead.travelDate && (
-                                    <p className="text-xs text-[#64748B]">Travel: {lead.travelDate}</p>
+                                    <p className="text-xs text-[#64748B]">{dict.auth.travelPrefix} {lead.travelDate}</p>
                                   )}
                                 </td>
                                 <td className="py-3 pr-4 tabular-nums text-[#0F172A]">{formatNumber(lead.travelers)}</td>
                                 <td className="py-3 pr-4">
-                                  <span className={`inline-block px-2.5 py-1 rounded-[8px] text-xs font-semibold capitalize ${statusStyle[lead.status]}`}>
-                                    {lead.status}
+                                  <span className={`inline-block px-2.5 py-1 rounded-[8px] text-xs font-semibold ${statusStyle[lead.status]}`}>
+                                    {getLeadStatusLabel(lang, lead.status)}
                                   </span>
                                 </td>
                                 <td className="py-3 text-xs text-[#64748B] whitespace-nowrap">
                                   {lead.createdAt
-                                    ? new Date(lead.createdAt).toLocaleDateString('en-US', {
+                                    ? new Date(lead.createdAt).toLocaleDateString(dateLocale, {
                                         year: 'numeric',
                                         month: 'short',
                                         day: 'numeric',

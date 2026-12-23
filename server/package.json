@@ -18,6 +18,7 @@
     "backup-uploads": "node scripts/backup-uploads.js",
     "seed:content": "node scripts/seed-content.js --dry-run",
     "seed:content:apply": "node scripts/seed-content.js --apply",
+    "translate-existing": "node scripts/translate-existing.js",
     "lint": "node --check server.js"
   },
   "dependencies": {

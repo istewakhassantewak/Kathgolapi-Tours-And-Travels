@@ -14,6 +14,14 @@ const FIELDS: FieldConfig[] = [
     helpText: 'Departure city or airport.',
   },
   {
+    name: 'fromBn',
+    label: 'From (বাংলা)',
+    type: 'text',
+    placeholder: 'যেমন: ঢাকা',
+    span: 'half',
+    helpText: 'Optional Bangla origin label.',
+  },
+  {
     name: 'to',
     label: 'To (Destination)',
     type: 'text',
@@ -21,6 +29,14 @@ const FIELDS: FieldConfig[] = [
     placeholder: 'e.g., Dubai (DXB)',
     span: 'half',
     helpText: 'Arrival city or airport.',
+  },
+  {
+    name: 'toBn',
+    label: 'To (বাংলা)',
+    type: 'text',
+    placeholder: 'যেমন: দুবাই',
+    span: 'half',
+    helpText: 'Optional Bangla destination label.',
   },
   {
     name: 'slug',

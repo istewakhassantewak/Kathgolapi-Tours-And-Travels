@@ -19,11 +19,18 @@ import {
 } from 'lucide-react';
 import { PackageCard } from '@/components/PackageCard';
 import { AnimatedNumber, EmptyState, SafeNextImage, SectionTitle } from '@/components/ui';
-import { SERVICE_TYPE_LABELS, VISA_TYPE_LABELS } from '@/lib/api';
+import { useLanguage } from '@/context/LanguageContext';
+import {
+  getMonthLabel,
+  getServiceTypeLabel,
+  getVisaTypeLabel,
+  pickLang,
+} from '@/lib/i18n';
 import type { HomePayload, TravelScope } from '@/lib/types';
 
 export function HomeClient({ data }: { data: HomePayload }) {
   const router = useRouter();
+  const { lang, dict } = useLanguage();
   const [heroTab, setHeroTab] = useState<'packages' | 'air-ticket' | 'hotel'>('packages');
   const [searchDestination, setSearchDestination] = useState('');
   const [searchDuration, setSearchDuration] = useState('');
@@ -76,11 +83,15 @@ export function HomeClient({ data }: { data: HomePayload }) {
     destTab === 'domestic' ? data.domesticDestinations : data.internationalDestinations;
   const selectedGuide = data.monthlyGuides.find((g) => g.month === activeMonth);
 
+  const brandName = pickLang(lang, data.settings.brandName, data.settings.brandNameBn) || 'Kathgolapi Tours and Travels';
+  const heroTitle = pickLang(lang, data.settings.heroTitle, data.settings.heroTitleBn) || dict.home.heroDefaultTitle;
+  const heroSubtitle = pickLang(lang, data.settings.heroSubtitle, data.settings.heroSubtitleBn);
+
   const trustItems = [
-    { icon: ShieldCheck, title: 'Trusted Operators', desc: 'Every partner is checked before we list them.' },
-    { icon: BadgeCheck, title: 'Clear Details', desc: 'See what is included before you book.' },
-    { icon: Clock, title: 'Fast Replies', desc: 'Custom trip plans built for your dates.' },
-    { icon: Headphones, title: 'Full Support', desc: 'Real help from planning until you return.' },
+    { icon: ShieldCheck, title: dict.home.trust.trustedTitle, desc: dict.home.trust.trustedDesc },
+    { icon: BadgeCheck, title: dict.home.trust.clearTitle, desc: dict.home.trust.clearDesc },
+    { icon: Clock, title: dict.home.trust.fastTitle, desc: dict.home.trust.fastDesc },
+    { icon: Headphones, title: dict.home.trust.supportTitle, desc: dict.home.trust.supportDesc },
   ];
 
   return (
@@ -92,7 +103,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
             <div className="absolute inset-0 w-full h-full overflow-hidden" aria-hidden="true">
               <SafeNextImage
                 src={data.settings.heroImage.url}
-                alt={data.settings.heroTitle || data.settings.brandName}
+                alt={heroTitle || brandName}
                 className="w-full h-full"
                 imgClassName="object-cover object-center"
                 sizes="100vw"
@@ -114,14 +125,14 @@ export function HomeClient({ data }: { data: HomePayload }) {
           <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-10 pb-20 sm:pt-14 sm:pb-24 lg:pt-16 lg:pb-28">
             <div className="max-w-2xl">
               <p className="inline-block text-[11px] sm:text-xs font-semibold uppercase tracking-[0.16em] text-[#FBF3E0] mb-2.5 sm:mb-3 drop-shadow-[0_1px_6px_rgba(12,34,80,0.5)]">
-                {data.settings.brandName || 'Kathgolapi Tours and Travels'}
+                {brandName}
               </p>
               <h1 className="font-display text-[26px] min-[400px]:text-[30px] sm:text-[40px] lg:text-[48px] font-bold leading-[1.12] tracking-tight text-white drop-shadow-[0_2px_14px_rgba(12,34,80,0.45)] text-balance">
-                {data.settings.heroTitle || 'Plan Your Next Journey With Confidence'}
+                {heroTitle}
               </h1>
-              {data.settings.heroSubtitle && (
+              {heroSubtitle && (
                 <p className="mt-3 sm:mt-4 text-sm sm:text-base md:text-lg text-slate-100 leading-relaxed max-w-xl drop-shadow-[0_1px_8px_rgba(12,34,80,0.4)]">
-                  {data.settings.heroSubtitle}
+                  {heroSubtitle}
                 </p>
               )}
             </div>
@@ -131,7 +142,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
         {/* Floating Search / Air Ticket Quick Request Box */}
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 sm:-mt-16 lg:-mt-20 relative z-10 pb-8 sm:pb-10">
           <div className="bg-white rounded-[16px] shadow-[0_12px_36px_rgba(18,48,107,0.2)] overflow-hidden">
-            <div className="flex border-b border-slate-100 px-2.5 sm:px-3 pt-2.5 gap-1.5 overflow-x-auto" role="tablist" aria-label="Search options">
+            <div className="flex border-b border-slate-100 px-2.5 sm:px-3 pt-2.5 gap-1.5 overflow-x-auto" role="tablist" aria-label={dict.home.searchAria}>
               <button
                 type="button"
                 role="tab"
@@ -144,7 +155,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
                 }`}
               >
                 <Search className="w-4 h-4 shrink-0" />
-                Tour Packages
+                {dict.home.searchTabs.tours}
               </button>
               <button
                 type="button"
@@ -158,7 +169,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
                 }`}
               >
                 <Plane className="w-4 h-4 shrink-0" />
-                Air Ticket
+                {dict.home.searchTabs.airTicket}
               </button>
               <button
                 type="button"
@@ -172,7 +183,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
                 }`}
               >
                 <Building2 className="w-4 h-4 shrink-0" />
-                Hotel Booking
+                {dict.home.searchTabs.hotel}
               </button>
             </div>
 
@@ -183,7 +194,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
               >
                 <div className="md:col-span-6 min-w-0">
                   <label htmlFor="home-search-dest" className="block text-xs font-semibold text-[#64748B] px-3 mb-0.5">
-                    Destination
+                    {dict.home.searchDestinationLabel}
                   </label>
                   <div className="flex items-center px-3 min-h-[44px]">
                     <MapPin className="w-4 h-4 text-[#2B6CB0] shrink-0 mr-2" />
@@ -192,7 +203,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
                       type="text"
                       value={searchDestination}
                       onChange={(e) => setSearchDestination(e.target.value)}
-                      placeholder="Search destination or package"
+                      placeholder={dict.home.searchPlaceholder}
                       className="w-full min-w-0 py-2 text-base sm:text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none"
                     />
                   </div>
@@ -200,7 +211,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
 
                 <div className="md:col-span-4 min-w-0 border-t border-slate-100 pt-2 md:border-t-0 md:pt-0 md:border-l md:border-slate-200 md:pl-3">
                   <label htmlFor="home-search-dur" className="block text-xs font-semibold text-[#64748B] px-3 md:px-0 mb-0.5">
-                    Duration
+                    {dict.home.searchDurationLabel}
                   </label>
                   <div className="flex items-center px-3 md:px-0 min-h-[44px]">
                     <Calendar className="w-4 h-4 text-[#2B6CB0] shrink-0 mr-2" />
@@ -210,11 +221,11 @@ export function HomeClient({ data }: { data: HomePayload }) {
                       onChange={(e) => setSearchDuration(e.target.value)}
                       className="w-full min-w-0 py-2 text-base sm:text-sm text-[#0F172A] bg-transparent focus:outline-none"
                     >
-                      <option value="">Any duration</option>
-                      <option value="1-3">1–3 nights</option>
-                      <option value="4-6">4–6 nights</option>
-                      <option value="7-9">7–9 nights</option>
-                      <option value="10+">10+ nights</option>
+                      <option value="">{dict.home.durationAny}</option>
+                      <option value="1-3">{dict.home.duration1to3}</option>
+                      <option value="4-6">{dict.home.duration4to6}</option>
+                      <option value="7-9">{dict.home.duration7to9}</option>
+                      <option value="10+">{dict.home.duration10Plus}</option>
                     </select>
                   </div>
                 </div>
@@ -225,7 +236,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
                     className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px] transition-colors whitespace-nowrap"
                   >
                     <Search className="w-4 h-4 shrink-0" />
-                    Search
+                    {dict.home.searchButton}
                   </button>
                 </div>
               </form>
@@ -234,7 +245,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
                   <div className="lg:col-span-3 min-w-0">
                     <label htmlFor="home-air-from" className="block text-xs font-semibold text-[#64748B] px-1 mb-0.5">
-                      From
+                      {dict.common.from}
                     </label>
                     <div className="flex items-center px-2.5 min-h-[44px] border border-slate-200 rounded-[10px]">
                       <Plane className="w-4 h-4 text-[#2B6CB0] shrink-0 mr-2" />
@@ -243,7 +254,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
                         type="text"
                         value={airFrom}
                         onChange={(e) => setAirFrom(e.target.value)}
-                        placeholder="e.g., Dhaka (DAC)"
+                        placeholder={dict.home.airFromPlaceholder}
                         className="w-full min-w-0 py-2 text-base sm:text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none"
                       />
                     </div>
@@ -251,7 +262,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
 
                   <div className="lg:col-span-3 min-w-0">
                     <label htmlFor="home-air-to" className="block text-xs font-semibold text-[#64748B] px-1 mb-0.5">
-                      To
+                      {dict.common.to}
                     </label>
                     <div className="flex items-center px-2.5 min-h-[44px] border border-slate-200 rounded-[10px]">
                       <MapPin className="w-4 h-4 text-[#2B6CB0] shrink-0 mr-2" />
@@ -260,7 +271,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
                         type="text"
                         value={airTo}
                         onChange={(e) => setAirTo(e.target.value)}
-                        placeholder="e.g., Dubai (DXB)"
+                        placeholder={dict.home.airToPlaceholder}
                         className="w-full min-w-0 py-2 text-base sm:text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none"
                       />
                     </div>
@@ -268,7 +279,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
 
                   <div className="lg:col-span-2 min-w-0">
                     <label htmlFor="home-air-date" className="block text-xs font-semibold text-[#64748B] px-1 mb-0.5">
-                      Date
+                      {dict.home.airDateLabel}
                     </label>
                     <input
                       id="home-air-date"
@@ -281,7 +292,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
 
                   <div className="lg:col-span-2 min-w-0">
                     <label htmlFor="home-air-pax" className="block text-xs font-semibold text-[#64748B] px-1 mb-0.5">
-                      Passengers
+                      {dict.home.airPassengersLabel}
                     </label>
                     <div className="flex items-center px-2.5 min-h-[44px] border border-slate-200 rounded-[10px]">
                       <Users className="w-4 h-4 text-[#2B6CB0] shrink-0 mr-2" />
@@ -302,12 +313,12 @@ export function HomeClient({ data }: { data: HomePayload }) {
                       type="submit"
                       className="w-full min-h-[46px] inline-flex items-center justify-center gap-1.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px] transition-colors whitespace-nowrap"
                     >
-                      Request Ticket
+                      {dict.home.airRequestBtn}
                     </button>
                   </div>
                 </div>
                 <p className="text-[11px] text-[#64748B] px-1">
-                  Enquiry only — our desk confirms live seat availability and options.
+                  {dict.home.airEnquiryNote}
                 </p>
               </form>
             ) : (
@@ -315,7 +326,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
                   <div className="lg:col-span-4 min-w-0">
                     <label htmlFor="home-hotel-dest" className="block text-xs font-semibold text-[#64748B] px-1 mb-0.5">
-                      City or Destination
+                      {dict.form.hotelDestination}
                     </label>
                     <div className="flex items-center px-2.5 min-h-[44px] border border-slate-200 rounded-[10px]">
                       <Building2 className="w-4 h-4 text-[#2B6CB0] shrink-0 mr-2" />
@@ -324,7 +335,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
                         type="text"
                         value={hotelDest}
                         onChange={(e) => setHotelDest(e.target.value)}
-                        placeholder="e.g., Cox's Bazar or Dubai"
+                        placeholder={dict.home.hotelDestPlaceholder}
                         className="w-full min-w-0 py-2 text-base sm:text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none"
                       />
                     </div>
@@ -332,7 +343,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
 
                   <div className="lg:col-span-2 min-w-0">
                     <label htmlFor="home-hotel-in" className="block text-xs font-semibold text-[#64748B] px-1 mb-0.5">
-                      Check-in
+                      {dict.home.hotelCheckInLabel}
                     </label>
                     <input
                       id="home-hotel-in"
@@ -345,7 +356,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
 
                   <div className="lg:col-span-2 min-w-0">
                     <label htmlFor="home-hotel-out" className="block text-xs font-semibold text-[#64748B] px-1 mb-0.5">
-                      Check-out
+                      {dict.home.hotelCheckOutLabel}
                     </label>
                     <input
                       id="home-hotel-out"
@@ -358,7 +369,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
 
                   <div className="lg:col-span-2 min-w-0">
                     <label htmlFor="home-hotel-rooms" className="block text-xs font-semibold text-[#64748B] px-1 mb-0.5">
-                      Rooms
+                      {dict.home.hotelRoomsLabel}
                     </label>
                     <input
                       id="home-hotel-rooms"
@@ -376,12 +387,12 @@ export function HomeClient({ data }: { data: HomePayload }) {
                       type="submit"
                       className="w-full min-h-[46px] inline-flex items-center justify-center gap-1.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px] transition-colors whitespace-nowrap"
                     >
-                      Request Hotel
+                      {dict.home.hotelRequestBtn}
                     </button>
                   </div>
                 </div>
                 <p className="text-[11px] text-[#64748B] px-1">
-                  Enquiry only — our desk shares available hotel options shortly.
+                  {dict.home.hotelEnquiryNote}
                 </p>
               </form>
             )}
@@ -444,27 +455,27 @@ export function HomeClient({ data }: { data: HomePayload }) {
             <div>
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#2B6CB0] mb-2">
                 <Plane className="w-4 h-4" />
-                Air Ticketing
+                {dict.home.flightCardEyebrow}
               </span>
               <h2 className="font-display text-2xl font-bold text-[#12306B]">
-                Domestic & International Flights
+                {dict.home.flightCardTitle}
               </h2>
               <p className="mt-2 text-sm text-[#64748B] leading-relaxed">
-                Send an enquiry for one-way or round-trip flights across Bangladesh and major international destinations. Choose your cabin class and preferred airline.
+                {dict.home.flightCardDesc}
               </p>
               <div className="mt-4 flex flex-wrap gap-2.5">
                 <Link
                   href="/air-ticket?scope=domestic"
                   className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 bg-white border border-slate-200 hover:border-[#2B6CB0] text-xs font-semibold text-[#12306B] rounded-[10px] transition-colors"
                 >
-                  Domestic Flights
+                  {dict.home.flightCardDomestic}
                   <ArrowRight className="w-3.5 h-3.5 text-[#D81B60]" />
                 </Link>
                 <Link
                   href="/air-ticket?scope=international"
                   className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 bg-white border border-slate-200 hover:border-[#2B6CB0] text-xs font-semibold text-[#12306B] rounded-[10px] transition-colors"
                 >
-                  International Flights
+                  {dict.home.flightCardIntl}
                   <ArrowRight className="w-3.5 h-3.5 text-[#D81B60]" />
                 </Link>
               </div>
@@ -474,7 +485,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
                 href="/air-ticket"
                 className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#12306B] hover:bg-[#0C2250] text-white text-sm font-semibold rounded-[10px] transition-colors"
               >
-                Request Air Ticket
+                {dict.home.flightCardBtn}
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
@@ -485,27 +496,27 @@ export function HomeClient({ data }: { data: HomePayload }) {
             <div>
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#2B6CB0] mb-2">
                 <Building2 className="w-4 h-4" />
-                Hotel Booking
+                {dict.home.hotelCardEyebrow}
               </span>
               <h2 className="font-display text-2xl font-bold text-[#12306B]">
-                Comfortable Stays Anywhere
+                {dict.home.hotelCardTitle}
               </h2>
               <p className="mt-2 text-sm text-[#64748B] leading-relaxed">
-                Share your destination, check-in and check-out dates, rooms, guests, and preferred hotel category (Any, 3, 4, or 5 Star).
+                {dict.home.hotelCardDesc}
               </p>
               <div className="mt-4 flex flex-wrap gap-2.5">
                 <Link
                   href="/hotel-booking?scope=domestic"
                   className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 bg-white border border-slate-200 hover:border-[#2B6CB0] text-xs font-semibold text-[#12306B] rounded-[10px] transition-colors"
                 >
-                  Bangladesh Hotels
+                  {dict.home.hotelCardDomestic}
                   <ArrowRight className="w-3.5 h-3.5 text-[#D81B60]" />
                 </Link>
                 <Link
                   href="/hotel-booking?scope=international"
                   className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 bg-white border border-slate-200 hover:border-[#2B6CB0] text-xs font-semibold text-[#12306B] rounded-[10px] transition-colors"
                 >
-                  International Hotels
+                  {dict.home.hotelCardIntl}
                   <ArrowRight className="w-3.5 h-3.5 text-[#D81B60]" />
                 </Link>
               </div>
@@ -515,7 +526,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
                 href="/hotel-booking"
                 className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px] transition-colors"
               >
-                Request Hotel Booking
+                {dict.home.hotelCardBtn}
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
@@ -529,58 +540,62 @@ export function HomeClient({ data }: { data: HomePayload }) {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-4">
               <SectionTitle
-                eyebrow="Services"
-                title="Our Services"
-                subtitle="Air tickets, Hajj, Umrah, tour packages, and complete travel assistance."
+                eyebrow={dict.home.servicesEyebrow}
+                title={dict.home.servicesTitle}
+                subtitle={dict.home.servicesSubtitle}
               />
               <Link
                 href="/services"
                 className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2B6CB0] hover:text-[#D81B60] shrink-0 mb-6 sm:mb-10"
               >
-                All Services
+                {dict.home.allServices}
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {data.services
                 .filter((s) => s.type !== 'student-visa' && s.slug !== 'student-visa')
-                .map((service) => (
-                <Link
-                  key={service._id}
-                  href={`/services/${service.slug}`}
-                  className="group card-surface overflow-hidden flex flex-col"
-                >
-                  {service.coverImage?.url && (
-                    <div className="aspect-[16/10] bg-[#E8F1FB]">
-                      <SafeNextImage
-                        src={service.coverImage.thumbUrl || service.coverImage.url}
-                        alt={service.title}
-                        className="w-full h-full"
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                      />
-                    </div>
-                  )}
-                  <div className="p-5 flex-1 flex flex-col">
-                    <span className="text-[11px] font-semibold text-[#2B6CB0] uppercase tracking-wider mb-1">
-                      {SERVICE_TYPE_LABELS[service.type] || 'Service'}
-                    </span>
-                    <h3 className="font-display text-base font-bold text-[#12306B] group-hover:text-[#D81B60]">
-                      {service.title}
-                    </h3>
-                    {service.summary && (
-                      <p className="mt-1.5 text-xs text-[#64748B] line-clamp-2 flex-1">
-                        {service.summary}
-                      </p>
-                    )}
-                    <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                      <span className="font-semibold text-[#12306B]">
-                        Ask for details
-                      </span>
-                      <ArrowRight className="w-3.5 h-3.5 text-[#D81B60]" />
-                    </div>
-                  </div>
-                </Link>
-              ))}
+                .map((service) => {
+                  const sTitle = pickLang(lang, service.title, service.titleBn);
+                  const sSummary = pickLang(lang, service.summary, service.summaryBn);
+                  return (
+                    <Link
+                      key={service._id}
+                      href={`/services/${service.slug}`}
+                      className="group card-surface overflow-hidden flex flex-col"
+                    >
+                      {service.coverImage?.url && (
+                        <div className="aspect-[16/10] bg-[#E8F1FB]">
+                          <SafeNextImage
+                            src={service.coverImage.thumbUrl || service.coverImage.url}
+                            alt={sTitle}
+                            className="w-full h-full"
+                            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                          />
+                        </div>
+                      )}
+                      <div className="p-5 flex-1 flex flex-col">
+                        <span className="text-[11px] font-semibold text-[#2B6CB0] uppercase tracking-wider mb-1">
+                          {getServiceTypeLabel(lang, service.type)}
+                        </span>
+                        <h3 className="font-display text-base font-bold text-[#12306B] group-hover:text-[#D81B60]">
+                          {sTitle}
+                        </h3>
+                        {sSummary && (
+                          <p className="mt-1.5 text-xs text-[#64748B] line-clamp-2 flex-1">
+                            {sSummary}
+                          </p>
+                        )}
+                        <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                          <span className="font-semibold text-[#12306B]">
+                            {dict.home.askForDetails}
+                          </span>
+                          <ArrowRight className="w-3.5 h-3.5 text-[#D81B60]" />
+                        </div>
+                      </div>
+                    </Link>
+                  );
+                })}
             </div>
           </div>
         </section>
@@ -592,15 +607,15 @@ export function HomeClient({ data }: { data: HomePayload }) {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-4">
               <SectionTitle
-                eyebrow="Visa Assistance"
-                title="Visa Processing"
-                subtitle="Support for student visas and international visa applications."
+                eyebrow={dict.home.visaEyebrow}
+                title={dict.home.visaTitle}
+                subtitle={dict.home.visaSubtitle}
               />
               <Link
                 href="/visa"
                 className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2B6CB0] hover:text-[#D81B60] shrink-0 mb-6 sm:mb-10"
               >
-                All Visa Services
+                {dict.home.allVisaServices}
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
@@ -615,48 +630,54 @@ export function HomeClient({ data }: { data: HomePayload }) {
                       : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'
               }`}
             >
-              {data.visaServices.map((visa) => (
-                <Link
-                  key={visa._id}
-                  href={`/visa/${visa.slug}`}
-                  className="group card-surface overflow-hidden flex flex-col"
-                >
-                  {visa.image?.url && (
-                    <div className="aspect-[16/10] bg-[#E8F1FB]">
-                      <SafeNextImage
-                        src={visa.image.thumbUrl || visa.image.url}
-                        alt={visa.visaType === 'student' && visa.country === 'Any' ? 'Student Visa Consultancy' : visa.country}
-                        className="w-full h-full"
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                      />
-                    </div>
-                  )}
-                  <div className="p-5 flex-1 flex flex-col">
-                    <span className="text-[11px] font-semibold text-[#2B6CB0] uppercase tracking-wider mb-1">
-                      {VISA_TYPE_LABELS[visa.visaType] || visa.visaType}
-                    </span>
-                    <h3 className="font-display text-base font-bold text-[#12306B] group-hover:text-[#D81B60]">
-                      {visa.visaType === 'student' && visa.country === 'Any'
-                        ? 'Student Visa Consultancy'
-                        : visa.country}
-                    </h3>
-                    {visa.summary && (
-                      <p className="mt-1.5 text-xs text-[#64748B] line-clamp-2 flex-1">
-                        {visa.summary}
-                      </p>
+              {data.visaServices.map((visa) => {
+                const vCountry = pickLang(lang, visa.country, visa.countryBn);
+                const vTitle =
+                  visa.visaType === 'student' && visa.country === 'Any'
+                    ? dict.home.studentVisaConsultancy
+                    : vCountry;
+                const vSummary = pickLang(lang, visa.summary, visa.summaryBn);
+                return (
+                  <Link
+                    key={visa._id}
+                    href={`/visa/${visa.slug}`}
+                    className="group card-surface overflow-hidden flex flex-col"
+                  >
+                    {visa.image?.url && (
+                      <div className="aspect-[16/10] bg-[#E8F1FB]">
+                        <SafeNextImage
+                          src={visa.image.thumbUrl || visa.image.url}
+                          alt={vTitle}
+                          className="w-full h-full"
+                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                        />
+                      </div>
                     )}
-                    <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                      <span className="font-semibold text-[#12306B]">
-                        Ask for details
+                    <div className="p-5 flex-1 flex flex-col">
+                      <span className="text-[11px] font-semibold text-[#2B6CB0] uppercase tracking-wider mb-1">
+                        {getVisaTypeLabel(lang, visa.visaType)}
                       </span>
-                      <ArrowRight className="w-3.5 h-3.5 text-[#D81B60]" />
+                      <h3 className="font-display text-base font-bold text-[#12306B] group-hover:text-[#D81B60]">
+                        {vTitle}
+                      </h3>
+                      {vSummary && (
+                        <p className="mt-1.5 text-xs text-[#64748B] line-clamp-2 flex-1">
+                          {vSummary}
+                        </p>
+                      )}
+                      <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                        <span className="font-semibold text-[#12306B]">
+                          {dict.home.askForDetails}
+                        </span>
+                        <ArrowRight className="w-3.5 h-3.5 text-[#D81B60]" />
+                      </div>
                     </div>
-                  </div>
-                </Link>
-              ))}
+                  </Link>
+                );
+              })}
             </div>
             <p className="mt-5 text-xs text-[#64748B]">
-              Visa approval depends on the embassy or authority and is not guaranteed.
+              {dict.home.visaDisclaimer}
             </p>
           </div>
         </section>
@@ -667,9 +688,9 @@ export function HomeClient({ data }: { data: HomePayload }) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 md:gap-6 mb-6 md:mb-0">
             <SectionTitle
-              eyebrow="Tour Packages"
-              title="Popular Packages"
-              subtitle="Handpicked trips across Bangladesh and abroad."
+              eyebrow={dict.home.packagesEyebrow}
+              title={dict.home.packagesTitle}
+              subtitle={dict.home.packagesSubtitle}
             />
             <div className="inline-flex w-full sm:w-auto p-1 bg-[#F5F8FC] rounded-[10px] self-start mb-4 md:mb-10">
               {(['domestic', 'international'] as const).map((tab) => (
@@ -681,7 +702,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
                     pkgTab === tab ? 'bg-[#12306B] text-white' : 'text-[#64748B]'
                   }`}
                 >
-                  {tab === 'domestic' ? 'Bangladesh' : 'International'}
+                  {tab === 'domestic' ? dict.home.bangladeshTab : dict.home.intlTab}
                 </button>
               ))}
             </div>
@@ -709,21 +730,21 @@ export function HomeClient({ data }: { data: HomePayload }) {
                   href={`/packages?scope=${pkgTab}`}
                   className="inline-flex items-center gap-2 px-6 py-3 border border-[#12306B] text-[#12306B] hover:bg-[#12306B] hover:text-white text-sm font-semibold rounded-[10px] transition-colors"
                 >
-                  View All Packages
+                  {dict.home.viewAllPackages}
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
             </>
           ) : (
             <EmptyState
-              title={`No ${pkgTab === 'domestic' ? 'Bangladesh' : 'international'} packages yet`}
-              description="We are preparing new tours right now. Tell us where you want to go and we will build a custom plan for you."
+              title={pkgTab === 'domestic' ? dict.home.emptyPkgDomesticTitle : dict.home.emptyPkgIntlTitle}
+              description={dict.home.emptyPkgDesc}
               action={
                 <Link
                   href="/plan-trip"
                   className="inline-block px-5 py-2.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px]"
                 >
-                  Plan a Custom Trip
+                  {dict.home.planCustomTrip}
                 </Link>
               }
             />
@@ -736,7 +757,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
         <section className="py-16 bg-[#F5F8FC]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 md:gap-6 mb-6 md:mb-0">
-              <SectionTitle eyebrow="Explore" title="Top Destinations" />
+              <SectionTitle eyebrow={dict.home.destinationsEyebrow} title={dict.home.destinationsTitle} />
               <div className="inline-flex w-full sm:w-auto p-1 bg-white rounded-[10px] self-start mb-4 md:mb-10">
                 {(['domestic', 'international'] as const).map((tab) => (
                   <button
@@ -747,7 +768,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
                       destTab === tab ? 'bg-[#12306B] text-white' : 'text-[#64748B]'
                     }`}
                   >
-                    {tab === 'domestic' ? 'Bangladesh' : 'International'}
+                    {tab === 'domestic' ? dict.home.bangladeshTab : dict.home.intlTab}
                   </button>
                 ))}
               </div>
@@ -764,25 +785,29 @@ export function HomeClient({ data }: { data: HomePayload }) {
                         : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'
                 }`}
               >
-                {tabDestinations.map((dest) => (
-                  <Link
-                    key={dest._id}
-                    href={`/destinations/${dest.slug}`}
-                    className="group relative rounded-[16px] overflow-hidden aspect-[4/3] sm:aspect-[3/4] block shadow-[0_4px_20px_rgba(18,48,107,0.1)]"
-                  >
-                    <SafeNextImage src={dest.image?.url} alt={dest.name} className="w-full h-full" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0C2250]/90 via-[#0C2250]/20 to-transparent" />
-                    <div className="absolute inset-x-0 bottom-0 p-5 text-white">
-                      <p className="text-xs text-[#FBF3E0]">{dest.country}</p>
-                      <h3 className="font-display text-xl font-bold">{dest.name}</h3>
-                    </div>
-                  </Link>
-                ))}
+                {tabDestinations.map((dest) => {
+                  const dName = pickLang(lang, dest.name, dest.nameBn);
+                  const dCountry = pickLang(lang, dest.country, dest.countryBn);
+                  return (
+                    <Link
+                      key={dest._id}
+                      href={`/destinations/${dest.slug}`}
+                      className="group relative rounded-[16px] overflow-hidden aspect-[4/3] sm:aspect-[3/4] block shadow-[0_4px_20px_rgba(18,48,107,0.1)]"
+                    >
+                      <SafeNextImage src={dest.image?.url} alt={dName} className="w-full h-full" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#0C2250]/90 via-[#0C2250]/20 to-transparent" />
+                      <div className="absolute inset-x-0 bottom-0 p-5 text-white">
+                        <p className="text-xs text-[#FBF3E0]">{dCountry}</p>
+                        <h3 className="font-display text-xl font-bold">{dName}</h3>
+                      </div>
+                    </Link>
+                  );
+                })}
               </div>
             ) : (
               <EmptyState
-                title={`No ${destTab === 'domestic' ? 'Bangladesh' : 'international'} places yet`}
-                description="We are adding more destinations soon. Check back shortly or ask our team for trip ideas."
+                title={destTab === 'domestic' ? dict.home.emptyDestDomesticTitle : dict.home.emptyDestIntlTitle}
+                description={dict.home.emptyDestDesc}
               />
             )}
           </div>
@@ -793,7 +818,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
       {data.monthlyGuides.length > 0 && (
         <section className="py-16 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <SectionTitle eyebrow="Best Season" title="Places to Visit by Month" />
+            <SectionTitle eyebrow={dict.home.monthlyEyebrow} title={dict.home.monthlyTitle} />
             <div className="flex gap-2 overflow-x-auto pb-2 sm:flex-wrap sm:overflow-visible sm:pb-0 mb-5 sm:mb-6">
               {data.monthlyGuides.map((g) => (
                 <button
@@ -804,15 +829,17 @@ export function HomeClient({ data }: { data: HomePayload }) {
                     activeMonth === g.month ? 'bg-[#D81B60] text-white' : 'bg-[#F5F8FC] text-[#12306B] hover:bg-[#E8F1FB]'
                   }`}
                 >
-                  {g.month}
+                  {getMonthLabel(lang, g.month)}
                 </button>
               ))}
             </div>
             {selectedGuide && (
               <div className="bg-[#F5F8FC] rounded-[16px] p-5 sm:p-6">
-                <h3 className="font-display text-lg font-bold text-[#12306B]">{selectedGuide.month}</h3>
-                <p className="mt-2 text-base sm:text-sm text-[#0F172A] leading-relaxed">{selectedGuide.summary}</p>
-                {selectedGuide.tips && <p className="mt-2 text-sm sm:text-xs text-[#64748B]">{selectedGuide.tips}</p>}
+                <h3 className="font-display text-lg font-bold text-[#12306B]">{getMonthLabel(lang, selectedGuide.month)}</h3>
+                <p className="mt-2 text-base sm:text-sm text-[#0F172A] leading-relaxed">{pickLang(lang, selectedGuide.summary, selectedGuide.summaryBn)}</p>
+                {pickLang(lang, selectedGuide.tips, selectedGuide.tipsBn) && (
+                  <p className="mt-2 text-sm sm:text-xs text-[#64748B]">{pickLang(lang, selectedGuide.tips, selectedGuide.tipsBn)}</p>
+                )}
               </div>
             )}
           </div>
@@ -827,33 +854,39 @@ export function HomeClient({ data }: { data: HomePayload }) {
               data.banners.length === 1 ? '' : 'lg:grid-cols-2'
             }`}
           >
-            {data.banners.map((ban) => (
-              <div key={ban._id} className="group relative rounded-[16px] overflow-hidden min-h-[260px] sm:min-h-[280px] flex items-end bg-[#12306B]">
-                {ban.image?.url && (
-                  <div className="absolute inset-0 w-full h-full overflow-hidden" aria-hidden="true">
-                    <SafeNextImage
-                      src={ban.image.url}
-                      alt={ban.title}
-                      className="w-full h-full"
-                      sizes={data.banners.length === 1 ? '100vw' : '(max-width: 1024px) 100vw, 50vw'}
-                      disableZoom
-                    />
-                  </div>
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0C2250]/90 via-[#12306B]/55 to-[#0C2250]/15" />
-                <div className="relative z-10 p-5 sm:p-7 text-white max-w-xl">
-                  {ban.badge && <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#FBF3E0] mb-1">{ban.badge}</p>}
-                  <h3 className="font-display text-xl sm:text-2xl font-bold text-balance">{ban.title}</h3>
-                  {ban.subtitle && <p className="mt-2 text-sm sm:text-base text-slate-100">{ban.subtitle}</p>}
-                  {ban.ctaHref && (
-                    <Link href={ban.ctaHref} className="mt-4 min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-xs font-semibold rounded-[10px]">
-                      {ban.ctaLabel || 'Learn More'}
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
+            {data.banners.map((ban) => {
+              const bTitle = pickLang(lang, ban.title, ban.titleBn);
+              const bBadge = pickLang(lang, ban.badge, ban.badgeBn);
+              const bSubtitle = pickLang(lang, ban.subtitle, ban.subtitleBn);
+              const bCta = pickLang(lang, ban.ctaLabel, ban.ctaLabelBn) || dict.common.learnMore;
+              return (
+                <div key={ban._id} className="group relative rounded-[16px] overflow-hidden min-h-[260px] sm:min-h-[280px] flex items-end bg-[#12306B]">
+                  {ban.image?.url && (
+                    <div className="absolute inset-0 w-full h-full overflow-hidden" aria-hidden="true">
+                      <SafeNextImage
+                        src={ban.image.url}
+                        alt={bTitle}
+                        className="w-full h-full"
+                        sizes={data.banners.length === 1 ? '100vw' : '(max-width: 1024px) 100vw, 50vw'}
+                        disableZoom
+                      />
+                    </div>
                   )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0C2250]/90 via-[#12306B]/55 to-[#0C2250]/15" />
+                  <div className="relative z-10 p-5 sm:p-7 text-white max-w-xl">
+                    {bBadge && <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#FBF3E0] mb-1">{bBadge}</p>}
+                    <h3 className="font-display text-xl sm:text-2xl font-bold text-balance">{bTitle}</h3>
+                    {bSubtitle && <p className="mt-2 text-sm sm:text-base text-slate-100">{bSubtitle}</p>}
+                    {ban.ctaHref && (
+                      <Link href={ban.ctaHref} className="mt-4 min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-xs font-semibold rounded-[10px]">
+                        {bCta}
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </section>
       )}
@@ -862,13 +895,13 @@ export function HomeClient({ data }: { data: HomePayload }) {
       <section className="py-12 sm:py-14 bg-[#12306B] text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="max-w-2xl">
-            <h2 className="font-display text-2xl md:text-3xl font-bold text-shine">Need a custom trip plan?</h2>
+            <h2 className="font-display text-2xl md:text-3xl font-bold text-shine">{dict.home.ctaTitle}</h2>
             <p className="mt-2 text-base sm:text-sm text-slate-200">
-              Tell us where you want to go, your dates, and group size. Our travel team will prepare a tailored plan for you.
+              {dict.home.ctaSubtitle}
             </p>
           </div>
           <Link href="/plan-trip" className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center px-7 py-3.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px] whitespace-nowrap">
-            Plan My Trip
+            {dict.home.ctaButton}
           </Link>
         </div>
       </section>
@@ -877,7 +910,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
       {data.blogs.length > 0 && (
         <section className="py-16 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <SectionTitle eyebrow="Travel Blog" title="Travel Guides & Stories" />
+            <SectionTitle eyebrow={dict.home.blogsEyebrow} title={dict.home.blogsTitle} />
             <div
               className={`grid gap-6 ${
                 data.blogs.length === 1
@@ -889,18 +922,23 @@ export function HomeClient({ data }: { data: HomePayload }) {
                       : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'
               }`}
             >
-              {data.blogs.map((post) => (
-                <Link key={post._id} href={`/blogs/${post.slug}`} className="group card-surface overflow-hidden flex flex-col">
-                  <div className="aspect-[16/10] bg-[#F5F8FC]">
-                    <SafeNextImage src={post.coverImage?.url} alt={post.title} className="w-full h-full" />
-                  </div>
-                  <div className="p-5 flex-1 flex flex-col">
-                    <p className="text-xs text-[#64748B] mb-2">{post.category} · {post.readMinutes} min read</p>
-                    <h3 className="font-display text-base font-bold text-[#12306B] group-hover:text-[#D81B60] line-clamp-2">{post.title}</h3>
-                    <p className="mt-2 text-xs text-[#64748B] line-clamp-3 flex-1">{post.excerpt}</p>
-                  </div>
-                </Link>
-              ))}
+              {data.blogs.map((post) => {
+                const pTitle = pickLang(lang, post.title, post.titleBn);
+                const pCat = pickLang(lang, post.category, post.categoryBn);
+                const pExcerpt = pickLang(lang, post.excerpt, post.excerptBn);
+                return (
+                  <Link key={post._id} href={`/blogs/${post.slug}`} className="group card-surface overflow-hidden flex flex-col">
+                    <div className="aspect-[16/10] bg-[#F5F8FC]">
+                      <SafeNextImage src={post.coverImage?.url} alt={pTitle} className="w-full h-full" />
+                    </div>
+                    <div className="p-5 flex-1 flex flex-col">
+                      <p className="text-xs text-[#64748B] mb-2">{pCat} · {post.readMinutes} {dict.common.minRead}</p>
+                      <h3 className="font-display text-base font-bold text-[#12306B] group-hover:text-[#D81B60] line-clamp-2">{pTitle}</h3>
+                      <p className="mt-2 text-xs text-[#64748B] line-clamp-3 flex-1">{pExcerpt}</p>
+                    </div>
+                  </Link>
+                );
+              })}
             </div>
           </div>
         </section>
@@ -910,7 +948,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
       {data.faqs.length > 0 && (
         <section className="py-16 bg-[#F5F8FC]">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <SectionTitle eyebrow="FAQ" title="Frequently Asked Questions" align="center" />
+            <SectionTitle eyebrow={dict.home.faqsEyebrow} title={dict.home.faqsTitle} align="center" />
             <div className="space-y-3">
               {data.faqs.map((faq) => {
                 const isOpen = openFaqId === faq._id;
@@ -922,12 +960,12 @@ export function HomeClient({ data }: { data: HomePayload }) {
                       aria-expanded={isOpen}
                       className="w-full min-h-[52px] px-5 sm:px-6 py-4 text-left flex items-center justify-between gap-4"
                     >
-                      <span className="font-display text-base sm:text-[15px] font-semibold text-[#12306B]">{faq.question}</span>
+                      <span className="font-display text-base sm:text-[15px] font-semibold text-[#12306B]">{pickLang(lang, faq.question, faq.questionBn)}</span>
                       <ChevronDown className={`w-5 h-5 text-[#2B6CB0] shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                     </button>
                     {isOpen && (
                       <div className="px-5 sm:px-6 pb-5 pt-3 border-t border-slate-100 text-base sm:text-sm text-[#64748B] leading-relaxed">
-                        {faq.answer}
+                        {pickLang(lang, faq.answer, faq.answerBn)}
                       </div>
                     )}
                   </div>

@@ -39,8 +39,10 @@ const FIELDS: FieldConfig[] = [
     span: 'full',
     helpText: 'Optional destination slugs to suggest for this month (one per line).',
   },
-  { name: 'summary', label: 'Summary', type: 'textarea', span: 'full', helpText: 'Short note about weather and best places to go this month.' },
-  { name: 'tips', label: 'Travel Tips', type: 'textarea', span: 'full', helpText: 'Helpful packing or booking advice for travelers.' },
+  { name: 'summary', label: 'Summary', type: 'textarea', span: 'half', helpText: 'Short note about weather and best places to go this month.' },
+  { name: 'summaryBn', label: 'Summary (বাংলা)', type: 'textarea', span: 'half', helpText: 'Optional Bangla summary.' },
+  { name: 'tips', label: 'Travel Tips', type: 'textarea', span: 'half', helpText: 'Helpful packing or booking advice for travelers.' },
+  { name: 'tipsBn', label: 'Travel Tips (বাংলা)', type: 'textarea', span: 'half', helpText: 'Optional Bangla travel tips.' },
   { name: 'published', label: 'Published', type: 'checkbox', span: 'half', helpText: 'Turn on to show this month on the homepage.' },
 ];
 

@@ -5,7 +5,9 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Search, SlidersHorizontal } from 'lucide-react';
 import { PackageCard } from '@/components/PackageCard';
 import { EmptyState, SectionTitle, SkeletonCard } from '@/components/ui';
+import { useLanguage } from '@/context/LanguageContext';
 import { apiRequest } from '@/lib/api';
+import { getPackageTypeLabel, getScopeLabel } from '@/lib/i18n';
 import type { TourPackage } from '@/lib/types';
 
 function normalizeScope(raw: string | null): '' | 'domestic' | 'international' {
@@ -13,13 +15,14 @@ function normalizeScope(raw: string | null): '' | 'domestic' | 'international' {
   return '';
 }
 
-const SCOPE_TABS: Array<{ value: '' | 'domestic' | 'international'; label: string }> = [
-  { value: '', label: 'All' },
-  { value: 'domestic', label: 'Domestic' },
-  { value: 'international', label: 'International' },
+const SCOPE_TAB_VALUES: Array<'' | 'domestic' | 'international'> = [
+  '',
+  'domestic',
+  'international',
 ];
 
 export function PackagesClient() {
+  const { lang, dict } = useLanguage();
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -80,11 +83,11 @@ export function PackagesClient() {
       setTotal(data.total || 0);
       setTotalPages(data.totalPages || 1);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not load packages.');
+      setError(err instanceof Error ? err.message : dict.packages.loadErrorTitle);
     } finally {
       setLoading(false);
     }
-  }, [q, scope, packageType, duration, sort, page]);
+  }, [q, scope, packageType, duration, sort, page, dict.packages.loadErrorTitle]);
 
   useEffect(() => {
     void load();
@@ -104,32 +107,32 @@ export function PackagesClient() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 md:gap-6 mb-6 md:mb-8">
           <SectionTitle
-            eyebrow="Explore"
-            title="Tour Packages"
-            subtitle="Find the right trip by place, length, or travel style."
+            eyebrow={dict.packages.exploreEyebrow}
+            title={dict.packages.pageTitle}
+            subtitle={dict.packages.pageSubtitle}
           />
 
           <div
             role="tablist"
-            aria-label="Filter packages by region"
+            aria-label={dict.packages.tabsAria}
             className="inline-flex w-full sm:w-auto p-1 bg-white rounded-[12px] shadow-[0_2px_12px_rgba(18,48,107,0.06)] border border-slate-100 self-start md:mb-10"
           >
-            {SCOPE_TABS.map((tab) => {
-              const active = scope === tab.value;
+            {SCOPE_TAB_VALUES.map((tabVal) => {
+              const active = scope === tabVal;
               return (
                 <button
-                  key={tab.value || 'all'}
+                  key={tabVal || 'all'}
                   type="button"
                   role="tab"
                   aria-selected={active}
-                  onClick={() => handleScopeChange(tab.value)}
+                  onClick={() => handleScopeChange(tabVal)}
                   className={`flex-1 sm:flex-none min-h-[44px] px-4 sm:px-5 py-2 text-sm font-semibold rounded-[8px] whitespace-nowrap transition-colors ${
                     active
                       ? 'bg-[#12306B] text-white'
                       : 'text-[#64748B] hover:text-[#12306B]'
                   }`}
                 >
-                  {tab.label}
+                  {getScopeLabel(lang, tabVal || 'all')}
                 </button>
               );
             })}
@@ -146,75 +149,75 @@ export function PackagesClient() {
                 className="lg:hidden min-h-[44px] inline-flex items-center gap-2 font-display text-sm font-bold text-[#12306B]"
               >
                 <SlidersHorizontal className="w-4 h-4 text-[#2B6CB0]" />
-                {filtersOpen ? 'Hide Filters' : 'Show Filters'}
+                {filtersOpen ? dict.packages.hideFilters : dict.packages.showFilters}
               </button>
               <h2 className="hidden lg:inline-flex font-display text-sm font-bold text-[#12306B] items-center gap-2">
-                <SlidersHorizontal className="w-4 h-4 text-[#2B6CB0]" /> Filters
+                <SlidersHorizontal className="w-4 h-4 text-[#2B6CB0]" /> {dict.packages.filtersTitle}
               </h2>
               <button
                 type="button"
                 onClick={reset}
                 className="min-h-[44px] lg:min-h-0 px-2 text-xs font-semibold text-[#D81B60] hover:underline"
               >
-                Reset
+                {dict.common.reset}
               </button>
             </div>
 
             <div className={`${filtersOpen ? 'block' : 'hidden'} lg:block space-y-4 mt-4 lg:mt-4 pt-4 lg:pt-0 border-t lg:border-t-0 border-slate-100`}>
               <div>
-                <label htmlFor="pkg-filter-q" className="block text-xs font-semibold text-[#12306B] mb-1">Search</label>
+                <label htmlFor="pkg-filter-q" className="block text-xs font-semibold text-[#12306B] mb-1">{dict.common.search}</label>
                 <div className="relative">
                   <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     id="pkg-filter-q"
                     value={q}
                     onChange={(e) => { setQ(e.target.value); setPage(1); }}
-                    placeholder="Destination or title"
+                    placeholder={dict.packages.searchPlaceholder}
                     className="w-full min-h-[44px] pl-9 pr-3 py-2 text-base sm:text-sm border border-slate-200 rounded-[10px] focus:outline-none focus:border-[#2B6CB0]"
                   />
                 </div>
               </div>
 
               <div>
-                <label htmlFor="pkg-filter-scope" className="block text-xs font-semibold text-[#12306B] mb-1">Region</label>
+                <label htmlFor="pkg-filter-scope" className="block text-xs font-semibold text-[#12306B] mb-1">{dict.packages.regionLabel}</label>
                 <select
                   id="pkg-filter-scope"
                   value={scope}
                   onChange={(e) => handleScopeChange(normalizeScope(e.target.value))}
                   className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm border border-slate-200 rounded-[10px] bg-white"
                 >
-                  <option value="">All regions</option>
-                  <option value="domestic">Bangladesh (Domestic)</option>
-                  <option value="international">International</option>
+                  <option value="">{dict.packages.allRegions}</option>
+                  <option value="domestic">{dict.packages.domesticOption}</option>
+                  <option value="international">{dict.common.international}</option>
                 </select>
               </div>
 
               <div>
-                <label htmlFor="pkg-filter-type" className="block text-xs font-semibold text-[#12306B] mb-1">Package Type</label>
+                <label htmlFor="pkg-filter-type" className="block text-xs font-semibold text-[#12306B] mb-1">{dict.packages.typeLabel}</label>
                 <select id="pkg-filter-type" value={packageType} onChange={(e) => { setPackageType(e.target.value); setPage(1); }} className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm border border-slate-200 rounded-[10px] bg-white">
-                  <option value="">All types</option>
-                  <option value="tour">Tour</option>
-                  <option value="hajj">Hajj</option>
-                  <option value="umrah">Umrah</option>
+                  <option value="">{dict.packages.allTypes}</option>
+                  <option value="tour">{getPackageTypeLabel(lang, 'tour')}</option>
+                  <option value="hajj">{getPackageTypeLabel(lang, 'hajj')}</option>
+                  <option value="umrah">{getPackageTypeLabel(lang, 'umrah')}</option>
                 </select>
               </div>
 
               <div>
-                <label htmlFor="pkg-filter-duration" className="block text-xs font-semibold text-[#12306B] mb-1">Duration</label>
+                <label htmlFor="pkg-filter-duration" className="block text-xs font-semibold text-[#12306B] mb-1">{dict.packages.durationLabelFilter}</label>
                 <select id="pkg-filter-duration" value={duration} onChange={(e) => { setDuration(e.target.value); setPage(1); }} className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm border border-slate-200 rounded-[10px] bg-white">
-                  <option value="">Any duration</option>
-                  <option value="1-3">1–3 nights</option>
-                  <option value="4-6">4–6 nights</option>
-                  <option value="7-9">7–9 nights</option>
-                  <option value="10+">10+ nights</option>
+                  <option value="">{dict.home.durationAny}</option>
+                  <option value="1-3">{dict.home.duration1to3}</option>
+                  <option value="4-6">{dict.home.duration4to6}</option>
+                  <option value="7-9">{dict.home.duration7to9}</option>
+                  <option value="10+">{dict.home.duration10Plus}</option>
                 </select>
               </div>
 
               <div>
-                <label htmlFor="pkg-filter-sort" className="block text-xs font-semibold text-[#12306B] mb-1">Sort By</label>
+                <label htmlFor="pkg-filter-sort" className="block text-xs font-semibold text-[#12306B] mb-1">{dict.packages.sortLabel}</label>
                 <select id="pkg-filter-sort" value={sort} onChange={(e) => setSort(e.target.value)} className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm border border-slate-200 rounded-[10px] bg-white">
-                  <option value="">Featured</option>
-                  <option value="rating">Top Rated</option>
+                  <option value="">{dict.packages.sortFeatured}</option>
+                  <option value="rating">{dict.packages.sortRating}</option>
                 </select>
               </div>
             </div>
@@ -222,12 +225,14 @@ export function PackagesClient() {
 
           <div className="lg:col-span-9">
             <p className="text-base sm:text-sm text-[#64748B] mb-5 tabular-nums">
-              {loading ? 'Loading packages...' : `${total.toLocaleString('en-IN')} package${total === 1 ? '' : 's'} found`}
+              {loading
+                ? dict.packages.loadingPackages
+                : `${total.toLocaleString('en-IN')} ${total === 1 ? dict.packages.foundSingular : dict.packages.foundPlural}`}
             </p>
 
             {error ? (
               <EmptyState
-                title="Unable to load packages"
+                title={dict.packages.loadErrorTitle}
                 description={error}
                 action={
                   <button
@@ -235,7 +240,7 @@ export function PackagesClient() {
                     onClick={() => void load()}
                     className="inline-block px-5 py-2.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px]"
                   >
-                    Try again
+                    {dict.common.tryAgain}
                   </button>
                 }
               />
@@ -245,15 +250,15 @@ export function PackagesClient() {
               </div>
             ) : items.length === 0 ? (
               <EmptyState
-                title="No matching packages"
-                description="Try changing or clearing your filters to see more tours, or check back soon for new trips."
+                title={dict.packages.emptyTitle}
+                description={dict.packages.emptyDesc}
                 action={
                   <button
                     type="button"
                     onClick={reset}
                     className="inline-block px-5 py-2.5 bg-[#12306B] hover:bg-[#0C2250] text-white text-sm font-semibold rounded-[10px]"
                   >
-                    Clear Filters
+                    {dict.packages.clearFilters}
                   </button>
                 }
               />

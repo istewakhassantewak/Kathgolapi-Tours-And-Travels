@@ -19,20 +19,26 @@ export interface ImageAsset {
 export interface ItineraryDay {
   day: number;
   title: string;
+  titleBn?: string;
   description: string;
+  descriptionBn?: string;
 }
 
 export interface TourPackage {
   _id: string;
   title: string;
+  titleBn?: string;
   slug: string;
   route: string;
+  routeBn?: string;
   scope: TravelScope;
   packageType?: PackageType;
   destinationSlug: string;
   destinationName: string;
+  destinationNameBn?: string;
   destinationSlugs?: string[];
   destinationNames?: string[];
+  destinationNamesBn?: string[];
   categorySlug: string;
   categoryName: string;
   operatorSlug: string;
@@ -44,10 +50,14 @@ export interface TourPackage {
   coverImage: ImageAsset;
   gallery: ImageAsset[];
   summary: string;
+  summaryBn?: string;
   overviewHtml: string;
+  overviewHtmlBn?: string;
   itinerary: ItineraryDay[];
   inclusions: string[];
+  inclusionsBn?: string[];
   exclusions: string[];
+  exclusionsBn?: string[];
   published: boolean;
   featured: boolean;
   updatedAt?: string;
@@ -56,14 +66,20 @@ export interface TourPackage {
 export interface Destination {
   _id: string;
   name: string;
+  nameBn?: string;
   slug: string;
   country: string;
+  countryBn?: string;
   scope: TravelScope;
   tagline: string;
+  taglineBn?: string;
   description: string;
+  descriptionBn?: string;
   image: ImageAsset;
   bestMonths: string[];
+  bestMonthsBn?: string[];
   highlights: string[];
+  highlightsBn?: string[];
   published: boolean;
   featured: boolean;
   packages?: TourPackage[];
@@ -103,10 +119,14 @@ export interface Operator {
 export interface BlogPost {
   _id: string;
   title: string;
+  titleBn?: string;
   slug: string;
   excerpt: string;
+  excerptBn?: string;
   contentHtml: string;
+  contentHtmlBn?: string;
   category: string;
+  categoryBn?: string;
   author: string;
   readMinutes: number;
   coverImage: ImageAsset;
@@ -119,10 +139,14 @@ export interface BlogPost {
 export interface Banner {
   _id: string;
   title: string;
+  titleBn?: string;
   slug: string;
   subtitle: string;
+  subtitleBn?: string;
   badge: string;
+  badgeBn?: string;
   ctaLabel: string;
+  ctaLabelBn?: string;
   ctaHref: string;
   image: ImageAsset;
   startDate?: string | null;
@@ -135,7 +159,9 @@ export interface Banner {
 export interface PopularRoute {
   _id: string;
   from: string;
+  fromBn?: string;
   to: string;
+  toBn?: string;
   slug: string;
   scope: TravelScope;
   sortOrder: number;
@@ -155,12 +181,17 @@ export interface Airline {
 export interface ServiceItem {
   _id: string;
   title: string;
+  titleBn?: string;
   slug: string;
   type: ServiceType;
   summary: string;
+  summaryBn?: string;
   contentHtml: string;
+  contentHtmlBn?: string;
   features: string[];
+  featuresBn?: string[];
   requiredDocuments: string[];
+  requiredDocumentsBn?: string[];
   coverImage: ImageAsset;
   sortOrder: number;
   published: boolean;
@@ -173,12 +204,17 @@ export interface ServiceItem {
 export interface VisaService {
   _id: string;
   country: string;
+  countryBn?: string;
   slug: string;
   visaType: VisaType;
   summary: string;
+  summaryBn?: string;
   requiredDocuments: string[];
+  requiredDocumentsBn?: string[];
   processingTime: string;
+  processingTimeBn?: string;
   notes: string;
+  notesBn?: string;
   image: ImageAsset;
   sortOrder: number;
   published: boolean;
@@ -189,8 +225,10 @@ export interface VisaService {
 export interface FaqItem {
   _id: string;
   question: string;
+  questionBn?: string;
   slug: string;
   answer: string;
+  answerBn?: string;
   sortOrder: number;
   published: boolean;
 }
@@ -200,7 +238,9 @@ export interface MonthlyGuide {
   month: string;
   slug: string;
   summary: string;
+  summaryBn?: string;
   tips: string;
+  tipsBn?: string;
   recommendedDestinationSlugs: string[];
   sortOrder: number;
   published: boolean;
@@ -292,15 +332,20 @@ export interface UserProfile {
 
 export interface SiteSettings {
   brandName: string;
+  brandNameBn?: string;
   logo: ImageAsset;
   heroTitle: string;
+  heroTitleBn?: string;
   heroSubtitle: string;
+  heroSubtitleBn?: string;
   heroImage: ImageAsset;
   contactEmail: string;
   contactPhone: string;
   contactPhone2?: string;
   contactAddress: string;
+  contactAddressBn?: string;
   officeHours: string;
+  officeHoursBn?: string;
   whatsappNumber: string;
   whatsappNumber2?: string;
   facebookUrl: string;
@@ -308,7 +353,9 @@ export interface SiteSettings {
   tiktokUrl?: string;
   youtubeUrl: string;
   aboutText: string;
+  aboutTextBn?: string;
   termsText: string;
+  termsTextBn?: string;
 }
 
 export interface NavCounts {

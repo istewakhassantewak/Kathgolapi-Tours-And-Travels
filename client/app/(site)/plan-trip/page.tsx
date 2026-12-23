@@ -3,6 +3,8 @@ import { Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { EnquiryForm } from '@/components/EnquiryForm';
 import { SectionTitle } from '@/components/ui';
 import { DEFAULT_OFFICE_ADDRESS, EMPTY_SETTINGS, getPackageDestinationLabel } from '@/lib/api';
+import { getDictionary, pickLang } from '@/lib/i18n';
+import { getServerLang } from '@/lib/i18n/server';
 import { buildPageMetadata } from '@/lib/seo';
 import { serverApiGet } from '@/lib/server-api';
 import type { Airline, LeadServiceType, SiteSettings, TourPackage } from '@/lib/types';
@@ -49,7 +51,8 @@ export default async function PlanTripPage({
       ? requestedType
       : 'tour';
 
-  const [settingsRes, pkg, airlinesRes] = await Promise.all([
+  const [lang, settingsRes, pkg, airlinesRes] = await Promise.all([
+    getServerLang(),
     serverApiGet<SiteSettings>('/api/public/settings', 60),
     packageSlug ? serverApiGet<TourPackage>(`/api/public/packages/${encodeURIComponent(packageSlug)}`, 60) : Promise.resolve(null),
     defaultServiceType === 'air-ticket'
@@ -57,12 +60,14 @@ export default async function PlanTripPage({
       : Promise.resolve(null),
   ]);
 
+  const dict = getDictionary(lang);
   const airlines = Array.isArray(airlinesRes?.items) ? airlinesRes.items : [];
   const settings = settingsRes || EMPTY_SETTINGS;
-  const address = settings.contactAddress || DEFAULT_OFFICE_ADDRESS;
+  const address = pickLang(lang, settings.contactAddress || DEFAULT_OFFICE_ADDRESS, settings.contactAddressBn);
+  const officeHours = pickLang(lang, settings.officeHours, settings.officeHoursBn);
   const defaultDestination =
-    destinationParam || (pkg ? getPackageDestinationLabel(pkg) : '');
-  const defaultPackageTitle = pkg?.title || '';
+    destinationParam || (pkg ? getPackageDestinationLabel(pkg, 'en') : '');
+  const defaultPackageTitle = pkg ? pickLang(lang, pkg.title, pkg.titleBn) : '';
   const pkgServiceType: LeadServiceType =
     pkg?.packageType === 'hajj' || pkg?.packageType === 'umrah'
       ? pkg.packageType
@@ -81,9 +86,9 @@ export default async function PlanTripPage({
     <div className="bg-[#F5F8FC] min-h-screen py-12 md:py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <SectionTitle
-          eyebrow="Send Enquiry"
-          title="Plan My Trip"
-          subtitle="Leave your contact details and our team will reply soon."
+          eyebrow={dict.planTrip.eyebrow}
+          title={dict.planTrip.pageTitle}
+          subtitle={dict.planTrip.pageSubtitle}
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
@@ -106,12 +111,16 @@ export default async function PlanTripPage({
           </div>
 
           <aside className="bg-white rounded-[16px] p-6 shadow-[0_4px_20px_rgba(18,48,107,0.08)] space-y-5">
-            <h2 className="font-display text-lg font-bold text-[#12306B]">Reach Our Office</h2>
+            <h2 className="font-display text-lg font-bold text-[#12306B]">
+              {dict.planTrip.officeHelpTitle}
+            </h2>
             <div className="space-y-4 text-sm text-[#0F172A]">
               <div className="flex items-start gap-3">
                 <MapPin className="w-4 h-4 text-[#D81B60] mt-0.5 shrink-0" />
                 <div>
-                  <p className="text-xs font-semibold text-[#12306B] mb-0.5">Office Address</p>
+                  <p className="text-xs font-semibold text-[#12306B] mb-0.5">
+                    {dict.contact.addressLabel}
+                  </p>
                   <p className="text-[#64748B] leading-relaxed">{address}</p>
                 </div>
               </div>
@@ -119,7 +128,9 @@ export default async function PlanTripPage({
                 <div className="flex items-start gap-3">
                   <Phone className="w-4 h-4 text-[#2B6CB0] mt-0.5 shrink-0" />
                   <div className="space-y-1">
-                    <p className="text-xs font-semibold text-[#12306B] mb-0.5">Phone</p>
+                    <p className="text-xs font-semibold text-[#12306B] mb-0.5">
+                      {dict.contact.phoneLabel}
+                    </p>
                     {settings.contactPhone && (
                       <a href={`tel:${settings.contactPhone}`} className="block text-[#64748B] hover:text-[#12306B]">
                         {settings.contactPhone}
@@ -137,7 +148,9 @@ export default async function PlanTripPage({
                 <div className="flex items-start gap-3">
                   <MessageCircle className="w-4 h-4 text-[#16A34A] mt-0.5 shrink-0" />
                   <div className="space-y-1">
-                    <p className="text-xs font-semibold text-[#12306B] mb-0.5">WhatsApp</p>
+                    <p className="text-xs font-semibold text-[#12306B] mb-0.5">
+                      {dict.contact.whatsAppLabel}
+                    </p>
                     {wa1 && (
                       <a
                         href={`https://wa.me/${wa1}`}
@@ -165,19 +178,23 @@ export default async function PlanTripPage({
                 <div className="flex items-start gap-3 min-w-0">
                   <Mail className="w-4 h-4 text-[#2B6CB0] mt-0.5 shrink-0" />
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold text-[#12306B] mb-0.5">Email</p>
+                    <p className="text-xs font-semibold text-[#12306B] mb-0.5">
+                      {dict.contact.emailLabel}
+                    </p>
                     <a href={`mailto:${settings.contactEmail}`} className="text-[#64748B] hover:text-[#12306B] break-all">
                       {settings.contactEmail}
                     </a>
                   </div>
                 </div>
               )}
-              {settings.officeHours && (
+              {officeHours && (
                 <div className="flex items-start gap-3">
                   <Clock className="w-4 h-4 text-[#2B6CB0] mt-0.5 shrink-0" />
                   <div>
-                    <p className="text-xs font-semibold text-[#12306B] mb-0.5">Office Hours</p>
-                    <p className="text-[#64748B]">{settings.officeHours}</p>
+                    <p className="text-xs font-semibold text-[#12306B] mb-0.5">
+                      {dict.contact.hoursLabel}
+                    </p>
+                    <p className="text-[#64748B]">{officeHours}</p>
                   </div>
                 </div>
               )}
