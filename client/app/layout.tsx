@@ -35,6 +35,9 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  verification: {
+    google: 'YNME7F-jKwaKHWxyrs2hQFk0UVlGbzieZJzIke8_HDw',
+  },
   applicationName: 'Kathgolapi Tours and Travels',
   title: {
     default: 'Kathgolapi Tours and Travels – Tours, Air Tickets, Hajj & Umrah',
