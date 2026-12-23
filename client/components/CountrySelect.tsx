@@ -2,7 +2,11 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, ChevronDown, Search } from 'lucide-react';
-import { getCountryByCode, ISO_COUNTRIES } from '@/lib/countries';
+import {
+  COUNTRIES_WITH_ANY,
+  getCountryByCode,
+  ISO_COUNTRIES,
+} from '@/lib/countries';
 
 interface CountrySelectProps {
   id: string;
@@ -10,6 +14,7 @@ interface CountrySelectProps {
   onChange: (code: string) => void;
   disabled?: boolean;
   className?: string;
+  includeAny?: boolean;
 }
 
 export function CountrySelect({
@@ -18,21 +23,26 @@ export function CountrySelect({
   onChange,
   disabled = false,
   className = '',
+  includeAny = false,
 }: CountrySelectProps) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
   const wrapperRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const selected = getCountryByCode(value);
+  const options = includeAny ? COUNTRIES_WITH_ANY : ISO_COUNTRIES;
+  const selected =
+    value && (includeAny || value.trim().toUpperCase() !== 'ANY')
+      ? getCountryByCode(value)
+      : null;
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return ISO_COUNTRIES;
-    return ISO_COUNTRIES.filter(
+    if (!q) return options;
+    return options.filter(
       (c) => c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q)
     );
-  }, [search]);
+  }, [search, options]);
 
   useEffect(() => {
     if (!open) return;
@@ -76,7 +86,11 @@ export function CountrySelect({
         className={`w-full min-w-0 min-h-[44px] px-3.5 py-2.5 text-base sm:text-sm text-left bg-white border border-slate-200 rounded-[10px] flex items-center justify-between gap-2 focus:outline-none focus:ring-2 focus:ring-[#2B6CB0]/30 focus:border-[#2B6CB0] disabled:bg-slate-50 disabled:text-[#64748B] ${className}`}
       >
         <span className={`truncate ${selected ? 'text-[#0F172A]' : 'text-slate-400'}`}>
-          {selected ? `${selected.name} (${selected.code})` : 'Select country'}
+          {selected
+            ? selected.code === 'ANY'
+              ? selected.name
+              : `${selected.name} (${selected.code})`
+            : 'Select country'}
         </span>
         <ChevronDown
           className={`w-4 h-4 text-[#64748B] shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}
@@ -125,8 +139,13 @@ export function CountrySelect({
                       }`}
                     >
                       <span className="truncate">
-                        {country.name}{' '}
-                        <span className="text-xs text-[#64748B] font-normal">({country.code})</span>
+                        {country.name}
+                        {country.code !== 'ANY' && (
+                          <>
+                            {' '}
+                            <span className="text-xs text-[#64748B] font-normal">({country.code})</span>
+                          </>
+                        )}
                       </span>
                       {isSelected && <Check className="w-4 h-4 text-[#12306B] shrink-0" />}
                     </button>

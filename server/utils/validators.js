@@ -714,6 +714,19 @@ export const adminInviteAcceptSchema = z
     }
   });
 
+export const heroSlideSchema = z
+  .object({
+    image: imageAssetSchema.default({ url: '', publicId: '' }),
+    title: z.string().trim().max(140).default(''),
+    titleBn: z.string().trim().max(140).default(''),
+    subtitle: z.string().trim().max(360).default(''),
+    subtitleBn: z.string().trim().max(360).default(''),
+    ctaLabel: z.string().trim().max(60).default(''),
+    ctaLabelBn: z.string().trim().max(60).default(''),
+    ctaHref: safeUrl.default(''),
+  })
+  .strict();
+
 export const siteSettingsSchema = z
   .object({
     brandName: z.string().trim().min(2).max(120),
@@ -724,6 +737,7 @@ export const siteSettingsSchema = z
     heroSubtitle: z.string().trim().max(360).default(''),
     heroSubtitleBn: z.string().trim().max(360).default(''),
     heroImage: imageAssetSchema.default({ url: '', publicId: '' }),
+    heroSlides: z.array(heroSlideSchema).max(8).default([]),
     contactEmail: z.string().trim().max(160).refine((v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), 'Invalid email').default(''),
     contactPhone: z.string().trim().max(60).default(''),
     contactPhone2: z.string().trim().max(60).default(''),

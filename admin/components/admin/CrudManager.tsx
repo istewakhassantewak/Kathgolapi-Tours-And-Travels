@@ -5,6 +5,7 @@ import { Loader2, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import { ConfirmModal, EmptyState } from '@/components/ui';
 import { useAdminAuth } from '@/context/AdminAuthContext';
 import { adminRequest, normalizeImageAsset, slugify } from '@/lib/api';
+import { COUNTRY_NAMES_WITH_ANY } from '@/lib/countries';
 import type { ImageAsset } from '@/lib/types';
 import { ImageUploader } from './ImageUploader';
 
@@ -14,6 +15,7 @@ export type FieldType =
   | 'rich-html'
   | 'number'
   | 'select'
+  | 'country'
   | 'checkbox'
   | 'string-list'
   | 'image'
@@ -566,6 +568,60 @@ export function CrudManager<T extends { _id: string; published?: boolean; featur
                               </option>
                             ))}
                           </select>
+                          {f.helpText && (
+                            <p className="mt-1 text-[11px] text-[#64748B]">{f.helpText}</p>
+                          )}
+                        </>
+                      ) : f.type === 'country' ? (
+                        <>
+                          <input
+                            id={`field-${f.name}`}
+                            type="text"
+                            list={`country-options-${f.name}`}
+                            required={f.required}
+                            value={String(formState[f.name] ?? '')}
+                            onChange={(e) => updateField(f.name, e.target.value)}
+                            placeholder={f.placeholder || 'Select Any or choose a country...'}
+                            autoComplete="off"
+                            className={inputClass}
+                          />
+                          <datalist id={`country-options-${f.name}`}>
+                            {COUNTRY_NAMES_WITH_ANY.map((name) => (
+                              <option key={name} value={name} />
+                            ))}
+                          </datalist>
+                          <div className="mt-1.5 flex items-center gap-2 flex-wrap">
+                            <button
+                              type="button"
+                              onClick={() => updateField(f.name, 'Any')}
+                              className={`text-[11px] font-semibold px-2.5 py-1 rounded-[6px] border transition-colors ${
+                                String(formState[f.name] ?? '') === 'Any'
+                                  ? 'bg-[#12306B] text-white border-[#12306B]'
+                                  : 'bg-[#F5F8FC] text-[#12306B] border-slate-200 hover:border-[#2B6CB0]'
+                              }`}
+                            >
+                              Any
+                            </button>
+                            <select
+                              aria-label={`Pick ${f.label}`}
+                              value={
+                                COUNTRY_NAMES_WITH_ANY.includes(String(formState[f.name] ?? ''))
+                                  ? String(formState[f.name] ?? '')
+                                  : ''
+                              }
+                              onChange={(e) => {
+                                if (e.target.value) updateField(f.name, e.target.value);
+                              }}
+                              className="min-h-[30px] max-w-[220px] px-2 py-1 text-[11px] bg-white border border-slate-200 rounded-[6px] text-[#0F172A] focus:outline-none focus:border-[#2B6CB0]"
+                            >
+                              <option value="">Browse preloaded list...</option>
+                              {COUNTRY_NAMES_WITH_ANY.map((name) => (
+                                <option key={name} value={name}>
+                                  {name}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
                           {f.helpText && (
                             <p className="mt-1 text-[11px] text-[#64748B]">{f.helpText}</p>
                           )}

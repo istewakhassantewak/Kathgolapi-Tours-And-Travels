@@ -8,11 +8,12 @@ const FIELDS: FieldConfig[] = [
   {
     name: 'country',
     label: 'Country / Title',
-    type: 'text',
+    type: 'country',
     required: true,
+    defaultValue: 'Any',
     span: 'half',
-    placeholder: 'e.g., Malaysia, Thailand, or Any (Student Visa)',
-    helpText: 'Country name or consultancy label shown on visa cards.',
+    placeholder: 'Select Any or choose a country...',
+    helpText: 'Pick Any (e.g. for Student Visa consultancy) or select a country from the preloaded list.',
   },
   {
     name: 'countryBn',

@@ -422,6 +422,20 @@ const adminInviteSchema = new Schema(
 );
 adminInviteSchema.index({ email: 1, usedAt: 1, revokedAt: 1, expiresAt: -1 });
 
+const HeroSlideSchema = new Schema(
+  {
+    image: { type: ImageAssetSchema, default: () => ({}) },
+    title: { type: String, default: '', trim: true, maxlength: 140 },
+    titleBn: { type: String, default: '', trim: true, maxlength: 140 },
+    subtitle: { type: String, default: '', trim: true, maxlength: 360 },
+    subtitleBn: { type: String, default: '', trim: true, maxlength: 360 },
+    ctaLabel: { type: String, default: '', trim: true, maxlength: 60 },
+    ctaLabelBn: { type: String, default: '', trim: true, maxlength: 60 },
+    ctaHref: { type: String, default: '', trim: true, maxlength: 240 },
+  },
+  { _id: false }
+);
+
 const siteSettingsSchema = new Schema(
   {
     key: { type: String, default: 'main', unique: true, immutable: true },
@@ -433,6 +447,7 @@ const siteSettingsSchema = new Schema(
     heroSubtitle: { type: String, default: '', trim: true, maxlength: 360 },
     heroSubtitleBn: { type: String, default: '', trim: true, maxlength: 360 },
     heroImage: { type: ImageAssetSchema, default: () => ({}) },
+    heroSlides: { type: [HeroSlideSchema], default: [] },
     contactEmail: { type: String, default: '', trim: true, maxlength: 160 },
     contactPhone: { type: String, default: '', trim: true, maxlength: 60 },
     contactPhone2: { type: String, default: '', trim: true, maxlength: 60 },

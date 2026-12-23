@@ -241,7 +241,6 @@ export default function AdminLeadsPage() {
             <option value="tour">Tour Package</option>
             <option value="air-ticket">Air Ticket</option>
             <option value="hotel">Hotel Booking</option>
-            <option value="hajj">Hajj</option>
             <option value="umrah">Umrah</option>
             <option value="visa">Visa Processing</option>
             <option value="student-visa">Student Visa (Legacy)</option>

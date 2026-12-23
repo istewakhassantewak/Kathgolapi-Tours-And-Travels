@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, Check, Headphones, Plane, ShieldCheck } from 'lucide-react';
+import { AirlinesGrid } from '@/components/AirlinesGrid';
 import { EnquiryForm } from '@/components/EnquiryForm';
-import { SafeNextImage } from '@/components/ui';
 import { SITE_URL } from '@/lib/api';
 import { getDictionary, getScopeLabel, pickLang } from '@/lib/i18n';
 import { getServerLang } from '@/lib/i18n/server';
@@ -228,31 +228,7 @@ export default async function AirTicketPage({
             <h2 className="font-display text-xl font-bold text-[#12306B] mb-5">
               {dict.airTicket.airlinesTitle}
             </h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5">
-              {airlines.map((airline) => (
-                <div
-                  key={airline._id}
-                  className="border border-slate-200 bg-[#F5F8FC] rounded-[12px] p-3.5 flex flex-col items-center justify-center text-center gap-2 min-h-[82px]"
-                >
-                  {airline.logo?.url && (
-                    <SafeNextImage
-                      src={airline.logo.thumbUrl || airline.logo.url}
-                      alt={airline.name}
-                      className="w-12 h-10 bg-transparent"
-                      imgClassName="object-contain"
-                      sizes="64px"
-                      disableZoom
-                    />
-                  )}
-                  <span className="text-xs font-semibold text-[#12306B]">{airline.name}</span>
-                  <span className="text-[10px] text-[#64748B]">
-                    {airline.scope === 'both' || !airline.scope
-                      ? dict.airTicket.scopeBoth
-                      : getScopeLabel(lang, airline.scope)}
-                  </span>
-                </div>
-              ))}
-            </div>
+            <AirlinesGrid airlines={airlines} />
           </section>
         )}
       </div>

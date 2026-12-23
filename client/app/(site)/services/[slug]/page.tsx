@@ -4,21 +4,18 @@ import { notFound, redirect } from 'next/navigation';
 import {
   ArrowLeft,
   ArrowRight,
-  Briefcase,
   Check,
   FileText,
-  GraduationCap,
-  Landmark,
   Plane,
 } from 'lucide-react';
 import { EnquiryForm } from '@/components/EnquiryForm';
 import { SafeNextImage } from '@/components/ui';
-import { assetUrl, sanitizeDisplayHtml, SERVICE_TYPE_LABELS, SITE_URL } from '@/lib/api';
-import { getDictionary, getScopeLabel, getServiceTypeLabel, pickLang, pickLangList } from '@/lib/i18n';
+import { assetUrl, sanitizeDisplayHtml, SITE_URL } from '@/lib/api';
+import { getDictionary, getScopeLabel, pickLang, pickLangList } from '@/lib/i18n';
 import { getServerLang } from '@/lib/i18n/server';
 import { buildBreadcrumbJsonLd, buildPageMetadata, safeJsonLd } from '@/lib/seo';
 import { serverApiGet, serverMetadataGet } from '@/lib/server-api';
-import type { ServiceItem, ServiceType } from '@/lib/types';
+import type { ServiceItem } from '@/lib/types';
 
 export const revalidate = 60;
 
@@ -31,27 +28,13 @@ export async function generateMetadata({
   const service = await serverMetadataGet<ServiceItem>(`/api/public/services/${encodeURIComponent(slug)}`, 60);
   if (!service) return { title: 'Service Not Found' };
   const description =
-    service.summary || `${SERVICE_TYPE_LABELS[service.type] || 'Service'} by Kathgolapi Tours and Travels.`;
+    service.summary || `${service.title || 'Travel Service'} by Kathgolapi Tours and Travels.`;
   return buildPageMetadata({
     title: service.title,
     description,
     path: `/services/${service.slug}`,
     image: service.coverImage?.url ? assetUrl(service.coverImage.url) : undefined,
   });
-}
-
-function TypeBadgeIcon({ type }: { type: ServiceType }) {
-  switch (type) {
-    case 'air-ticket':
-      return <Plane className="w-4 h-4" />;
-    case 'hajj':
-    case 'umrah':
-      return <Landmark className="w-4 h-4" />;
-    case 'student-visa':
-      return <GraduationCap className="w-4 h-4" />;
-    default:
-      return <Briefcase className="w-4 h-4" />;
-  }
 }
 
 export default async function ServiceDetailPage({
@@ -76,7 +59,7 @@ export default async function ServiceDetailPage({
     serverApiGet<ServiceItem>(`/api/public/services/${encodeURIComponent(slug)}`, 60),
   ]);
   if (!service) notFound();
-  if (service.type === 'student-visa') {
+  if (service.type === 'student-visa' || service.slug === 'student-visa') {
     redirect('/visa/student-visa-consultancy');
   }
 
@@ -93,7 +76,7 @@ export default async function ServiceDetailPage({
       ? Math.min(99, Math.round(parsedPassengers))
       : undefined;
 
-  const isAirTicket = service.type === 'air-ticket';
+  const isAirTicket = service.type === 'air-ticket' || service.slug === 'air-ticket';
   const popularRoutes = isAirTicket ? service.popularRoutes || [] : [];
   const airlines = isAirTicket ? service.airlines || [] : [];
 
@@ -103,10 +86,10 @@ export default async function ServiceDetailPage({
       {
         '@type': 'Service',
         name: service.title,
-        serviceType: SERVICE_TYPE_LABELS[service.type] || 'Travel Service',
+        serviceType: service.title || 'Travel Service',
         description:
           service.summary ||
-          `${SERVICE_TYPE_LABELS[service.type] || 'Service'} by Kathgolapi Tours and Travels.`,
+          `${service.title || 'Travel Service'} by Kathgolapi Tours and Travels.`,
         url: `${SITE_URL}/services/${service.slug}`,
         ...(service.coverImage?.url ? { image: [assetUrl(service.coverImage.url)] } : {}),
         provider: { '@id': `${SITE_URL}/#organization` },
@@ -148,11 +131,6 @@ export default async function ServiceDetailPage({
               )}
 
               <div className="p-6 md:p-8">
-                <span className="inline-flex items-center gap-1.5 bg-[#E8F1FB] text-[#12306B] text-xs font-semibold px-3 py-1.5 rounded-[8px] mb-3">
-                  <TypeBadgeIcon type={service.type} />
-                  {getServiceTypeLabel(lang, service.type)}
-                </span>
-
                 <h1 className="font-display text-2xl md:text-3xl font-bold text-[#12306B]">
                   {title}
                 </h1>

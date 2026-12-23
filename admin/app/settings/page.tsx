@@ -1,11 +1,24 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Loader2, Save } from 'lucide-react';
+import { ArrowDown, ArrowUp, Loader2, Plus, Save, Trash2 } from 'lucide-react';
 import { ImageUploader } from '@/components/admin/ImageUploader';
 import { useAdminAuth } from '@/context/AdminAuthContext';
 import { adminRequest, DEFAULT_OFFICE_ADDRESS, EMPTY_SETTINGS, normalizeImageAsset } from '@/lib/api';
-import type { SiteSettings } from '@/lib/types';
+import type { HeroSlide, SiteSettings } from '@/lib/types';
+
+function createEmptySlide(): HeroSlide {
+  return {
+    image: { url: '', publicId: '', thumbUrl: '', storage: '', path: '' },
+    title: '',
+    titleBn: '',
+    subtitle: '',
+    subtitleBn: '',
+    ctaLabel: '',
+    ctaLabelBn: '',
+    ctaHref: '',
+  };
+}
 
 export default function AdminSettingsPage() {
   const { requestWithReauth, pushToast } = useAdminAuth();
@@ -29,6 +42,18 @@ export default function AdminSettingsPage() {
             heroSubtitle: data.heroSubtitle || '',
             heroSubtitleBn: data.heroSubtitleBn || '',
             heroImage: normalizeImageAsset(data.heroImage),
+            heroSlides: Array.isArray(data.heroSlides)
+              ? data.heroSlides.map((s) => ({
+                  image: normalizeImageAsset(s?.image),
+                  title: s?.title || '',
+                  titleBn: s?.titleBn || '',
+                  subtitle: s?.subtitle || '',
+                  subtitleBn: s?.subtitleBn || '',
+                  ctaLabel: s?.ctaLabel || '',
+                  ctaLabelBn: s?.ctaLabelBn || '',
+                  ctaHref: s?.ctaHref || '',
+                }))
+              : [],
             contactEmail: data.contactEmail || '',
             contactPhone: data.contactPhone || '',
             contactPhone2: data.contactPhone2 || '',
@@ -73,6 +98,19 @@ export default function AdminSettingsPage() {
         heroSubtitle: form.heroSubtitle.trim(),
         heroSubtitleBn: (form.heroSubtitleBn || '').trim(),
         heroImage: normalizeImageAsset(form.heroImage),
+        heroSlides: (form.heroSlides || [])
+          .filter((s) => s.image?.url || s.title.trim() || (s.titleBn || '').trim())
+          .slice(0, 8)
+          .map((s) => ({
+            image: normalizeImageAsset(s.image),
+            title: s.title.trim(),
+            titleBn: (s.titleBn || '').trim(),
+            subtitle: s.subtitle.trim(),
+            subtitleBn: (s.subtitleBn || '').trim(),
+            ctaLabel: (s.ctaLabel || '').trim(),
+            ctaLabelBn: (s.ctaLabelBn || '').trim(),
+            ctaHref: (s.ctaHref || '').trim(),
+          })),
         contactEmail: form.contactEmail.trim(),
         contactPhone: form.contactPhone.trim(),
         contactPhone2: (form.contactPhone2 || '').trim(),
@@ -213,6 +251,246 @@ export default function AdminSettingsPage() {
             />
           </div>
         </div>
+      </div>
+
+      <div className="bg-white rounded-[16px] p-4 sm:p-6 shadow-[0_4px_20px_rgba(18,48,107,0.06)] space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 className="font-display text-base font-bold text-[#12306B]">
+              Hero Carousel Slides (Optional)
+            </h2>
+            <p className="text-xs text-[#64748B] mt-0.5">
+              Add up to 8 slides to turn the homepage hero into a rotating carousel with changing images and text. If empty, the single Hero Heading, Subtitle, and Image above are used.
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={(form.heroSlides || []).length >= 8}
+            onClick={() =>
+              setForm((p) => ({
+                ...p,
+                heroSlides: [...(p.heroSlides || []), createEmptySlide()],
+              }))
+            }
+            className="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-[#E8F1FB] hover:bg-[#d7e7f9] disabled:opacity-50 text-[#12306B] text-xs font-semibold rounded-[10px] shrink-0"
+          >
+            <Plus className="w-4 h-4" /> Add Slide
+          </button>
+        </div>
+
+        {(form.heroSlides || []).length === 0 ? (
+          <div className="rounded-[12px] border border-dashed border-slate-200 bg-[#F5F8FC] px-4 py-6 text-center text-xs text-[#64748B]">
+            No carousel slides yet. Click &ldquo;Add Slide&rdquo; to add multiple hero banners with their own text.
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {(form.heroSlides || []).map((slide, idx) => (
+              <div
+                key={idx}
+                className="rounded-[14px] border border-slate-200 bg-[#F5F8FC]/60 p-4 sm:p-5 space-y-4"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-[#12306B] uppercase tracking-wider">
+                    Slide {idx + 1}
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={idx === 0}
+                      onClick={() =>
+                        setForm((p) => {
+                          const next = [...(p.heroSlides || [])];
+                          [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
+                          return { ...p, heroSlides: next };
+                        })
+                      }
+                      aria-label={`Move slide ${idx + 1} up`}
+                      className="min-w-[34px] min-h-[34px] inline-flex items-center justify-center rounded-[8px] border border-slate-200 bg-white text-[#12306B] disabled:opacity-40"
+                    >
+                      <ArrowUp className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={idx === (form.heroSlides || []).length - 1}
+                      onClick={() =>
+                        setForm((p) => {
+                          const next = [...(p.heroSlides || [])];
+                          [next[idx], next[idx + 1]] = [next[idx + 1], next[idx]];
+                          return { ...p, heroSlides: next };
+                        })
+                      }
+                      aria-label={`Move slide ${idx + 1} down`}
+                      className="min-w-[34px] min-h-[34px] inline-flex items-center justify-center rounded-[8px] border border-slate-200 bg-white text-[#12306B] disabled:opacity-40"
+                    >
+                      <ArrowDown className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setForm((p) => ({
+                          ...p,
+                          heroSlides: (p.heroSlides || []).filter((_, i) => i !== idx),
+                        }))
+                      }
+                      aria-label={`Remove slide ${idx + 1}`}
+                      className="min-w-[34px] min-h-[34px] inline-flex items-center justify-center rounded-[8px] border border-red-200 bg-white text-[#DC2626] hover:bg-red-50"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+
+                <ImageUploader
+                  label={`Slide ${idx + 1} Image`}
+                  folder="branding"
+                  value={normalizeImageAsset(slide.image)}
+                  helperText="Wide landscape photo (recommended 1920×800 px or 16:9). JPG, PNG, or WebP up to 5 MB."
+                  onChange={(image) =>
+                    setForm((p) => ({
+                      ...p,
+                      heroSlides: (p.heroSlides || []).map((s, i) =>
+                        i === idx ? { ...s, image } : s
+                      ),
+                    }))
+                  }
+                />
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-[#12306B] mb-1.5">
+                      Heading
+                    </label>
+                    <input
+                      maxLength={140}
+                      value={slide.title}
+                      onChange={(e) =>
+                        setForm((p) => ({
+                          ...p,
+                          heroSlides: (p.heroSlides || []).map((s, i) =>
+                            i === idx ? { ...s, title: e.target.value } : s
+                          ),
+                        }))
+                      }
+                      placeholder="e.g., Explore the World With Us"
+                      className={inputClass}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#12306B] mb-1.5">
+                      Heading (বাংলা)
+                    </label>
+                    <input
+                      maxLength={140}
+                      value={slide.titleBn || ''}
+                      onChange={(e) =>
+                        setForm((p) => ({
+                          ...p,
+                          heroSlides: (p.heroSlides || []).map((s, i) =>
+                            i === idx ? { ...s, titleBn: e.target.value } : s
+                          ),
+                        }))
+                      }
+                      className={inputClass}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#12306B] mb-1.5">
+                      Subtitle
+                    </label>
+                    <input
+                      maxLength={360}
+                      value={slide.subtitle}
+                      onChange={(e) =>
+                        setForm((p) => ({
+                          ...p,
+                          heroSlides: (p.heroSlides || []).map((s, i) =>
+                            i === idx ? { ...s, subtitle: e.target.value } : s
+                          ),
+                        }))
+                      }
+                      placeholder="Short supporting line for this slide"
+                      className={inputClass}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#12306B] mb-1.5">
+                      Subtitle (বাংলা)
+                    </label>
+                    <input
+                      maxLength={360}
+                      value={slide.subtitleBn || ''}
+                      onChange={(e) =>
+                        setForm((p) => ({
+                          ...p,
+                          heroSlides: (p.heroSlides || []).map((s, i) =>
+                            i === idx ? { ...s, subtitleBn: e.target.value } : s
+                          ),
+                        }))
+                      }
+                      className={inputClass}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#12306B] mb-1.5">
+                      Button Label (optional)
+                    </label>
+                    <input
+                      maxLength={60}
+                      value={slide.ctaLabel || ''}
+                      onChange={(e) =>
+                        setForm((p) => ({
+                          ...p,
+                          heroSlides: (p.heroSlides || []).map((s, i) =>
+                            i === idx ? { ...s, ctaLabel: e.target.value } : s
+                          ),
+                        }))
+                      }
+                      placeholder="e.g., View Packages"
+                      className={inputClass}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#12306B] mb-1.5">
+                      Button Label (বাংলা — optional)
+                    </label>
+                    <input
+                      maxLength={60}
+                      value={slide.ctaLabelBn || ''}
+                      onChange={(e) =>
+                        setForm((p) => ({
+                          ...p,
+                          heroSlides: (p.heroSlides || []).map((s, i) =>
+                            i === idx ? { ...s, ctaLabelBn: e.target.value } : s
+                          ),
+                        }))
+                      }
+                      className={inputClass}
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-[#12306B] mb-1.5">
+                      Button Link (optional)
+                    </label>
+                    <input
+                      maxLength={240}
+                      value={slide.ctaHref || ''}
+                      onChange={(e) =>
+                        setForm((p) => ({
+                          ...p,
+                          heroSlides: (p.heroSlides || []).map((s, i) =>
+                            i === idx ? { ...s, ctaHref: e.target.value } : s
+                          ),
+                        }))
+                      }
+                      placeholder="e.g., /packages or /air-ticket or https://..."
+                      className={inputClass}
+                    />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="bg-white rounded-[16px] p-4 sm:p-6 shadow-[0_4px_20px_rgba(18,48,107,0.06)] space-y-5">

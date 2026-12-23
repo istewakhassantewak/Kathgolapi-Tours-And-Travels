@@ -14,7 +14,7 @@ export const revalidate = 60;
 export const metadata: Metadata = buildPageMetadata({
   title: 'Plan My Trip',
   description:
-    'Send an enquiry for tour packages, air tickets, Hajj, Umrah, or visa consultancy from Kathgolapi Tours and Travels in Dhaka.',
+    'Send an enquiry for tour packages, air tickets, Umrah, or visa consultancy from Kathgolapi Tours and Travels in Dhaka.',
   path: '/plan-trip',
 });
 

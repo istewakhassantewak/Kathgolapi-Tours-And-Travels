@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Clock, FileCheck2, Info, Search } from 'lucide-react';
+import { ArrowRight, Clock, FileCheck2, Search } from 'lucide-react';
 import { EmptyState, SafeNextImage } from '@/components/ui';
 import { useLanguage } from '@/context/LanguageContext';
+import { ISO_COUNTRIES } from '@/lib/countries';
 import { getVisaTypeLabel, pickLang } from '@/lib/i18n';
 import type { VisaService } from '@/lib/types';
 
@@ -20,10 +21,25 @@ export function VisaClient({
   const [typeFilter, setTypeFilter] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
 
+  const countryOptions = useMemo(() => {
+    const seen = new Map<string, string>();
+    for (const c of ISO_COUNTRIES) {
+      seen.set(c.name.toLowerCase(), c.name);
+    }
+    for (const c of countries) {
+      const trimmed = c.trim();
+      if (!trimmed || trimmed.toLowerCase() === 'any') continue;
+      if (!seen.has(trimmed.toLowerCase())) {
+        seen.set(trimmed.toLowerCase(), trimmed);
+      }
+    }
+    return Array.from(seen.values()).sort((a, b) => a.localeCompare(b));
+  }, [countries]);
+
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return items.filter((item) => {
-      if (countryFilter && item.country !== countryFilter) return false;
+      if (countryFilter && item.country.toLowerCase() !== countryFilter.toLowerCase()) return false;
       if (typeFilter && item.visaType !== typeFilter) return false;
       if (q) {
         const hay = `${item.country} ${item.countryBn || ''} ${item.visaType} ${item.summary} ${item.summaryBn || ''}`.toLowerCase();
@@ -69,7 +85,8 @@ export function VisaClient({
             className="w-full min-w-0 min-h-[44px] px-3 py-2 text-base sm:text-sm border border-slate-200 rounded-[10px] bg-white"
           >
             <option value="">{dict.visa.allCountries}</option>
-            {countries.map((c) => (
+            <option value="Any">{lang === 'bn' ? 'যেকোনো' : 'Any'}</option>
+            {countryOptions.map((c) => (
               <option key={c} value={c}>
                 {c}
               </option>
@@ -105,11 +122,6 @@ export function VisaClient({
             {dict.common.reset}
           </button>
         </div>
-      </div>
-
-      <div className="flex items-start gap-2.5 bg-[#E8F1FB] border border-[#2B6CB0]/20 text-[#12306B] rounded-[12px] p-4 text-xs sm:text-sm">
-        <Info className="w-4 h-4 text-[#2B6CB0] mt-0.5 shrink-0" />
-        <p>{dict.visa.disclaimer}</p>
       </div>
 
       {filtered.length === 0 ? (

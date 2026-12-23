@@ -316,6 +316,9 @@ function registerCrudRoutes(pathName, Model, schema, searchField, labelFn, sanit
 
       const oldAssets = collectAssets(pathName, existing);
       const data = sanitizeFn ? sanitizeFn(parsed.data) : parsed.data;
+      if (pathName === 'services' && body.type === undefined && existing.type) {
+        data.type = existing.type;
+      }
       Object.assign(existing, data);
       await existing.save();
 
@@ -439,8 +442,11 @@ function buildLeadFilter(query) {
   if (['new', 'contacted', 'closed'].includes(String(query.status))) {
     filter.status = String(query.status);
   }
-  if (ALLOWED_SERVICE_TYPES.includes(String(query.serviceType))) {
-    filter.serviceType = String(query.serviceType);
+  const requestedSvcType = String(query.serviceType || '');
+  if (requestedSvcType === 'umrah' || requestedSvcType === 'hajj') {
+    filter.serviceType = { $in: ['umrah', 'hajj'] };
+  } else if (ALLOWED_SERVICE_TYPES.includes(requestedSvcType)) {
+    filter.serviceType = requestedSvcType;
   }
   if (typeof query.q === 'string' && query.q.trim()) {
     const rx = new RegExp(escapeRegex(query.q.trim().slice(0, 80)), 'i');
@@ -815,6 +821,7 @@ router.get('/settings', async (_req, res, next) => {
         heroSubtitle: '',
         heroSubtitleBn: '',
         heroImage: { url: '', publicId: '' },
+        heroSlides: [],
         contactEmail: '',
         contactPhone: '',
         contactPhone2: '',
@@ -833,6 +840,8 @@ router.get('/settings', async (_req, res, next) => {
         termsText: '',
         termsTextBn: '',
       };
+    } else if (!Array.isArray(doc.heroSlides)) {
+      doc = { ...doc, heroSlides: [] };
     }
     res.json(doc);
   } catch (err) {
@@ -853,6 +862,11 @@ router.put('/settings', requireRecentReauth, async (req, res, next) => {
     const existing = await SiteSettings.findOne({ key: 'main' });
     const oldLogo = existing?.logo ? existing.logo.toObject?.() || existing.logo : null;
     const oldHero = existing?.heroImage ? existing.heroImage.toObject?.() || existing.heroImage : null;
+    const oldSlideImages = Array.isArray(existing?.heroSlides)
+      ? existing.heroSlides
+          .map((s) => (s?.image ? s.image.toObject?.() || s.image : null))
+          .filter(Boolean)
+      : [];
 
     const clean = {
       ...parsed.data,
@@ -868,13 +882,24 @@ router.put('/settings', requireRecentReauth, async (req, res, next) => {
       { returnDocument: 'after', upsert: true }
     );
 
+    const newKeys = new Set([
+      assetKey(updated.logo),
+      assetKey(updated.heroImage),
+      ...(Array.isArray(updated.heroSlides)
+        ? updated.heroSlides.map((s) => assetKey(s?.image))
+        : []),
+    ].filter(Boolean));
+
     const oldLogoKey = assetKey(oldLogo);
-    const newLogoKey = assetKey(updated.logo);
-    if (oldLogoKey && oldLogoKey !== newLogoKey) await deleteStoredImage(oldLogo);
+    if (oldLogoKey && !newKeys.has(oldLogoKey)) await deleteStoredImage(oldLogo);
 
     const oldHeroKey = assetKey(oldHero);
-    const newHeroKey = assetKey(updated.heroImage);
-    if (oldHeroKey && oldHeroKey !== newHeroKey) await deleteStoredImage(oldHero);
+    if (oldHeroKey && !newKeys.has(oldHeroKey)) await deleteStoredImage(oldHero);
+
+    for (const slideImg of oldSlideImages) {
+      const k = assetKey(slideImg);
+      if (k && !newKeys.has(k)) await deleteStoredImage(slideImg);
+    }
 
     await writeAuditLog(req, 'update', 'settings', 'main', 'Updated site settings');
     res.json(updated);

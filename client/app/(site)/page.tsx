@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { HomeClient } from '@/components/HomeClient';
 import { buildPageMetadata, safeJsonLd } from '@/lib/seo';
 import { serverApiGet, serverMetadataGet } from '@/lib/server-api';
-import type { HomePayload, SiteSettings } from '@/lib/types';
+import type { Airline, HomePayload, SiteSettings } from '@/lib/types';
 
 export const revalidate = 60;
 
@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const heroTitle = settings?.heroTitle || 'Your Journey, Our Priority';
   const description =
     settings?.aboutText?.trim().slice(0, 160) ||
-    'Kathgolapi Tours and Travels in Bashundhara R/A, Dhaka offers domestic and international air tickets, student visa consultancy, tour packages, and Hajj & Umrah packages.';
+    'Kathgolapi Tours and Travels in Bashundhara R/A, Dhaka offers domestic and international air tickets, student visa consultancy, tour packages, and Umrah packages.';
 
   return buildPageMetadata({
     title: `${brand} – ${heroTitle}`,
@@ -23,10 +23,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const data = await serverApiGet<HomePayload>('/api/public/home', 60);
+  const [data, airlinesRes] = await Promise.all([
+    serverApiGet<HomePayload>('/api/public/home', 60),
+    serverApiGet<{ items: Airline[] }>('/api/public/airlines', 60),
+  ]);
   if (!data) {
     throw new Error('Home content could not be loaded.');
   }
+  const airlines = airlinesRes?.items || [];
 
   const faqEntries = (data.faqs || []).filter((f) => f.question?.trim() && f.answer?.trim());
   const faqJsonLd =
@@ -53,7 +57,7 @@ export default async function HomePage() {
           dangerouslySetInnerHTML={{ __html: safeJsonLd(faqJsonLd) }}
         />
       )}
-      <HomeClient data={data} />
+      <HomeClient data={data} airlines={airlines} />
     </>
   );
 }

@@ -7,7 +7,7 @@ import { buildPageMetadata } from '@/lib/seo';
 export const metadata: Metadata = buildPageMetadata({
   title: 'Tour Packages',
   description:
-    'Browse domestic and international tour packages including Maldives, Sri Lanka, Hajj, and Umrah trips from Kathgolapi Tours and Travels.',
+    'Browse domestic and international tour packages including Maldives, Sri Lanka, and Umrah trips from Kathgolapi Tours and Travels.',
   path: '/packages',
 });
 

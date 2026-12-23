@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og';
 
 export const runtime = 'edge';
-export const alt = 'Kathgolapi Tours and Travels – Tours, Air Tickets, Hajj & Umrah';
+export const alt = 'Kathgolapi Tours and Travels – Tours, Air Tickets & Umrah';
 export const size = {
   width: 1200,
   height: 630,
@@ -78,7 +78,7 @@ export default function OpenGraphImage() {
               color: '#E2E8F0',
             }}
           >
-            Air Tickets · Tour Packages · Hajj & Umrah · Visa Consultancy
+            Air Tickets · Tour Packages · Umrah · Visa Consultancy
           </div>
         </div>
 

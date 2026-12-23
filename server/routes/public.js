@@ -51,6 +51,7 @@ async function getSettingsDoc() {
       contactPhone2: existing.contactPhone2 || '',
       whatsappNumber2: existing.whatsappNumber2 || '',
       tiktokUrl: existing.tiktokUrl || '',
+      heroSlides: Array.isArray(existing.heroSlides) ? existing.heroSlides : [],
     };
   }
   return {
@@ -62,6 +63,7 @@ async function getSettingsDoc() {
     heroSubtitle: '',
     heroSubtitleBn: '',
     heroImage: { url: '', publicId: '' },
+    heroSlides: [],
     contactEmail: '',
     contactPhone: '',
     contactPhone2: '',
@@ -245,8 +247,11 @@ router.get('/public/packages', async (req, res, next) => {
     if (req.query.scope === 'domestic' || req.query.scope === 'international') {
       filter.scope = req.query.scope;
     }
-    if (['tour', 'hajj', 'umrah'].includes(String(req.query.packageType))) {
-      filter.packageType = String(req.query.packageType);
+    const requestedPkgType = String(req.query.packageType || '');
+    if (requestedPkgType === 'umrah' || requestedPkgType === 'hajj') {
+      filter.packageType = { $in: ['umrah', 'hajj'] };
+    } else if (requestedPkgType === 'tour') {
+      filter.packageType = 'tour';
     }
     if (typeof req.query.category === 'string' && req.query.category.trim()) {
       filter.categorySlug = req.query.category.trim().toLowerCase();
@@ -437,7 +442,7 @@ router.get('/public/services/:slug', async (req, res, next) => {
   try {
     const item = await Service.findOne({ slug: req.params.slug.toLowerCase(), published: true }).lean();
     if (!item) return res.status(404).json({ error: 'Service not found.' });
-    if (item.type === 'air-ticket') {
+    if (item.type === 'air-ticket' || item.slug === 'air-ticket') {
       const [popularRoutes, airlines] = await Promise.all([
         PopularRoute.find({ published: true }).sort({ sortOrder: 1, createdAt: -1 }).limit(40).lean(),
         Airline.find({ published: true }).sort({ sortOrder: 1, name: 1 }).limit(40).lean(),

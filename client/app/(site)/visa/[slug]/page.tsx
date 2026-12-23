@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, Clock, FileCheck2, FileText, Info } from 'lucide-react';
+import { ArrowLeft, Clock, FileCheck2, FileText } from 'lucide-react';
 import { EnquiryForm } from '@/components/EnquiryForm';
 import { SafeNextImage } from '@/components/ui';
 import { assetUrl, SITE_URL, VISA_TYPE_LABELS } from '@/lib/api';
@@ -135,11 +135,6 @@ export default async function VisaDetailPage({
                     {summary}
                   </p>
                 )}
-
-                <div className="flex items-start gap-2.5 bg-[#E8F1FB] border border-[#2B6CB0]/20 text-[#12306B] rounded-[12px] p-4 text-xs sm:text-sm">
-                  <Info className="w-4 h-4 text-[#2B6CB0] mt-0.5 shrink-0" />
-                  <p>{dict.home.visaDisclaimer}</p>
-                </div>
               </div>
             </div>
 

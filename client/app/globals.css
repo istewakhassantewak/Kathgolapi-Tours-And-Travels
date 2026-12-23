@@ -102,6 +102,9 @@
   margin-top: 1.5rem;
   margin-bottom: 0.75rem;
   background-image: linear-gradient(180deg, #0b2459 0%, #17469a 55%, #2563eb 100%);
+  background-size: 100% 1.3em;
+  background-size: 100% 1lh;
+  background-repeat: repeat-y;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -113,6 +116,9 @@
   margin-top: 1.25rem;
   margin-bottom: 0.5rem;
   background-image: linear-gradient(180deg, #0b2459 0%, #17469a 55%, #2563eb 100%);
+  background-size: 100% 1.35em;
+  background-size: 100% 1lh;
+  background-repeat: repeat-y;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -168,6 +174,9 @@
     #143d85 48%,
     #2563eb 100%
   );
+  background-size: 100% 1.25em;
+  background-size: 100% 1lh;
+  background-repeat: repeat-y;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -179,6 +188,9 @@
     #12306b 0%,
     #1d4ed8 100%
   );
+  background-size: 100% 1.25em;
+  background-size: 100% 1lh;
+  background-repeat: repeat-y;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -191,6 +203,9 @@
     #16428e 52%,
     #2563eb 100%
   );
+  background-size: 100% 1.25em;
+  background-size: 100% 1lh;
+  background-repeat: repeat-y;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -214,6 +229,9 @@ main :is(h1, h2, h3, h4)[class*="text-[#0C2250]"]:not([class*="text-white"]) {
     #16428e 55%,
     #2563eb 100%
   );
+  background-size: 100% 1.35em;
+  background-size: 100% 1lh;
+  background-repeat: repeat-y;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;

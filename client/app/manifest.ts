@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: 'Kathgolapi Tours and Travels',
     short_name: 'Kathgolapi',
     description:
-      'Domestic and international air tickets, tour packages, Hajj & Umrah packages, and student visa consultancy in Dhaka.',
+      'Domestic and international air tickets, tour packages, Umrah packages, and student visa consultancy in Dhaka.',
     start_url: '/',
     display: 'standalone',
     background_color: '#ffffff',

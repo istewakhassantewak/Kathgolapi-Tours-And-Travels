@@ -178,7 +178,7 @@ export default function AdminPackagesPage() {
       route: pkg.route || '',
       routeBn: pkg.routeBn || '',
       scope: pkg.scope === 'domestic' || pkg.scope === 'international' ? pkg.scope : '',
-      packageType: pkg.packageType || 'tour',
+      packageType: pkg.packageType === 'hajj' ? 'umrah' : (pkg.packageType || 'tour'),
       destinationSlug: pkg.destinationSlug || '',
       destinationName: pkg.destinationName || '',
       destinationNameBn: pkg.destinationNameBn || '',
@@ -677,7 +677,6 @@ export default function AdminPackagesPage() {
                     className={inputClass}
                   >
                     <option value="tour">Tour Package</option>
-                    <option value="hajj">Hajj Package</option>
                     <option value="umrah">Umrah Package</option>
                   </select>
                 </div>

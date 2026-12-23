@@ -43,11 +43,11 @@ export const metadata: Metadata = {
   },
   applicationName: 'Kathgolapi Tours and Travels',
   title: {
-    default: 'Kathgolapi Tours and Travels – Tours, Air Tickets, Hajj & Umrah',
+    default: 'Kathgolapi Tours and Travels – Tours, Air Tickets & Umrah',
     template: '%s | Kathgolapi Tours and Travels',
   },
   description:
-    'Kathgolapi Tours and Travels in Bashundhara R/A, Dhaka offers domestic and international air tickets, tour packages, Hajj & Umrah, and student visa consultancy.',
+    'Kathgolapi Tours and Travels in Bashundhara R/A, Dhaka offers domestic and international air tickets, tour packages, Umrah, and student visa consultancy.',
   keywords: [
     'Kathgolapi Tours and Travels',
     'kathgolapitoursandtravels',
@@ -61,7 +61,6 @@ export const metadata: Metadata = {
     'air ticket booking Dhaka',
     'domestic and international air tickets Bangladesh',
     'Umrah package from Bangladesh',
-    'Hajj package Bangladesh',
     'student visa consultancy Dhaka',
     'visa processing Bangladesh',
     'Maldives Sri Lanka tour package',
@@ -105,16 +104,16 @@ export const metadata: Metadata = {
     locale: 'en_US',
     alternateLocale: ['bn_BD'],
     siteName: 'Kathgolapi Tours and Travels',
-    title: 'Kathgolapi Tours and Travels – Tours, Air Tickets, Hajj & Umrah',
+    title: 'Kathgolapi Tours and Travels – Tours, Air Tickets & Umrah',
     description:
-      'Book domestic and international air tickets, tour packages, Hajj & Umrah packages, and student visa consultancy with Kathgolapi Tours and Travels in Dhaka.',
+      'Book domestic and international air tickets, tour packages, Umrah packages, and student visa consultancy with Kathgolapi Tours and Travels in Dhaka.',
     url: SITE_URL,
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Kathgolapi Tours and Travels – Tours, Air Tickets, Hajj & Umrah',
+    title: 'Kathgolapi Tours and Travels – Tours, Air Tickets & Umrah',
     description:
-      'Air tickets, tour packages, Hajj & Umrah, and student visa consultancy from Kathgolapi Tours and Travels in Bashundhara R/A, Dhaka.',
+      'Air tickets, tour packages, Umrah, and student visa consultancy from Kathgolapi Tours and Travels in Bashundhara R/A, Dhaka.',
   },
 };
 

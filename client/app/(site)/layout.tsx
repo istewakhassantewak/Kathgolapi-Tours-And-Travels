@@ -67,7 +67,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         image: imageUrl,
         description:
           settings.aboutText ||
-          'Kathgolapi Tours and Travels offers domestic and international air ticketing, student visa consultancy, tour packages, and Hajj and Umrah packages from Bashundhara R/A, Dhaka.',
+          'Kathgolapi Tours and Travels offers domestic and international air ticketing, student visa consultancy, tour packages, and Umrah packages from Bashundhara R/A, Dhaka.',
         email,
         ...(phones.length > 0 ? { telephone: phones[0] } : {}),
         ...(phones.length > 0
@@ -116,7 +116,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
               '@type': 'Offer',
               itemOffered: {
                 '@type': 'Service',
-                name: 'Hajj & Umrah Packages',
+                name: 'Umrah Packages',
               },
             },
             {

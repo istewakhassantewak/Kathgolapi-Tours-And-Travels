@@ -1,35 +1,21 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight, Briefcase, GraduationCap, Landmark, Plane } from 'lucide-react';
+import { ArrowRight, Briefcase } from 'lucide-react';
 import { EmptyState, SafeNextImage, SectionTitle } from '@/components/ui';
-import { getDictionary, getServiceTypeLabel, pickLang } from '@/lib/i18n';
+import { getDictionary, pickLang } from '@/lib/i18n';
 import { getServerLang } from '@/lib/i18n/server';
 import { buildPageMetadata } from '@/lib/seo';
 import { serverApiGet } from '@/lib/server-api';
-import type { ServiceItem, ServiceType } from '@/lib/types';
+import type { ServiceItem } from '@/lib/types';
 
 export const revalidate = 60;
 
 export const metadata: Metadata = buildPageMetadata({
   title: 'Services',
   description:
-    'Domestic and international air tickets, Hajj and Umrah packages, tour packages, and travel support from Kathgolapi Tours and Travels in Dhaka.',
+    'Domestic and international air tickets, Umrah packages, tour packages, and travel support from Kathgolapi Tours and Travels in Dhaka.',
   path: '/services',
 });
-
-function ServiceTypeIcon({ type }: { type: ServiceType }) {
-  switch (type) {
-    case 'air-ticket':
-      return <Plane className="w-4 h-4" />;
-    case 'hajj':
-    case 'umrah':
-      return <Landmark className="w-4 h-4" />;
-    case 'student-visa':
-      return <GraduationCap className="w-4 h-4" />;
-    default:
-      return <Briefcase className="w-4 h-4" />;
-  }
-}
 
 export default async function ServicesPage() {
   const [lang, res] = await Promise.all([
@@ -84,13 +70,9 @@ export default async function ServicesPage() {
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-[#2B6CB0]">
-                        <ServiceTypeIcon type={service.type} />
+                        <Briefcase className="w-8 h-8" />
                       </div>
                     )}
-                    <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 bg-[#12306B] text-white text-xs font-semibold px-3 py-1.5 rounded-[8px] shadow-sm">
-                      <ServiceTypeIcon type={service.type} />
-                      {getServiceTypeLabel(lang, service.type)}
-                    </span>
                   </div>
 
                   <div className="p-5 flex flex-col flex-1">

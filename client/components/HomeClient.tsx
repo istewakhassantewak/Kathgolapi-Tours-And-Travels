@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -9,6 +9,8 @@ import {
   Building2,
   Calendar,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   Headphones,
   MapPin,
@@ -17,18 +19,21 @@ import {
   ShieldCheck,
   Users,
 } from 'lucide-react';
+import { AirlinesGrid } from '@/components/AirlinesGrid';
 import { PackageCard } from '@/components/PackageCard';
 import { AnimatedNumber, EmptyState, SafeNextImage, SectionTitle } from '@/components/ui';
 import { useLanguage } from '@/context/LanguageContext';
+import { isSafeUrl } from '@/lib/api';
 import {
   getMonthLabel,
-  getServiceTypeLabel,
   getVisaTypeLabel,
   pickLang,
 } from '@/lib/i18n';
-import type { HomePayload, TravelScope } from '@/lib/types';
+import type { Airline, HeroSlide, HomePayload, TravelScope } from '@/lib/types';
 
-export function HomeClient({ data }: { data: HomePayload }) {
+type ScopeTab = 'all' | TravelScope;
+
+export function HomeClient({ data, airlines = [] }: { data: HomePayload; airlines?: Airline[] }) {
   const router = useRouter();
   const { lang, dict } = useLanguage();
   const [heroTab, setHeroTab] = useState<'packages' | 'air-ticket' | 'hotel'>('packages');
@@ -42,10 +47,127 @@ export function HomeClient({ data }: { data: HomePayload }) {
   const [hotelCheckIn, setHotelCheckIn] = useState('');
   const [hotelCheckOut, setHotelCheckOut] = useState('');
   const [hotelRooms, setHotelRooms] = useState(1);
-  const [pkgTab, setPkgTab] = useState<TravelScope>('domestic');
-  const [destTab, setDestTab] = useState<TravelScope>('domestic');
-  const [activeMonth, setActiveMonth] = useState(data.monthlyGuides[0]?.month || '');
+  const [pkgTab, setPkgTab] = useState<ScopeTab>('all');
+  const [destTab, setDestTab] = useState<ScopeTab>('all');
+  const [activeMonthIdx, setActiveMonthIdx] = useState(0);
+  const [monthPaused, setMonthPaused] = useState(false);
+  const [heroIdx, setHeroIdx] = useState(0);
+  const [heroPaused, setHeroPaused] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [openFaqId, setOpenFaqId] = useState(data.faqs[0]?._id || '');
+
+  const monthStripRef = useRef<HTMLDivElement>(null);
+  const monthBtnRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const heroTouchStartX = useRef<number | null>(null);
+  const monthTouchStartX = useRef<number | null>(null);
+
+  const brandName =
+    pickLang(lang, data.settings.brandName, data.settings.brandNameBn) ||
+    'Kathgolapi Tours and Travels';
+
+  const heroSlides = useMemo<HeroSlide[]>(() => {
+    const configured = (data.settings.heroSlides || []).filter(
+      (s) => Boolean(s?.image?.url?.trim() || s?.title?.trim() || s?.titleBn?.trim())
+    );
+    if (configured.length > 0) return configured;
+    return [
+      {
+        image: data.settings.heroImage || { url: '', publicId: '' },
+        title: data.settings.heroTitle || '',
+        titleBn: data.settings.heroTitleBn || '',
+        subtitle: data.settings.heroSubtitle || '',
+        subtitleBn: data.settings.heroSubtitleBn || '',
+        ctaLabel: '',
+        ctaLabelBn: '',
+        ctaHref: '',
+      },
+    ];
+  }, [data.settings]);
+
+  const monthCount = data.monthlyGuides.length;
+  const safeHeroIdx = heroSlides.length > 0 ? heroIdx % heroSlides.length : 0;
+  const safeMonthIdx = monthCount > 0 ? activeMonthIdx % monthCount : 0;
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setPrefersReducedMotion(mq.matches);
+    const onChange = (event: MediaQueryListEvent) => setPrefersReducedMotion(event.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    if (heroSlides.length <= 1 || heroPaused || prefersReducedMotion) return;
+    const timer = window.setInterval(() => {
+      setHeroIdx((prev) => (prev + 1) % heroSlides.length);
+    }, 5500);
+    return () => window.clearInterval(timer);
+  }, [heroSlides.length, heroPaused, prefersReducedMotion]);
+
+  useEffect(() => {
+    if (monthCount <= 1 || monthPaused || prefersReducedMotion) return;
+    const timer = window.setInterval(() => {
+      setActiveMonthIdx((prev) => (prev + 1) % monthCount);
+    }, 5500);
+    return () => window.clearInterval(timer);
+  }, [monthCount, monthPaused, prefersReducedMotion]);
+
+  useEffect(() => {
+    const strip = monthStripRef.current;
+    const btn = monthBtnRefs.current[safeMonthIdx];
+    if (!strip || !btn) return;
+    const targetLeft = btn.offsetLeft - strip.clientWidth / 2 + btn.offsetWidth / 2;
+    strip.scrollTo({
+      left: Math.max(0, targetLeft),
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+    });
+  }, [safeMonthIdx, prefersReducedMotion]);
+
+  const goHero = useCallback(
+    (delta: number) => {
+      if (heroSlides.length <= 1) return;
+      setHeroIdx((prev) => (prev + delta + heroSlides.length) % heroSlides.length);
+    },
+    [heroSlides.length]
+  );
+
+  const goMonth = useCallback(
+    (delta: number) => {
+      if (monthCount <= 1) return;
+      setMonthPaused(true);
+      setActiveMonthIdx((prev) => (prev + delta + monthCount) % monthCount);
+    },
+    [monthCount]
+  );
+
+  const handleHeroTouchStart = (e: React.TouchEvent) => {
+    heroTouchStartX.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const handleHeroTouchEnd = (e: React.TouchEvent) => {
+    if (heroTouchStartX.current === null || heroSlides.length <= 1) return;
+    const endX = e.changedTouches[0]?.clientX ?? heroTouchStartX.current;
+    const diff = endX - heroTouchStartX.current;
+    heroTouchStartX.current = null;
+    if (Math.abs(diff) >= 45) {
+      goHero(diff < 0 ? 1 : -1);
+    }
+  };
+
+  const handleMonthTouchStart = (e: React.TouchEvent) => {
+    monthTouchStartX.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const handleMonthTouchEnd = (e: React.TouchEvent) => {
+    if (monthTouchStartX.current === null || monthCount <= 1) return;
+    const endX = e.changedTouches[0]?.clientX ?? monthTouchStartX.current;
+    const diff = endX - monthTouchStartX.current;
+    monthTouchStartX.current = null;
+    if (Math.abs(diff) >= 45) {
+      goMonth(diff < 0 ? 1 : -1);
+    }
+  };
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -77,15 +199,46 @@ export function HomeClient({ data }: { data: HomePayload }) {
     router.push(`/hotel-booking${qs ? `?${qs}` : ''}`);
   };
 
-  const tabPackages =
-    pkgTab === 'domestic' ? data.domesticPackages : data.internationalPackages;
-  const tabDestinations =
-    destTab === 'domestic' ? data.domesticDestinations : data.internationalDestinations;
-  const selectedGuide = data.monthlyGuides.find((g) => g.month === activeMonth);
+  const allPackages = useMemo(() => {
+    const seen = new Set<string>();
+    return [...data.domesticPackages, ...data.internationalPackages].filter((pkg) => {
+      if (seen.has(pkg._id)) return false;
+      seen.add(pkg._id);
+      return true;
+    });
+  }, [data.domesticPackages, data.internationalPackages]);
 
-  const brandName = pickLang(lang, data.settings.brandName, data.settings.brandNameBn) || 'Kathgolapi Tours and Travels';
-  const heroTitle = pickLang(lang, data.settings.heroTitle, data.settings.heroTitleBn) || dict.home.heroDefaultTitle;
-  const heroSubtitle = pickLang(lang, data.settings.heroSubtitle, data.settings.heroSubtitleBn);
+  const allDestinations = useMemo(() => {
+    const seen = new Set<string>();
+    return [...data.domesticDestinations, ...data.internationalDestinations].filter((dest) => {
+      if (seen.has(dest._id)) return false;
+      seen.add(dest._id);
+      return true;
+    });
+  }, [data.domesticDestinations, data.internationalDestinations]);
+
+  const tabPackages =
+    pkgTab === 'all'
+      ? allPackages
+      : pkgTab === 'domestic'
+        ? data.domesticPackages
+        : data.internationalPackages;
+
+  const tabDestinations =
+    destTab === 'all'
+      ? allDestinations
+      : destTab === 'domestic'
+        ? data.domesticDestinations
+        : data.internationalDestinations;
+
+  const selectedGuide = data.monthlyGuides[safeMonthIdx] || null;
+  const activeHero = heroSlides[safeHeroIdx] || heroSlides[0];
+  const heroTitle =
+    pickLang(lang, activeHero?.title, activeHero?.titleBn) || dict.home.heroDefaultTitle;
+  const heroSubtitle = pickLang(lang, activeHero?.subtitle, activeHero?.subtitleBn);
+  const heroCtaLabel = pickLang(lang, activeHero?.ctaLabel, activeHero?.ctaLabelBn);
+  const heroCtaHref = (activeHero?.ctaHref || '').trim();
+  const hasHeroCta = Boolean(heroCtaLabel && heroCtaHref && isSafeUrl(heroCtaHref));
 
   const trustItems = [
     { icon: ShieldCheck, title: dict.home.trust.trustedTitle, desc: dict.home.trust.trustedDesc },
@@ -98,22 +251,42 @@ export function HomeClient({ data }: { data: HomePayload }) {
     <>
       {/* Hero */}
       <section className="relative bg-white">
-        <div className="relative min-h-[300px] sm:min-h-[380px] md:aspect-[16/9] md:min-h-0 md:max-h-[460px] lg:max-h-[580px] xl:max-h-[640px] w-full overflow-hidden flex items-center bg-[#0C2250]">
-          {data.settings.heroImage?.url ? (
-            <div className="absolute inset-0 w-full h-full overflow-hidden" aria-hidden="true">
-              <SafeNextImage
-                src={data.settings.heroImage.url}
-                alt={heroTitle || brandName}
-                className="w-full h-full"
-                imgClassName="object-cover object-center"
-                sizes="100vw"
-                priority
-                disableZoom
-              />
-            </div>
-          ) : (
-            <div className="absolute inset-0 w-full h-full bg-gradient-to-br from-[#0C2250] via-[#12306B] to-[#2B6CB0]" />
-          )}
+        <div
+          className="relative min-h-[320px] sm:min-h-[400px] md:aspect-[16/9] md:min-h-0 md:max-h-[480px] lg:max-h-[580px] xl:max-h-[640px] w-full overflow-hidden flex items-center bg-[#0C2250]"
+          onMouseEnter={() => setHeroPaused(true)}
+          onMouseLeave={() => setHeroPaused(false)}
+          onFocus={() => setHeroPaused(true)}
+          onBlur={() => setHeroPaused(false)}
+          onTouchStart={handleHeroTouchStart}
+          onTouchEnd={handleHeroTouchEnd}
+        >
+          {heroSlides.map((slide, idx) => {
+            const isActive = idx === safeHeroIdx;
+            const slideAlt = pickLang(lang, slide.title, slide.titleBn) || brandName;
+            return (
+              <div
+                key={slide._id || `hero-slide-${idx}`}
+                className={`absolute inset-0 w-full h-full transition-opacity duration-700 ${
+                  isActive ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                }`}
+                aria-hidden={!isActive}
+              >
+                {slide.image?.url ? (
+                  <SafeNextImage
+                    src={slide.image.url}
+                    alt={slideAlt}
+                    className="w-full h-full"
+                    imgClassName="object-cover object-center"
+                    sizes="100vw"
+                    priority={idx === 0}
+                    disableZoom
+                  />
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-br from-[#0C2250] via-[#12306B] to-[#2B6CB0]" />
+                )}
+              </div>
+            );
+          })}
           <div
             className="absolute inset-0 bg-gradient-to-r from-[#0C2250]/85 via-[#12306B]/55 to-[#0C2250]/20"
             aria-hidden="true"
@@ -122,8 +295,8 @@ export function HomeClient({ data }: { data: HomePayload }) {
             className="absolute inset-0 bg-gradient-to-t from-[#0C2250]/65 via-transparent to-[#0C2250]/20"
             aria-hidden="true"
           />
-          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-10 pb-20 sm:pt-14 sm:pb-24 lg:pt-16 lg:pb-28">
-            <div className="max-w-2xl">
+          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-10 pb-24 sm:pt-14 sm:pb-28 lg:pt-16 lg:pb-32">
+            <div key={`hero-copy-${safeHeroIdx}`} className="max-w-2xl">
               <p className="inline-block text-[11px] sm:text-xs font-semibold uppercase tracking-[0.16em] text-[#FBF3E0] mb-2.5 sm:mb-3 drop-shadow-[0_1px_6px_rgba(12,34,80,0.5)]">
                 {brandName}
               </p>
@@ -135,8 +308,76 @@ export function HomeClient({ data }: { data: HomePayload }) {
                   {heroSubtitle}
                 </p>
               )}
+              {hasHeroCta && (
+                <div className="mt-5">
+                  {heroCtaHref.startsWith('/') ? (
+                    <Link
+                      href={heroCtaHref}
+                      className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px] shadow-md transition-colors"
+                    >
+                      {heroCtaLabel}
+                      <ArrowRight className="w-4 h-4" />
+                    </Link>
+                  ) : (
+                    <a
+                      href={heroCtaHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px] shadow-md transition-colors"
+                    >
+                      {heroCtaLabel}
+                      <ArrowRight className="w-4 h-4" />
+                    </a>
+                  )}
+                </div>
+              )}
             </div>
           </div>
+
+          {heroSlides.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={() => goHero(-1)}
+                aria-label={dict.home.carouselPrev}
+                className="hidden sm:inline-flex items-center justify-center w-10 h-10 rounded-full bg-[#0C2250]/55 hover:bg-[#0C2250]/85 text-white border border-white/25 backdrop-blur-sm absolute left-4 lg:left-6 top-1/2 -translate-y-1/2 z-20 transition-colors"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => goHero(1)}
+                aria-label={dict.home.carouselNext}
+                className="hidden sm:inline-flex items-center justify-center w-10 h-10 rounded-full bg-[#0C2250]/55 hover:bg-[#0C2250]/85 text-white border border-white/25 backdrop-blur-sm absolute right-4 lg:right-6 top-1/2 -translate-y-1/2 z-20 transition-colors"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+              <div
+                className="absolute bottom-16 sm:bottom-20 lg:bottom-24 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2"
+                role="tablist"
+                aria-label="Hero slides"
+              >
+                {heroSlides.map((slide, idx) => {
+                  const active = idx === safeHeroIdx;
+                  return (
+                    <button
+                      key={slide._id || `hero-dot-${idx}`}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      aria-label={`${dict.home.carouselGoTo} ${idx + 1}`}
+                      onClick={() => setHeroIdx(idx)}
+                      className={`h-2.5 rounded-full transition-all ${
+                        active
+                          ? 'w-7 bg-[#D81B60]'
+                          : 'w-2.5 bg-white/70 hover:bg-white'
+                      }`}
+                    />
+                  );
+                })}
+              </div>
+            </>
+          )}
         </div>
 
         {/* Floating Search / Air Ticket Quick Request Box */}
@@ -483,7 +724,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
             <div>
               <Link
                 href="/air-ticket"
-                className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#12306B] hover:bg-[#0C2250] text-white text-sm font-semibold rounded-[10px] transition-colors"
+                className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px] transition-colors"
               >
                 {dict.home.flightCardBtn}
                 <ArrowRight className="w-4 h-4" />
@@ -575,9 +816,6 @@ export function HomeClient({ data }: { data: HomePayload }) {
                         </div>
                       )}
                       <div className="p-5 flex-1 flex flex-col">
-                        <span className="text-[11px] font-semibold text-[#2B6CB0] uppercase tracking-wider mb-1">
-                          {getServiceTypeLabel(lang, service.type)}
-                        </span>
                         <h3 className="font-display text-base font-bold text-[#12306B] group-hover:text-[#D81B60]">
                           {sTitle}
                         </h3>
@@ -676,9 +914,6 @@ export function HomeClient({ data }: { data: HomePayload }) {
                 );
               })}
             </div>
-            <p className="mt-5 text-xs text-[#64748B]">
-              {dict.home.visaDisclaimer}
-            </p>
           </div>
         </section>
       )}
@@ -692,17 +927,23 @@ export function HomeClient({ data }: { data: HomePayload }) {
               title={dict.home.packagesTitle}
               subtitle={dict.home.packagesSubtitle}
             />
-            <div className="inline-flex w-full sm:w-auto p-1 bg-[#F5F8FC] rounded-[10px] self-start mb-4 md:mb-10">
-              {(['domestic', 'international'] as const).map((tab) => (
+            <div className="inline-flex w-full sm:w-auto p-1 bg-[#F5F8FC] rounded-[10px] self-start mb-4 md:mb-10" role="tablist" aria-label={dict.packages.tabsAria}>
+              {(['all', 'domestic', 'international'] as const).map((tab) => (
                 <button
                   key={tab}
                   type="button"
+                  role="tab"
+                  aria-selected={pkgTab === tab}
                   onClick={() => setPkgTab(tab)}
-                  className={`flex-1 sm:flex-none min-h-[44px] px-4 sm:px-5 py-2 text-sm font-semibold rounded-[8px] whitespace-nowrap ${
-                    pkgTab === tab ? 'bg-[#12306B] text-white' : 'text-[#64748B]'
+                  className={`flex-1 sm:flex-none min-h-[44px] px-4 sm:px-5 py-2 text-sm font-semibold rounded-[8px] whitespace-nowrap transition-colors ${
+                    pkgTab === tab ? 'bg-[#12306B] text-white' : 'text-[#64748B] hover:text-[#12306B]'
                   }`}
                 >
-                  {tab === 'domestic' ? dict.home.bangladeshTab : dict.home.intlTab}
+                  {tab === 'all'
+                    ? dict.enums.scope.all
+                    : tab === 'domestic'
+                      ? dict.enums.scope.domestic
+                      : dict.enums.scope.international}
                 </button>
               ))}
             </div>
@@ -727,7 +968,7 @@ export function HomeClient({ data }: { data: HomePayload }) {
               </div>
               <div className="mt-10 text-center">
                 <Link
-                  href={`/packages?scope=${pkgTab}`}
+                  href={pkgTab === 'all' ? '/packages' : `/packages?scope=${pkgTab}`}
                   className="inline-flex items-center gap-2 px-6 py-3 border border-[#12306B] text-[#12306B] hover:bg-[#12306B] hover:text-white text-sm font-semibold rounded-[10px] transition-colors"
                 >
                   {dict.home.viewAllPackages}
@@ -737,7 +978,13 @@ export function HomeClient({ data }: { data: HomePayload }) {
             </>
           ) : (
             <EmptyState
-              title={pkgTab === 'domestic' ? dict.home.emptyPkgDomesticTitle : dict.home.emptyPkgIntlTitle}
+              title={
+                pkgTab === 'all'
+                  ? dict.home.packagesEmpty
+                  : pkgTab === 'domestic'
+                    ? dict.home.emptyPkgDomesticTitle
+                    : dict.home.emptyPkgIntlTitle
+              }
               description={dict.home.emptyPkgDesc}
               action={
                 <Link
@@ -758,17 +1005,23 @@ export function HomeClient({ data }: { data: HomePayload }) {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 md:gap-6 mb-6 md:mb-0">
               <SectionTitle eyebrow={dict.home.destinationsEyebrow} title={dict.home.destinationsTitle} />
-              <div className="inline-flex w-full sm:w-auto p-1 bg-white rounded-[10px] self-start mb-4 md:mb-10">
-                {(['domestic', 'international'] as const).map((tab) => (
+              <div className="inline-flex w-full sm:w-auto p-1 bg-white rounded-[10px] self-start mb-4 md:mb-10" role="tablist" aria-label={dict.home.destinationsTitle}>
+                {(['all', 'domestic', 'international'] as const).map((tab) => (
                   <button
                     key={tab}
                     type="button"
+                    role="tab"
+                    aria-selected={destTab === tab}
                     onClick={() => setDestTab(tab)}
-                    className={`flex-1 sm:flex-none min-h-[44px] px-4 sm:px-5 py-2 text-sm font-semibold rounded-[8px] whitespace-nowrap ${
-                      destTab === tab ? 'bg-[#12306B] text-white' : 'text-[#64748B]'
+                    className={`flex-1 sm:flex-none min-h-[44px] px-4 sm:px-5 py-2 text-sm font-semibold rounded-[8px] whitespace-nowrap transition-colors ${
+                      destTab === tab ? 'bg-[#12306B] text-white' : 'text-[#64748B] hover:text-[#12306B]'
                     }`}
                   >
-                    {tab === 'domestic' ? dict.home.bangladeshTab : dict.home.intlTab}
+                    {tab === 'all'
+                      ? dict.enums.scope.all
+                      : tab === 'domestic'
+                        ? dict.enums.scope.domestic
+                        : dict.enums.scope.international}
                   </button>
                 ))}
               </div>
@@ -806,7 +1059,13 @@ export function HomeClient({ data }: { data: HomePayload }) {
               </div>
             ) : (
               <EmptyState
-                title={destTab === 'domestic' ? dict.home.emptyDestDomesticTitle : dict.home.emptyDestIntlTitle}
+                title={
+                  destTab === 'all'
+                    ? dict.destinations.emptyTitle
+                    : destTab === 'domestic'
+                      ? dict.home.emptyDestDomesticTitle
+                      : dict.home.emptyDestIntlTitle
+                }
                 description={dict.home.emptyDestDesc}
               />
             )}
@@ -814,34 +1073,129 @@ export function HomeClient({ data }: { data: HomePayload }) {
         </section>
       )}
 
-      {/* Places to Visit by Month (hidden when empty) */}
+      {/* Places to Visit by Month Carousel (hidden when empty) */}
       {data.monthlyGuides.length > 0 && (
-        <section className="py-16 bg-white">
+        <section
+          className="py-16 bg-white"
+          onMouseEnter={() => setMonthPaused(true)}
+          onMouseLeave={() => setMonthPaused(false)}
+          onFocus={() => setMonthPaused(true)}
+          onBlur={() => setMonthPaused(false)}
+        >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <SectionTitle eyebrow={dict.home.monthlyEyebrow} title={dict.home.monthlyTitle} />
-            <div className="flex gap-2 overflow-x-auto pb-2 sm:flex-wrap sm:overflow-visible sm:pb-0 mb-5 sm:mb-6">
-              {data.monthlyGuides.map((g) => (
-                <button
-                  key={g._id}
-                  type="button"
-                  onClick={() => setActiveMonth(g.month)}
-                  className={`min-h-[44px] px-4 py-2 text-xs font-semibold rounded-[8px] whitespace-nowrap shrink-0 transition-colors ${
-                    activeMonth === g.month ? 'bg-[#D81B60] text-white' : 'bg-[#F5F8FC] text-[#12306B] hover:bg-[#E8F1FB]'
-                  }`}
-                >
-                  {getMonthLabel(lang, g.month)}
-                </button>
-              ))}
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4">
+              <SectionTitle eyebrow={dict.home.monthlyEyebrow} title={dict.home.monthlyTitle} />
+              {monthCount > 1 && (
+                <div className="inline-flex items-center gap-2 self-start sm:self-auto mb-5 sm:mb-10">
+                  <button
+                    type="button"
+                    onClick={() => goMonth(-1)}
+                    aria-label={dict.common.previous}
+                    className="w-10 h-10 rounded-[10px] border border-slate-200 bg-white hover:border-[#12306B] hover:bg-[#F5F8FC] text-[#12306B] inline-flex items-center justify-center transition-colors"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => goMonth(1)}
+                    aria-label={dict.common.next}
+                    className="w-10 h-10 rounded-[10px] border border-slate-200 bg-white hover:border-[#12306B] hover:bg-[#F5F8FC] text-[#12306B] inline-flex items-center justify-center transition-colors"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              )}
             </div>
-            {selectedGuide && (
-              <div className="bg-[#F5F8FC] rounded-[16px] p-5 sm:p-6">
-                <h3 className="font-display text-lg font-bold text-[#12306B]">{getMonthLabel(lang, selectedGuide.month)}</h3>
-                <p className="mt-2 text-base sm:text-sm text-[#0F172A] leading-relaxed">{pickLang(lang, selectedGuide.summary, selectedGuide.summaryBn)}</p>
-                {pickLang(lang, selectedGuide.tips, selectedGuide.tipsBn) && (
-                  <p className="mt-2 text-sm sm:text-xs text-[#64748B]">{pickLang(lang, selectedGuide.tips, selectedGuide.tipsBn)}</p>
-                )}
+
+            <div className="relative">
+              <div
+                ref={monthStripRef}
+                role="tablist"
+                aria-label={dict.home.monthlyTitle}
+                className="flex gap-2 overflow-x-auto pb-2 mb-4 scroll-smooth"
+              >
+                {data.monthlyGuides.map((g, idx) => {
+                  const active = idx === safeMonthIdx;
+                  return (
+                    <button
+                      key={g._id}
+                      ref={(el) => {
+                        monthBtnRefs.current[idx] = el;
+                      }}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => {
+                        setMonthPaused(true);
+                        setActiveMonthIdx(idx);
+                      }}
+                      className={`min-h-[42px] px-4 py-2 text-xs font-semibold rounded-[8px] whitespace-nowrap shrink-0 transition-colors ${
+                        active
+                          ? 'bg-[#D81B60] text-white shadow-sm'
+                          : 'bg-[#F5F8FC] text-[#12306B] hover:bg-[#E8F1FB]'
+                      }`}
+                    >
+                      {getMonthLabel(lang, g.month)}
+                    </button>
+                  );
+                })}
               </div>
-            )}
+
+              {selectedGuide && (
+                <div
+                  key={selectedGuide._id}
+                  onTouchStart={handleMonthTouchStart}
+                  onTouchEnd={handleMonthTouchEnd}
+                  className="bg-[#F5F8FC] border border-slate-100 rounded-[16px] p-5 sm:p-6 md:p-7 transition-all duration-300"
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="min-w-0">
+                      <h3 className="font-display text-lg sm:text-xl font-bold text-[#12306B]">
+                        {getMonthLabel(lang, selectedGuide.month)}
+                      </h3>
+                      <p className="mt-2 text-base sm:text-sm text-[#0F172A] leading-relaxed">
+                        {pickLang(lang, selectedGuide.summary, selectedGuide.summaryBn)}
+                      </p>
+                      {pickLang(lang, selectedGuide.tips, selectedGuide.tipsBn) && (
+                        <p className="mt-2 text-sm sm:text-xs text-[#64748B]">
+                          {pickLang(lang, selectedGuide.tips, selectedGuide.tipsBn)}
+                        </p>
+                      )}
+                    </div>
+                    {monthCount > 1 && (
+                      <span className="shrink-0 text-xs font-semibold text-[#64748B] tabular-nums">
+                        {safeMonthIdx + 1} / {monthCount}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {monthCount > 1 && (
+                <div className="mt-4 flex items-center justify-center gap-1.5 flex-wrap">
+                  {data.monthlyGuides.map((g, idx) => {
+                    const active = idx === safeMonthIdx;
+                    return (
+                      <button
+                        key={`dot-${g._id}`}
+                        type="button"
+                        aria-label={`${getMonthLabel(lang, g.month)}`}
+                        aria-current={active ? 'true' : undefined}
+                        onClick={() => {
+                          setMonthPaused(true);
+                          setActiveMonthIdx(idx);
+                        }}
+                        className={`h-2 rounded-full transition-all ${
+                          active
+                            ? 'w-6 bg-[#D81B60]'
+                            : 'w-2 bg-slate-300 hover:bg-[#2B6CB0]'
+                        }`}
+                      />
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           </div>
         </section>
       )}
@@ -972,6 +1326,28 @@ export function HomeClient({ data }: { data: HomePayload }) {
                 );
               })}
             </div>
+          </div>
+        </section>
+      )}
+
+      {/* Airlines We Assist With (hidden when empty) */}
+      {airlines.length > 0 && (
+        <section className="py-14 sm:py-16 bg-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-4 mb-6 sm:mb-8">
+              <SectionTitle
+                eyebrow={dict.home.flightCardEyebrow}
+                title={dict.airTicket.airlinesTitle}
+              />
+              <Link
+                href="/air-ticket"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2B6CB0] hover:text-[#D81B60] shrink-0 mb-2 sm:mb-10 transition-colors"
+              >
+                {dict.home.flightCardBtn}
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+            <AirlinesGrid airlines={airlines} linkToAirTicket />
           </div>
         </section>
       )}

@@ -20,7 +20,7 @@ const FIELDS: FieldConfig[] = [
       { label: 'International', value: 'international' },
     ],
   },
-  { name: 'country', label: 'Country', type: 'text', span: 'half', helpText: 'Country name (for example, Bangladesh or Thailand).' },
+  { name: 'country', label: 'Country', type: 'country', defaultValue: 'Any', span: 'half', helpText: 'Pick Any or choose a country from the preloaded list.' },
   { name: 'countryBn', label: 'Country (বাংলা)', type: 'text', span: 'half', helpText: 'Optional Bangla country name.' },
   { name: 'tagline', label: 'Tagline', type: 'text', span: 'half', helpText: 'A short catchy line shown under the place name.' },
   { name: 'taglineBn', label: 'Tagline (বাংলা)', type: 'text', span: 'half', helpText: 'Optional Bangla tagline.' },

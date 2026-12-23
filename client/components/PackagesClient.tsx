@@ -197,7 +197,6 @@ export function PackagesClient() {
                 <select id="pkg-filter-type" value={packageType} onChange={(e) => { setPackageType(e.target.value); setPage(1); }} className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm border border-slate-200 rounded-[10px] bg-white">
                   <option value="">{dict.packages.allTypes}</option>
                   <option value="tour">{getPackageTypeLabel(lang, 'tour')}</option>
-                  <option value="hajj">{getPackageTypeLabel(lang, 'hajj')}</option>
                   <option value="umrah">{getPackageTypeLabel(lang, 'umrah')}</option>
                 </select>
               </div>

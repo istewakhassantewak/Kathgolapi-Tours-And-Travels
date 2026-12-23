@@ -27,7 +27,7 @@ const SERVICE_LABELS = {
   tour: 'Tour Package',
   'air-ticket': 'Air Ticket',
   hotel: 'Hotel Booking',
-  hajj: 'Hajj',
+  hajj: 'Umrah',
   umrah: 'Umrah',
   visa: 'Visa Processing',
   'student-visa': 'Student Visa',

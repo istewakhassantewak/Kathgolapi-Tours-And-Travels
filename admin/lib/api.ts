@@ -137,6 +137,7 @@ export const EMPTY_SETTINGS: SiteSettings = {
   heroSubtitle: '',
   heroSubtitleBn: '',
   heroImage: { url: '', publicId: '' },
+  heroSlides: [],
   contactEmail: '',
   contactPhone: '',
   contactPhone2: '',
@@ -210,7 +211,7 @@ export const SERVICE_TYPE_LABELS: Record<string, string> = {
   tour: 'Tour Package',
   'air-ticket': 'Air Ticket',
   hotel: 'Hotel Booking',
-  hajj: 'Hajj',
+  hajj: 'Umrah',
   umrah: 'Umrah',
   visa: 'Visa Processing',
   'student-visa': 'Student Visa',
@@ -229,7 +230,7 @@ export const VISA_TYPE_LABELS: Record<string, string> = {
 
 export const PACKAGE_TYPE_LABELS: Record<string, string> = {
   tour: 'Tour',
-  hajj: 'Hajj',
+  hajj: 'Umrah',
   umrah: 'Umrah',
 };
 

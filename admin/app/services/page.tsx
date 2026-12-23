@@ -1,7 +1,6 @@
 'use client';
 
 import { CrudManager, type FieldConfig } from '@/components/admin/CrudManager';
-import { SERVICE_TYPE_LABELS } from '@/lib/api';
 import type { ServiceItem } from '@/lib/types';
 
 const FIELDS: FieldConfig[] = [
@@ -28,22 +27,6 @@ const FIELDS: FieldConfig[] = [
     autoSlugFrom: 'title',
     span: 'half',
     helpText: 'Short unique web address generated automatically.',
-  },
-  {
-    name: 'type',
-    label: 'Service Type',
-    type: 'select',
-    required: true,
-    defaultValue: 'other',
-    options: [
-      { label: 'Air Ticket', value: 'air-ticket' },
-      { label: 'Hajj', value: 'hajj' },
-      { label: 'Umrah', value: 'umrah' },
-      { label: 'Student Visa', value: 'student-visa' },
-      { label: 'Other Service', value: 'other' },
-    ],
-    span: 'half',
-    helpText: 'Controls which enquiry form fields appear on the service page.',
   },
   {
     name: 'sortOrder',
@@ -138,7 +121,7 @@ export default function AdminServicesPage() {
   return (
     <CrudManager<ServiceItem>
       title="Services"
-      subtitle="Manage Air Ticket, Hajj, Umrah, Student Visa, and other travel services."
+      subtitle="Manage Air Ticket, Umrah, and other travel services."
       endpoint="services"
       itemLabel="Service"
       fields={FIELDS}
@@ -155,15 +138,6 @@ export default function AdminServicesPage() {
               <p className="font-semibold text-[#12306B]">{s.title}</p>
               <p className="text-xs text-[#64748B]">{s.slug}</p>
             </div>
-          ),
-        },
-        {
-          key: 'type',
-          label: 'Type',
-          render: (s) => (
-            <span className="px-2 py-0.5 rounded-[6px] text-[11px] font-semibold bg-[#E8F1FB] text-[#12306B] whitespace-nowrap">
-              {SERVICE_TYPE_LABELS[s.type] || s.type}
-            </span>
           ),
         },
         {

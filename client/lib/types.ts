@@ -330,6 +330,18 @@ export interface UserProfile {
   savedPackages: string[];
 }
 
+export interface HeroSlide {
+  _id?: string;
+  image: ImageAsset;
+  title: string;
+  titleBn?: string;
+  subtitle: string;
+  subtitleBn?: string;
+  ctaLabel?: string;
+  ctaLabelBn?: string;
+  ctaHref?: string;
+}
+
 export interface SiteSettings {
   brandName: string;
   brandNameBn?: string;
@@ -339,6 +351,7 @@ export interface SiteSettings {
   heroSubtitle: string;
   heroSubtitleBn?: string;
   heroImage: ImageAsset;
+  heroSlides?: HeroSlide[];
   contactEmail: string;
   contactPhone: string;
   contactPhone2?: string;

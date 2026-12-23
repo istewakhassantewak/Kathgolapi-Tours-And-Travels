@@ -14,7 +14,7 @@ export const revalidate = 60;
 export const metadata: Metadata = buildPageMetadata({
   title: 'About Us',
   description:
-    'Learn about Kathgolapi Tours and Travels in Bashundhara R/A, Dhaka — offering air ticketing, student visa consultancy, tour packages, and Hajj & Umrah packages.',
+    'Learn about Kathgolapi Tours and Travels in Bashundhara R/A, Dhaka — offering air ticketing, student visa consultancy, tour packages, and Umrah packages.',
   path: '/about',
 });
 

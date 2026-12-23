@@ -257,11 +257,17 @@ export const ISO_COUNTRIES: CountryOption[] = [
   { code: 'ZW', name: 'Zimbabwe' },
 ];
 
+export const ANY_COUNTRY_OPTION: CountryOption = { code: 'ANY', name: 'Any' };
+
+export const COUNTRIES_WITH_ANY: CountryOption[] = [ANY_COUNTRY_OPTION, ...ISO_COUNTRIES];
+
 const COUNTRY_BY_CODE = new Map(ISO_COUNTRIES.map((c) => [c.code, c]));
 
 export function getCountryByCode(code?: string | null): CountryOption | null {
   if (!code) return null;
-  return COUNTRY_BY_CODE.get(code.trim().toUpperCase()) || null;
+  const normalized = code.trim().toUpperCase();
+  if (normalized === 'ANY') return ANY_COUNTRY_OPTION;
+  return COUNTRY_BY_CODE.get(normalized) || null;
 }
 
 export function getCountryName(code?: string | null): string {
