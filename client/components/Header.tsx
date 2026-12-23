@@ -44,31 +44,31 @@ function SocialIcon({ name, className = 'w-4 h-4' }: { name: 'facebook' | 'insta
 
 function LanguageSwitch() {
   const { lang, dict, setLang } = useLanguage();
-  const baseBtn = 'px-2.5 py-1 text-xs font-semibold rounded-[6px] transition-colors whitespace-nowrap min-h-[28px]';
+  const baseBtn = 'px-2 py-0.5 text-[11px] font-semibold rounded-[5px] transition-colors whitespace-nowrap min-h-[22px] leading-none inline-flex items-center justify-center';
 
   return (
     <div
       role="group"
       aria-label={dict.lang.switchLabel}
-      className="inline-flex items-center gap-0.5 rounded-[8px] border border-[#FF70A6]/40 bg-[#D81B60] p-0.5 shrink-0 shadow-sm"
+      className="inline-flex items-center gap-0.5 rounded-[7px] border border-[#F48FB1]/70 bg-[#FCE4EC] p-0.5 shrink-0 shadow-sm"
     >
       <button
         type="button"
         onClick={() => setLang('en')}
         aria-pressed={lang === 'en'}
         className={`${baseBtn} ${
-          lang === 'en' ? 'bg-white text-[#D81B60] shadow-sm' : 'text-white hover:bg-[#B0124D]'
+          lang === 'en' ? 'bg-white text-[#C2185B] shadow-sm' : 'text-[#C2185B] hover:bg-[#F8BBD0]'
         }`}
       >
         {dict.lang.en}
       </button>
-      <span className="text-white/70 text-xs select-none" aria-hidden="true">|</span>
+      <span className="text-[#EC407A]/60 text-[10px] leading-none select-none" aria-hidden="true">|</span>
       <button
         type="button"
         onClick={() => setLang('bn')}
         aria-pressed={lang === 'bn'}
         className={`${baseBtn} ${
-          lang === 'bn' ? 'bg-white text-[#D81B60] shadow-sm' : 'text-white hover:bg-[#B0124D]'
+          lang === 'bn' ? 'bg-white text-[#C2185B] shadow-sm' : 'text-[#C2185B] hover:bg-[#F8BBD0]'
         }`}
       >
         {dict.lang.bn}
@@ -124,11 +124,11 @@ export function Header({ settings }: { settings: SiteSettings; counts?: NavCount
   ];
 
   return (
-    <header className="relative z-40 shadow-sm">
-      <div className="bg-[#12306B] text-white">
-        <div className="max-w-7xl mx-auto pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-6 lg:px-8 min-h-[42px] py-1.5 flex items-center justify-end gap-2.5 sm:gap-3">
+    <>
+      <div className="bg-[#E8F1FB] text-[#12306B] border-b border-[#D2E3F6]">
+        <div className="max-w-7xl mx-auto pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-6 lg:px-8 min-h-[34px] py-1 flex items-center justify-end gap-2">
           {socialLinks.length > 0 && (
-            <div className="flex items-center gap-1.5 sm:gap-2">
+            <div className="flex items-center gap-1.5">
               {socialLinks.map((item) => (
                 <a
                   key={item.name}
@@ -137,9 +137,9 @@ export function Header({ settings }: { settings: SiteSettings; counts?: NavCount
                   rel="noopener noreferrer"
                   aria-label={item.label}
                   title={item.label}
-                  className="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#D81B60] hover:bg-[#B0124D] text-white shadow-sm transition-colors"
+                  className="inline-flex items-center justify-center w-6 h-6 sm:w-[26px] sm:h-[26px] rounded-full bg-[#FCE4EC] border border-[#F48FB1]/70 hover:bg-[#F8BBD0] text-[#D81B60] shadow-sm transition-colors"
                 >
-                  <SocialIcon name={item.name} className="w-4 h-4" />
+                  <SocialIcon name={item.name} className="w-3.5 h-3.5" />
                 </a>
               ))}
             </div>
@@ -148,12 +148,12 @@ export function Header({ settings }: { settings: SiteSettings; counts?: NavCount
         </div>
       </div>
 
-      <div className="bg-white text-[#12306B] border-b border-slate-200/80">
-        <div className="max-w-7xl mx-auto pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-6 lg:px-8 h-[84px] sm:h-[96px] lg:h-[108px] flex items-center justify-between gap-3 xl:gap-6">
+      <header className="sticky top-0 z-40 bg-white text-[#12306B] border-b border-slate-200/80 shadow-sm">
+        <div className="max-w-7xl mx-auto pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-6 lg:px-8 h-[54px] sm:h-[58px] lg:h-[62px] flex items-center justify-between gap-3 xl:gap-6">
           <Link
             href="/"
             onClick={() => setMobileOpen(false)}
-            className="inline-flex items-center shrink-0 whitespace-nowrap"
+            className="inline-flex items-center shrink-0 whitespace-nowrap -ml-2 sm:-ml-2.5 lg:-ml-3"
             aria-label={brandLabel}
           >
             <BrandLogo
@@ -161,7 +161,7 @@ export function Header({ settings }: { settings: SiteSettings; counts?: NavCount
               alt={brandLabel}
               width={138}
               height={92}
-              className="h-[64px] sm:h-[76px] lg:h-[88px] w-auto object-contain mix-blend-multiply"
+              className="h-[52px] sm:h-[56px] lg:h-[60px] w-auto object-contain mix-blend-multiply scale-[1.06] sm:scale-[1.08] lg:scale-[1.08] translate-y-[1px]"
               priority
             />
           </Link>
@@ -173,7 +173,7 @@ export function Header({ settings }: { settings: SiteSettings; counts?: NavCount
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`min-h-[44px] inline-flex items-center text-[13px] xl:text-sm font-semibold whitespace-nowrap shrink-0 border-b-2 transition-colors ${
+                  className={`min-h-[38px] inline-flex items-center text-[13px] xl:text-sm font-semibold whitespace-nowrap shrink-0 border-b-2 transition-colors ${
                     active
                       ? 'text-[#D81B60] border-[#D81B60]'
                       : 'text-blue-gradient border-transparent hover:border-[#D81B60]'
@@ -188,21 +188,21 @@ export function Header({ settings }: { settings: SiteSettings; counts?: NavCount
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             <Link
               href={user ? '/account' : '/login'}
-              className="hidden sm:inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-[#12306B] hover:text-[#D81B60] px-2 whitespace-nowrap transition-colors group"
+              className="hidden sm:inline-flex items-center gap-1.5 min-h-[38px] text-sm font-semibold text-[#12306B] hover:text-[#D81B60] px-2 whitespace-nowrap transition-colors group"
             >
               <User className="w-4 h-4 shrink-0 text-[#2B6CB0] group-hover:text-[#D81B60] transition-colors" />
               <span className="text-blue-gradient group-hover:bg-none group-hover:text-[#D81B60]">{user ? dict.nav.account : dict.nav.signIn}</span>
             </Link>
             <Link
               href="/plan-trip"
-              className="btn-shine hidden sm:inline-flex items-center justify-center min-h-[44px] px-3.5 xl:px-4 py-2.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[10px] transition-colors whitespace-nowrap"
+              className="btn-shine hidden sm:inline-flex items-center justify-center min-h-[38px] px-3.5 xl:px-4 py-1.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[9px] transition-colors whitespace-nowrap"
             >
               {dict.nav.planTrip}
             </Link>
             <button
               type="button"
               onClick={() => setMobileOpen((v) => !v)}
-              className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-[10px] text-[#12306B] hover:bg-[#F5F8FC] transition-colors"
+              className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-[9px] text-[#12306B] hover:bg-[#F5F8FC] transition-colors"
               aria-label={mobileOpen ? dict.nav.closeMenu : dict.nav.openMenu}
               aria-expanded={mobileOpen}
             >
@@ -210,7 +210,6 @@ export function Header({ settings }: { settings: SiteSettings; counts?: NavCount
             </button>
           </div>
         </div>
-      </div>
 
       {mobileOpen && (
         <div className="lg:hidden border-t border-slate-200 bg-white pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] py-4 shadow-lg max-h-[75dvh] overflow-y-auto pb-[max(1rem,env(safe-area-inset-bottom))]">
@@ -277,6 +276,7 @@ export function Header({ settings }: { settings: SiteSettings; counts?: NavCount
           </nav>
         </div>
       )}
-    </header>
+      </header>
+    </>
   );
 }
