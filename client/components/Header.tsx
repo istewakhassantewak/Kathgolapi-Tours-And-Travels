@@ -79,7 +79,8 @@ function LanguageSwitch() {
 
 export function Header({ settings }: { settings: SiteSettings }) {
   const pathname = usePathname();
-  const { user } = useAuth();
+  const { user, authReady } = useAuth();
+  const checking = !authReady && !user;
   const { lang, dict } = useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -186,13 +187,23 @@ export function Header({ settings }: { settings: SiteSettings }) {
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-            <Link
-              href={user ? '/account' : '/login'}
-              className="hidden sm:inline-flex items-center gap-1.5 min-h-[38px] text-sm font-semibold text-[#12306B] hover:text-[#D81B60] px-2 whitespace-nowrap transition-colors group"
-            >
-              <User className="w-4 h-4 shrink-0 text-[#2B6CB0] group-hover:text-[#D81B60] transition-colors" />
-              <span>{user ? dict.nav.account : dict.nav.signIn}</span>
-            </Link>
+            {checking ? (
+              <span
+                aria-hidden="true"
+                className="hidden sm:inline-flex items-center gap-1.5 min-h-[38px] text-sm font-semibold px-2 whitespace-nowrap select-none invisible"
+              >
+                <User className="w-4 h-4 shrink-0" />
+                <span>{dict.nav.signIn}</span>
+              </span>
+            ) : (
+              <Link
+                href={user ? '/account' : '/login'}
+                className="hidden sm:inline-flex items-center gap-1.5 min-h-[38px] text-sm font-semibold text-[#12306B] hover:text-[#D81B60] px-2 whitespace-nowrap transition-colors group"
+              >
+                <User className="w-4 h-4 shrink-0 text-[#2B6CB0] group-hover:text-[#D81B60] transition-colors" />
+                <span>{user ? dict.nav.account : dict.nav.signIn}</span>
+              </Link>
+            )}
             <Link
               href="/plan-trip"
               className="btn-shine hidden sm:inline-flex items-center justify-center min-h-[38px] px-3.5 xl:px-4 py-1.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[9px] transition-colors whitespace-nowrap"
@@ -243,13 +254,22 @@ export function Header({ settings }: { settings: SiteSettings }) {
             >
               {dict.nav.contact}
             </Link>
-            <Link
-              href={user ? '/account' : '/login'}
-              onClick={() => setMobileOpen(false)}
-              className="min-h-[44px] flex items-center px-3 py-2.5 rounded-[10px] text-base font-medium text-[#2B6CB0] hover:bg-[#F5F8FC]"
-            >
-              {user ? dict.nav.account : dict.nav.signIn}
-            </Link>
+            {checking ? (
+              <span
+                aria-hidden="true"
+                className="min-h-[44px] flex items-center px-3 py-2.5 rounded-[10px] text-base font-medium select-none invisible"
+              >
+                {dict.nav.signIn}
+              </span>
+            ) : (
+              <Link
+                href={user ? '/account' : '/login'}
+                onClick={() => setMobileOpen(false)}
+                className="min-h-[44px] flex items-center px-3 py-2.5 rounded-[10px] text-base font-medium text-[#2B6CB0] hover:bg-[#F5F8FC]"
+              >
+                {user ? dict.nav.account : dict.nav.signIn}
+              </Link>
+            )}
             <Link
               href="/plan-trip"
               onClick={() => setMobileOpen(false)}

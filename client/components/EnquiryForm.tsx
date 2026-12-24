@@ -1080,13 +1080,11 @@ export function EnquiryForm({
       )}
 
       {/* Shared Stage 1 Customer Details Block */}
-      {!authReady && user && (
-        <div className="flex items-center gap-2 text-xs text-[#64748B] py-2">
+      {!authReady ? (
+        <div className="flex items-center gap-2 text-xs text-[#64748B] py-4">
           <Loader2 className="w-4 h-4 animate-spin" /> {dict.form.loadingProfile}
         </div>
-      )}
-
-      {profileComplete && profile ? (
+      ) : profileComplete && profile ? (
         <div className="bg-[#F5F8FC] border border-slate-200 rounded-[12px] p-4 space-y-2 text-sm">
           <p className="text-[#0F172A] leading-relaxed">
             {dict.form.contactAtPrefix}{' '}
@@ -1229,7 +1227,7 @@ export function EnquiryForm({
 
       <button
         type="submit"
-        disabled={submitting}
+        disabled={submitting || !authReady}
         className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#D81B60] hover:bg-[#B0124D] disabled:opacity-60 text-white text-sm font-semibold rounded-[10px] transition-colors"
       >
         {submitting && <Loader2 className="w-4 h-4 animate-spin" />}

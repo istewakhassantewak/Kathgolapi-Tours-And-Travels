@@ -133,6 +133,14 @@ export default function RegisterPage() {
   const inputClass =
     'w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-sm text-[#0F172A] bg-white border border-slate-200 rounded-[10px] focus:outline-none focus:ring-2 focus:ring-[#2B6CB0]/30 focus:border-[#2B6CB0]';
 
+  if (!authReady || (user && !submitting)) {
+    return (
+      <div className="bg-[#F5F8FC] min-h-[calc(100vh-140px)] flex items-center justify-center py-12 px-4">
+        <Loader2 className="w-7 h-7 animate-spin text-[#12306B]" />
+      </div>
+    );
+  }
+
   return (
     <div className="bg-[#F5F8FC] min-h-[calc(100vh-140px)] flex items-center justify-center py-12 px-4">
       <div className="w-full max-w-lg bg-white rounded-[16px] shadow-[0_4px_20px_rgba(18,48,107,0.10)] p-6 sm:p-8">
