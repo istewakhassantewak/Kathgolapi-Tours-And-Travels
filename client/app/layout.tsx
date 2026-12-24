@@ -122,6 +122,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const dict = getDictionary(lang);
   return (
     <html lang={lang} className={`${poppins.variable} ${inter.variable} ${anekBangla.variable}`} suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{if(localStorage.getItem('kt_signed_in')==='1'){document.documentElement.setAttribute('data-kt-signed-in','1')}}catch(e){}",
+          }}
+        />
+      </head>
       <body className="bg-white text-[#0F172A] antialiased min-h-screen flex flex-col" suppressHydrationWarning>
         <LanguageProvider initialLang={lang}>
           <a

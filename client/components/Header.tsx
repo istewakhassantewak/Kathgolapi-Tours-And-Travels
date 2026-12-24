@@ -77,12 +77,37 @@ function LanguageSwitch() {
   );
 }
 
+const SIGNED_IN_FLAG_KEY = 'kt_signed_in';
+
+function setSignedInFlag(isSignedIn: boolean) {
+  try {
+    if (isSignedIn) {
+      window.localStorage.setItem(SIGNED_IN_FLAG_KEY, '1');
+      document.documentElement.setAttribute('data-kt-signed-in', '1');
+    } else {
+      window.localStorage.removeItem(SIGNED_IN_FLAG_KEY);
+      document.documentElement.removeAttribute('data-kt-signed-in');
+    }
+  } catch {
+    // Ignore storage access errors (private browsing, blocked storage, etc.)
+  }
+}
+
 export function Header({ settings }: { settings: SiteSettings }) {
   const pathname = usePathname();
   const { user, authReady } = useAuth();
   const checking = !authReady && !user;
+  const authSlotState = checking ? 'checking' : user ? 'in' : 'out';
   const { lang, dict } = useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    if (user) {
+      setSignedInFlag(true);
+    } else if (authReady) {
+      setSignedInFlag(false);
+    }
+  }, [user, authReady]);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -187,23 +212,48 @@ export function Header({ settings }: { settings: SiteSettings }) {
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-            {checking ? (
+            <div
+              data-state={authSlotState}
+              className="kt-auth-slot hidden sm:inline-grid items-center justify-items-start shrink-0"
+            >
               <span
                 aria-hidden="true"
-                className="hidden sm:inline-flex items-center gap-1.5 min-h-[38px] text-sm font-semibold px-2 whitespace-nowrap select-none invisible"
+                className="col-start-1 row-start-1 inline-flex items-center gap-1.5 min-h-[38px] text-sm font-semibold px-2 whitespace-nowrap select-none pointer-events-none invisible"
               >
                 <User className="w-4 h-4 shrink-0" />
                 <span>{dict.nav.signIn}</span>
               </span>
-            ) : (
-              <Link
-                href={user ? '/account' : '/login'}
-                className="hidden sm:inline-flex items-center gap-1.5 min-h-[38px] text-sm font-semibold text-[#12306B] hover:text-[#D81B60] px-2 whitespace-nowrap transition-colors group"
+              <span
+                aria-hidden="true"
+                className="col-start-1 row-start-1 inline-flex items-center gap-1.5 min-h-[38px] text-sm font-semibold px-2 whitespace-nowrap select-none pointer-events-none invisible"
               >
-                <User className="w-4 h-4 shrink-0 text-[#2B6CB0] group-hover:text-[#D81B60] transition-colors" />
-                <span>{user ? dict.nav.account : dict.nav.signIn}</span>
-              </Link>
-            )}
+                <User className="w-4 h-4 shrink-0" />
+                <span>{dict.nav.account}</span>
+              </span>
+              {checking ? (
+                <>
+                  <Link
+                    href="/account"
+                    className="kt-auth-in col-start-1 row-start-1 w-full inline-flex items-center gap-1.5 min-h-[38px] text-sm font-semibold text-[#12306B] hover:text-[#D81B60] px-2 whitespace-nowrap transition-colors group"
+                  >
+                    <User className="w-4 h-4 shrink-0 text-[#2B6CB0] group-hover:text-[#D81B60] transition-colors" />
+                    <span>{dict.nav.account}</span>
+                  </Link>
+                  <span
+                    aria-hidden="true"
+                    className="kt-auth-empty col-start-1 row-start-1 inline-flex items-center min-h-[38px] px-2 select-none pointer-events-none"
+                  />
+                </>
+              ) : (
+                <Link
+                  href={user ? '/account' : '/login'}
+                  className="col-start-1 row-start-1 w-full inline-flex items-center gap-1.5 min-h-[38px] text-sm font-semibold text-[#12306B] hover:text-[#D81B60] px-2 whitespace-nowrap transition-colors group"
+                >
+                  <User className="w-4 h-4 shrink-0 text-[#2B6CB0] group-hover:text-[#D81B60] transition-colors" />
+                  <span>{user ? dict.nav.account : dict.nav.signIn}</span>
+                </Link>
+              )}
+            </div>
             <Link
               href="/plan-trip"
               className="btn-shine hidden sm:inline-flex items-center justify-center min-h-[38px] px-3.5 xl:px-4 py-1.5 bg-[#D81B60] hover:bg-[#B0124D] text-white text-sm font-semibold rounded-[9px] transition-colors whitespace-nowrap"
@@ -254,22 +304,46 @@ export function Header({ settings }: { settings: SiteSettings }) {
             >
               {dict.nav.contact}
             </Link>
-            {checking ? (
+            <div
+              data-state={authSlotState}
+              className="kt-auth-slot grid items-center justify-items-start w-full"
+            >
               <span
                 aria-hidden="true"
-                className="min-h-[44px] flex items-center px-3 py-2.5 rounded-[10px] text-base font-medium select-none invisible"
+                className="col-start-1 row-start-1 min-h-[44px] flex items-center px-3 py-2.5 text-base font-medium whitespace-nowrap select-none pointer-events-none invisible"
               >
                 {dict.nav.signIn}
               </span>
-            ) : (
-              <Link
-                href={user ? '/account' : '/login'}
-                onClick={() => setMobileOpen(false)}
-                className="min-h-[44px] flex items-center px-3 py-2.5 rounded-[10px] text-base font-medium text-[#2B6CB0] hover:bg-[#F5F8FC]"
+              <span
+                aria-hidden="true"
+                className="col-start-1 row-start-1 min-h-[44px] flex items-center px-3 py-2.5 text-base font-medium whitespace-nowrap select-none pointer-events-none invisible"
               >
-                {user ? dict.nav.account : dict.nav.signIn}
-              </Link>
-            )}
+                {dict.nav.account}
+              </span>
+              {checking ? (
+                <>
+                  <Link
+                    href="/account"
+                    onClick={() => setMobileOpen(false)}
+                    className="kt-auth-in col-start-1 row-start-1 w-full min-h-[44px] inline-flex items-center px-3 py-2.5 rounded-[10px] text-base font-medium text-[#2B6CB0] hover:bg-[#F5F8FC] whitespace-nowrap"
+                  >
+                    {dict.nav.account}
+                  </Link>
+                  <span
+                    aria-hidden="true"
+                    className="kt-auth-empty col-start-1 row-start-1 w-full min-h-[44px] inline-flex items-center px-3 py-2.5 select-none pointer-events-none"
+                  />
+                </>
+              ) : (
+                <Link
+                  href={user ? '/account' : '/login'}
+                  onClick={() => setMobileOpen(false)}
+                  className="col-start-1 row-start-1 w-full min-h-[44px] flex items-center px-3 py-2.5 rounded-[10px] text-base font-medium text-[#2B6CB0] hover:bg-[#F5F8FC] whitespace-nowrap"
+                >
+                  {user ? dict.nav.account : dict.nav.signIn}
+                </Link>
+              )}
+            </div>
             <Link
               href="/plan-trip"
               onClick={() => setMobileOpen(false)}

@@ -308,3 +308,16 @@ a[class*="bg-[#2B6CB0]"]:not(.fixed):not(.absolute)::after {
     display: none;
   }
 }
+
+.kt-auth-slot[data-state="checking"] .kt-auth-in {
+  display: none;
+}
+
+html[data-kt-signed-in="1"] .kt-auth-slot[data-state="checking"] .kt-auth-in {
+  display: inline-flex;
+}
+
+html[data-kt-signed-in="1"] .kt-auth-slot[data-state="checking"] .kt-auth-empty {
+  display: none;
+}
+
