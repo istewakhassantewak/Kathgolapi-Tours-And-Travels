@@ -28,7 +28,7 @@
     "express": "^4.21.2",
     "express-mongo-sanitize": "^2.2.0",
     "express-rate-limit": "^8.7.5",
-    "firebase-admin": "^13.1.0",
+    "firebase-admin": "^14.7.0",
     "helmet": "^8.0.0",
     "libphonenumber-js": "^1.12.22",
     "mongoose": "^9.13.6",
