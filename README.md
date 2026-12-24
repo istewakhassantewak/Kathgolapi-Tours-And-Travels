@@ -5,7 +5,7 @@ Full-stack tour & travel website for **Kathgolapi Tours and Travels** (`www.kath
 - **Office Address:** JCX Business Tower, 5th Floor, Japan Street, Block-I, Bashundhara R/A, Dhaka-1229, Bangladesh
 - **Production Public Site:** `https://www.kathgolapitoursandtravels.com` (`/client` — Next.js 15 App Router + React 19 + Tailwind CSS v4)
 - **Production Admin Panel:** `https://admin.kathgolapitoursandtravels.com` (`/admin` — separate Next.js 15 App Router app, `noindex`, locked behind session cookie)
-- **Production Backend API:** `https://api.kathgolapitoursandtravels.com` (`/server` — Node.js + Express + MongoDB Atlas/Mongoose + Firebase Admin + local/Cloudinary uploads)
+- **Production Backend API:** `https://api.kathgolapitoursandtravels.com` (`/server` — Node.js + Express + MongoDB Atlas/Mongoose + Firebase Admin + local disk uploads)
 
 > **Zero Demo Data:** All dynamic content (packages, destinations, themes, operators, blogs, banners, FAQs, monthly guides, stats, and contact info) comes strictly from **Admin Panel → Express API → MongoDB → Public Pages**. Empty sections stay hidden or show a clean empty state. Only fixed UI labels and the official Bashundhara R/A office address start in code.
 
@@ -82,13 +82,8 @@ Open `http://localhost:3001`.
 | `FIREBASE_PRIVATE_KEY` | Firebase Admin private key (keep `\n` escapes intact) |
 | `OWNER_EMAIL` | Exact email of the single Owner account (`npm run create-owner`) |
 | `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` / `SMTP_FROM` | Optional SMTP settings for lead notifications and admin invite emails |
-| `IMAGE_STORAGE` | `local` (default, saves to server disk) or `cloudinary` |
 | `UPLOAD_DIR` | Folder path for local uploads (default `./uploads`; can be any absolute path) |
 | `PUBLIC_UPLOAD_PATH` | Public URL prefix for served uploads (default `/uploads`) |
-| `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name (only when `IMAGE_STORAGE=cloudinary`) |
-| `CLOUDINARY_API_KEY` | Cloudinary API key (only when `IMAGE_STORAGE=cloudinary`) |
-| `CLOUDINARY_API_SECRET` | Cloudinary API secret (only when `IMAGE_STORAGE=cloudinary`) |
-| `CLOUDINARY_FOLDER` | Upload folder prefix (default `kathgolapi`) |
 | `CAPTCHA_PROVIDER` | `turnstile`, `recaptcha`, or `none` |
 | `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile secret (when enabled) |
 | `RECAPTCHA_SECRET_KEY` | Google reCAPTCHA v3 secret (when enabled) |
@@ -166,12 +161,11 @@ In **Firebase Console → Authentication → Settings → Authorized domains**, 
 
 ## Image Storage on Hostinger
 
-By default (`IMAGE_STORAGE=local`), uploaded images are saved on the backend server disk inside `UPLOAD_DIR/YYYY/MM/` and served at `https://api.kathgolapitoursandtravels.com/uploads/...`. Old Cloudinary image links keep working.
+Uploaded images are saved on the backend server disk inside `UPLOAD_DIR/YYYY/MM/` and served at `https://api.kathgolapitoursandtravels.com/uploads/...`.
 
 - **Important Hostinger note:** When you redeploy a Node.js Web App, Hostinger may clear files inside the app folder. If Hostinger provides a persistent folder outside the deployed app folder, set `UPLOAD_DIR` in `/server/.env` to that full path (for example, `/home/<user>/kathgolapi-uploads`).
 - **How to test persistence:** Upload a test image in the admin panel, confirm it opens on the website, then redeploy `/server` and refresh the page to confirm the image is still there. Also check `https://api.kathgolapitoursandtravels.com/api/health` and verify `"imageStorage": "local"` and `"uploadsWritable": true`.
 - **Backup uploads:** Run `cd server && npm run backup-uploads` to create a timestamped backup archive inside `backups/` next to `UPLOAD_DIR`.
-- **Switch back to Cloudinary:** Set `IMAGE_STORAGE=cloudinary` along with `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` in `/server/.env`, then restart `/server`.
 
 ---
 
@@ -196,7 +190,7 @@ By default (`IMAGE_STORAGE=local`), uploaded images are saved on the backend ser
 - [x] `express-mongo-sanitize` prevents NoSQL injection; `sanitize-html` cleans rich text on server and public client.
 - [x] `helmet` with Content Security Policy and `X-Powered-By` disabled (`poweredByHeader: false` in both Next.js apps).
 - [x] Rate limiting on auth, uploads, and public form endpoints + honeypot & optional Cloudflare Turnstile.
-- [x] Admin-only image uploads (`IMAGE_STORAGE=local` default or `cloudinary`), checked by real file bytes (JPG/PNG/WebP, max 5 MB), path-traversal protection, and automatic cleanup on replace/delete.
+- [x] Admin-only image uploads (local disk storage), checked by real file bytes (JPG/PNG/WebP, max 5 MB), path-traversal protection, and automatic cleanup on replace/delete.
 - [x] No prices, fares, fees, or budgets shown or collected anywhere on the public site, forms, emails, CSV exports, or admin forms.
 - [x] Admin audit log recording every create, update, delete, invite, session, and upload action.
 - [x] `.env*` (except `.env.example`) and service account keys excluded in `.gitignore`.

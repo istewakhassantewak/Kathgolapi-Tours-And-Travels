@@ -42,7 +42,7 @@ const imageAssetSchema = z
   .object({
     url: safeUrl.default(''),
     thumbUrl: safeUrl.default(''),
-    storage: z.enum(['', 'local', 'cloudinary']).default(''),
+    storage: z.enum(['', 'local']).default(''),
     path: z.string().trim().max(400).default(''),
     publicId: z.string().trim().max(240).default(''),
   })
@@ -75,6 +75,7 @@ export const packageSchema = z
     routeBn: z.string().trim().max(220).default(''),
     scope: z.enum(['domestic', 'international']),
     packageType: z.enum(['tour', 'hajj', 'umrah']).default('tour'),
+    travelerTypes: z.array(z.enum(['individual', 'couple', 'group'])).max(3).default([]),
     destinationSlug: z.string().trim().toLowerCase().max(160).default(''),
     destinationName: z.string().trim().max(120).default(''),
     destinationNameBn: z.string().trim().max(120).default(''),
@@ -466,33 +467,9 @@ export const hotelDetailsSchema = z
     }
   });
 
-export const hajjUmrahDetailsSchema = z
+export const tourDetailsSchema = z
   .object({
-    travelMonth: z.string().trim().min(2, 'Preferred travel month is required.').max(60),
-    pilgrims: z.number().int().min(1).max(200).default(1),
-    hotelPreference: z.string().trim().max(100).default(''),
-    roomSharing: z.string().trim().max(80).default(''),
-  })
-  .strict();
-
-export const studentVisaDetailsSchema = z
-  .object({
-    preferredCountry: z.string().trim().min(2, 'Preferred country is required.').max(100),
-    lastEducation: z.string().trim().max(120).default(''),
-    passingYear: z.string().trim().max(20).default(''),
-    englishTestScore: z.string().trim().max(80).default(''),
-    intake: z.string().trim().max(80).default(''),
-  })
-  .strict();
-
-export const visaDetailsSchema = z
-  .object({
-    destinationCountry: z.string().trim().min(2, 'Destination country is required.').max(120),
-    visaType: z
-      .enum(['tourist', 'business', 'student', 'work', 'medical', 'umrah', 'other'])
-      .default('other'),
-    expectedTravelDate: z.string().trim().max(40).default(''),
-    passportAvailable: z.enum(['yes', 'no']).default('yes'),
+    travelerType: z.enum(['individual', 'couple', 'group']).optional(),
   })
   .strict();
 
@@ -548,11 +525,24 @@ function validateTripDetailsIfApplicable(val, ctx) {
         });
       }
     }
+  } else if (val.serviceType === 'tour' || ((val.serviceType === 'umrah' || val.serviceType === 'hajj') && val.packageSlug)) {
+    if (val.details && Object.keys(val.details).length > 0) {
+      const check = tourDetailsSchema.safeParse(val.details);
+      if (!check.success) {
+        for (const issue of check.error.issues) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['details', ...issue.path],
+            message: issue.message,
+          });
+        }
+      }
+    }
   } else if (val.details && Object.keys(val.details).length > 0) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
       path: ['details'],
-      message: 'Extra trip details are only allowed for air ticket and hotel enquiries.',
+      message: 'Extra trip details are only allowed for tour, air ticket, and hotel enquiries.',
     });
   }
 }

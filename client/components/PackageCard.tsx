@@ -1,11 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { Heart, MapPin, Star } from 'lucide-react';
+import { Heart, MapPin, Star, Users } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { getPackageDestinationLabel } from '@/lib/api';
-import { getPackageTypeLabel, pickLang } from '@/lib/i18n';
+import { getPackageTypeLabel, getTravelerTypeLabel, pickLang } from '@/lib/i18n';
 import type { TourPackage } from '@/lib/types';
 import { SafeNextImage } from './ui';
 
@@ -74,6 +74,18 @@ export function PackageCard({ pkg }: { pkg: TourPackage }) {
           <p className="mt-2 text-xs text-[#64748B] flex items-center gap-1.5 truncate">
             <MapPin className="w-3.5 h-3.5 text-[#2B6CB0] shrink-0" />
             <span className="truncate">{route}</span>
+          </p>
+        )}
+
+        {pkg.travelerTypes && pkg.travelerTypes.length > 0 && (
+          <p className="mt-1.5 text-xs text-[#12306B] flex items-center gap-1.5 flex-wrap">
+            <Users className="w-3.5 h-3.5 text-[#D81B60] shrink-0" />
+            <span>
+              {pkg.travelerTypes
+                .map((type) => getTravelerTypeLabel(lang, type))
+                .filter(Boolean)
+                .join(' / ')}
+            </span>
           </p>
         )}
 

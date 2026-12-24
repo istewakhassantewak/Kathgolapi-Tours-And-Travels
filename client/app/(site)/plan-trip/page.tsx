@@ -106,6 +106,7 @@ export default async function PlanTripPage({
                 adults,
               }}
               airlines={airlines}
+              availableTravelerTypes={pkg?.travelerTypes}
               source="plan-trip"
             />
           </div>

@@ -9,7 +9,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { isSafeUrl } from '@/lib/api';
 import { pickLang } from '@/lib/i18n';
-import type { NavCounts, SiteSettings } from '@/lib/types';
+import type { SiteSettings } from '@/lib/types';
 
 function SocialIcon({ name, className = 'w-4 h-4' }: { name: 'facebook' | 'instagram' | 'tiktok' | 'youtube'; className?: string }) {
   switch (name) {
@@ -77,7 +77,7 @@ function LanguageSwitch() {
   );
 }
 
-export function Header({ settings }: { settings: SiteSettings; counts?: NavCounts }) {
+export function Header({ settings }: { settings: SiteSettings }) {
   const pathname = usePathname();
   const { user } = useAuth();
   const { lang, dict } = useLanguage();
@@ -176,7 +176,7 @@ export function Header({ settings }: { settings: SiteSettings; counts?: NavCount
                   className={`min-h-[38px] inline-flex items-center text-[13px] xl:text-sm font-semibold whitespace-nowrap shrink-0 border-b-2 transition-colors ${
                     active
                       ? 'text-[#D81B60] border-[#D81B60]'
-                      : 'text-blue-gradient border-transparent hover:border-[#D81B60]'
+                      : 'text-[#12306B] hover:text-[#D81B60] border-transparent hover:border-[#D81B60]'
                   }`}
                 >
                   {item.label}
@@ -191,7 +191,7 @@ export function Header({ settings }: { settings: SiteSettings; counts?: NavCount
               className="hidden sm:inline-flex items-center gap-1.5 min-h-[38px] text-sm font-semibold text-[#12306B] hover:text-[#D81B60] px-2 whitespace-nowrap transition-colors group"
             >
               <User className="w-4 h-4 shrink-0 text-[#2B6CB0] group-hover:text-[#D81B60] transition-colors" />
-              <span className="text-blue-gradient group-hover:bg-none group-hover:text-[#D81B60]">{user ? dict.nav.account : dict.nav.signIn}</span>
+              <span>{user ? dict.nav.account : dict.nav.signIn}</span>
             </Link>
             <Link
               href="/plan-trip"

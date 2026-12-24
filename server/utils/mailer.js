@@ -62,6 +62,7 @@ const DETAIL_LABELS = {
   passingYear: 'Passing Year',
   englishTestScore: 'English Test Score',
   intake: 'Intake',
+  travelerType: 'Travel Style',
 };
 
 const VALUE_LABELS = {
@@ -77,6 +78,9 @@ const VALUE_LABELS = {
   '3-star': '3 Star',
   '4-star': '4 Star',
   '5-star': '5 Star',
+  individual: 'Individual',
+  couple: 'Couple',
+  group: 'Group',
 };
 
 export async function sendNewLeadNotification(lead, settingsEmail = '') {

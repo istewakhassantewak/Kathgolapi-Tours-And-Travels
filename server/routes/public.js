@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { isDatabaseReady } from '../config/db.js';
-import { DEFAULT_OFFICE_ADDRESS, env, isCloudinaryConfigured, isFirebaseConfigured } from '../config/env.js';
+import { DEFAULT_OFFICE_ADDRESS, env, isFirebaseConfigured } from '../config/env.js';
 import { ensureUploadDirWritable } from '../config/storage.js';
 import {
   Airline,
@@ -32,6 +32,7 @@ import {
   createAuthenticatedLeadSchema,
   createLeadSchema,
   hotelDetailsSchema,
+  tourDetailsSchema,
 } from '../utils/validators.js';
 
 const router = Router();
@@ -91,8 +92,7 @@ router.get('/health', async (_req, res) => {
     service: 'Kathgolapi Tours and Travels API',
     databaseReady: isDatabaseReady(),
     firebaseConfigured: isFirebaseConfigured(),
-    cloudinaryConfigured: isCloudinaryConfigured(),
-    imageStorage: env.imageStorage,
+    imageStorage: 'local',
     uploadsWritable,
     captchaProvider: env.captchaProvider,
   });
@@ -252,6 +252,14 @@ router.get('/public/packages', async (req, res, next) => {
       filter.packageType = { $in: ['umrah', 'hajj'] };
     } else if (requestedPkgType === 'tour') {
       filter.packageType = 'tour';
+    }
+    const requestedTravelerType = String(req.query.travelerType || '').trim().toLowerCase();
+    if (
+      requestedTravelerType === 'individual' ||
+      requestedTravelerType === 'couple' ||
+      requestedTravelerType === 'group'
+    ) {
+      filter.travelerTypes = requestedTravelerType;
     }
     if (typeof req.query.category === 'string' && req.query.category.trim()) {
       filter.categorySlug = req.query.category.trim().toLowerCase();
@@ -586,6 +594,12 @@ function sanitizeLeadDetails(serviceType, rawDetails) {
       children: p.children,
       hotelCategory: p.hotelCategory,
     };
+  }
+  if (serviceType === 'tour' || serviceType === 'umrah' || serviceType === 'hajj') {
+    if (rawDetails && typeof rawDetails === 'object' && Object.keys(rawDetails).length > 0) {
+      const p = tourDetailsSchema.parse(rawDetails);
+      return p.travelerType ? { travelerType: p.travelerType } : {};
+    }
   }
   return {};
 }

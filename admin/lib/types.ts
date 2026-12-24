@@ -1,5 +1,6 @@
 export type TravelScope = 'domestic' | 'international';
 export type PackageType = 'tour' | 'hajj' | 'umrah';
+export type TravelerType = 'individual' | 'couple' | 'group';
 export type ServiceType = 'air-ticket' | 'hajj' | 'umrah' | 'student-visa' | 'other';
 export type VisaType = 'tourist' | 'business' | 'student' | 'work' | 'medical' | 'umrah' | 'other';
 export type AirlineScope = 'domestic' | 'international' | 'both';
@@ -12,7 +13,7 @@ export interface ImageAsset {
   url: string;
   publicId: string;
   thumbUrl?: string;
-  storage?: 'local' | 'cloudinary' | '';
+  storage?: 'local' | '';
   path?: string;
 }
 
@@ -33,6 +34,7 @@ export interface TourPackage {
   routeBn?: string;
   scope: TravelScope;
   packageType?: PackageType;
+  travelerTypes?: TravelerType[];
   destinationSlug: string;
   destinationName: string;
   destinationNameBn?: string;
@@ -283,6 +285,7 @@ export interface LeadDetails {
   visaType?: VisaType;
   expectedTravelDate?: string;
   passportAvailable?: 'yes' | 'no';
+  travelerType?: TravelerType;
 }
 
 export interface Lead {

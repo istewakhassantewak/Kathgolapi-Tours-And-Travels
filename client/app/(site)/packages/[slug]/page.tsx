@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { Check, Clock, Globe2, MapPin, ShieldCheck, Star, Tag, X } from 'lucide-react';
+import { Check, Clock, Globe2, MapPin, ShieldCheck, Star, Tag, Users, X } from 'lucide-react';
 import { EnquiryForm } from '@/components/EnquiryForm';
 import { SafeNextImage } from '@/components/ui';
 import {
@@ -10,7 +10,14 @@ import {
   sanitizeDisplayHtml,
   SITE_URL,
 } from '@/lib/api';
-import { getDictionary, getPackageTypeLabel, getScopeLabel, pickLang, pickLangList } from '@/lib/i18n';
+import {
+  getDictionary,
+  getPackageTypeLabel,
+  getScopeLabel,
+  getTravelerTypeLabel,
+  pickLang,
+  pickLangList,
+} from '@/lib/i18n';
 import { getServerLang } from '@/lib/i18n/server';
 import { buildBreadcrumbJsonLd, buildPageMetadata, safeJsonLd } from '@/lib/seo';
 import { serverApiGet, serverMetadataGet } from '@/lib/server-api';
@@ -171,6 +178,20 @@ export default async function PackageDetailPage({
                         </div>
                       </div>
                     )}
+                    {pkg.travelerTypes && pkg.travelerTypes.length > 0 && (
+                      <div className="flex items-start gap-2.5">
+                        <Users className="w-4 h-4 text-[#D81B60] mt-0.5 shrink-0" />
+                        <div>
+                          <dt className="text-[11px] font-medium text-[#64748B]">{dict.packages.travelStyleLabel}</dt>
+                          <dd className="font-semibold text-[#0F172A]">
+                            {pkg.travelerTypes
+                              .map((type) => getTravelerTypeLabel(lang, type))
+                              .filter(Boolean)
+                              .join(' / ')}
+                          </dd>
+                        </div>
+                      </div>
+                    )}
                     {pkg.operatorName && (
                       <div className="flex items-start gap-2.5">
                         <ShieldCheck className="w-4 h-4 text-[#16A34A] mt-0.5 shrink-0" />
@@ -261,6 +282,7 @@ export default async function PackageDetailPage({
               defaultPackageTitle={title}
               defaultPackageSlug={pkg.slug}
               defaultServiceType={enquiryType}
+              availableTravelerTypes={pkg.travelerTypes}
               source="package-detail"
             />
           </aside>

@@ -13,6 +13,7 @@ import {
   getHotelCategoryLabel,
   getScopeLabel,
   getServiceTypeLabel,
+  getTravelerTypeLabel,
   getTripTypeLabel,
   translateValidationMessage,
 } from '@/lib/i18n';
@@ -30,6 +31,7 @@ import type {
   HotelCategory,
   LeadDetails,
   LeadServiceType,
+  TravelerType,
   TravelScope,
 } from '@/lib/types';
 import { getTurnstileConfig, TurnstileWidget } from './TurnstileWidget';
@@ -42,6 +44,7 @@ interface EnquiryFormProps {
   defaultServiceTitle?: string;
   defaultServiceSlug?: string;
   defaultDetails?: Partial<LeadDetails>;
+  availableTravelerTypes?: TravelerType[];
   airlines?: Airline[];
   source?: string;
   compact?: boolean;
@@ -54,6 +57,7 @@ export function EnquiryForm({
   defaultServiceTitle = '',
   defaultServiceSlug = '',
   defaultDetails,
+  availableTravelerTypes,
   airlines = [],
   source = 'website',
   compact = false,
@@ -113,6 +117,10 @@ export function EnquiryForm({
   const [hotelCategory, setHotelCategory] = useState<HotelCategory>(
     defaultDetails?.hotelCategory || 'any'
   );
+  const [travelerType, setTravelerType] = useState<TravelerType | ''>(
+    defaultDetails?.travelerType ||
+      (availableTravelerTypes?.length === 1 ? availableTravelerTypes[0] : '')
+  );
 
   const [honeypot, setHoneypot] = useState('');
   const [captchaToken, setCaptchaToken] = useState('');
@@ -125,10 +133,30 @@ export function EnquiryForm({
 
   const isAirTicket = serviceType === 'air-ticket';
   const isHotel = serviceType === 'hotel';
+  const showTravelStyle =
+    serviceType === 'tour' ||
+    ((serviceType === 'umrah' || serviceType === 'hajj') && Boolean(defaultPackageSlug));
+  const travelStyleOptions: TravelerType[] = useMemo(
+    () =>
+      availableTravelerTypes && availableTravelerTypes.length > 0
+        ? availableTravelerTypes
+        : ['individual', 'couple', 'group'],
+    [availableTravelerTypes]
+  );
 
   useEffect(() => {
     setServiceType(defaultServiceType);
   }, [defaultServiceType]);
+
+  useEffect(() => {
+    if (defaultDetails?.travelerType) {
+      setTravelerType(defaultDetails.travelerType);
+    } else if (availableTravelerTypes?.length === 1) {
+      setTravelerType(availableTravelerTypes[0]);
+    } else if (availableTravelerTypes && availableTravelerTypes.length > 0) {
+      setTravelerType((prev) => (prev && availableTravelerTypes.includes(prev) ? prev : ''));
+    }
+  }, [defaultDetails?.travelerType, availableTravelerTypes]);
 
   useEffect(() => {
     if (airlines.length > 0) {
@@ -461,6 +489,10 @@ export function EnquiryForm({
       };
     }
 
+    if (showTravelStyle && travelerType) {
+      payload.details = { travelerType };
+    }
+
     if (turnstileEnabled && !captchaToken) {
       setError(dict.form.validation.captchaFailed);
       return;
@@ -550,6 +582,32 @@ export function EnquiryForm({
       {defaultServiceTitle && !isAirTicket && !isHotel && (
         <div className="bg-[#E8F1FB] text-[#12306B] text-xs font-medium rounded-[10px] px-3.5 py-2.5">
           {dict.form.selectedService} <span className="font-semibold">{defaultServiceTitle}</span>
+        </div>
+      )}
+
+      {showTravelStyle && (
+        <div>
+          <p className="text-xs font-semibold text-[#12306B] mb-1.5">{dict.form.travelStyle}</p>
+          <div className="flex flex-wrap gap-2" role="group" aria-label={dict.form.travelStyle}>
+            {travelStyleOptions.map((option) => {
+              const active = travelerType === option;
+              return (
+                <button
+                  key={option}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setTravelerType((prev) => (prev === option ? '' : option))}
+                  className={`min-h-[40px] px-4 py-1.5 text-xs font-semibold rounded-[10px] border transition-colors ${
+                    active
+                      ? 'bg-[#D81B60] border-[#D81B60] text-white'
+                      : 'bg-white border-slate-200 text-[#12306B] hover:border-[#D81B60] hover:text-[#D81B60]'
+                  }`}
+                >
+                  {getTravelerTypeLabel(lang, option)}
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
 

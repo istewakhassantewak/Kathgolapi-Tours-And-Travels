@@ -39,6 +39,7 @@ const DETAIL_LABELS: Record<string, string> = {
   visaType: 'Visa Type',
   expectedTravelDate: 'Expected Travel Date',
   passportAvailable: 'Passport Available',
+  travelerType: 'Travel Style',
 };
 
 const VALUE_LABELS: Record<string, string> = {
@@ -54,6 +55,9 @@ const VALUE_LABELS: Record<string, string> = {
   '3-star': '3 Star',
   '4-star': '4 Star',
   '5-star': '5 Star',
+  individual: 'Individual',
+  couple: 'Couple',
+  group: 'Group',
 };
 
 export default function AdminLeadsPage() {

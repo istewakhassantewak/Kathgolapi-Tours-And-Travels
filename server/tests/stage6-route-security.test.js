@@ -121,7 +121,7 @@ test('production headers on client and admin Next.js apps are strict and allow G
     assert.match(clientCsp, /frame-ancestors 'none'/);
     assert.match(clientCsp, /object-src 'none'/);
     assert.match(clientCsp, /accounts\.google\.com/);
-    assert.match(clientCsp, /res\.cloudinary\.com/);
+    assert.doesNotMatch(clientCsp, /res\.cloudinary\.com/);
     assert.match(clientCsp, /api\.kathgolapitoursandtravels\.com/);
     assert.match(clientCsp, /upgrade-insecure-requests/);
     assert.doesNotMatch(clientCsp, /'unsafe-eval'/);
@@ -136,7 +136,7 @@ test('production headers on client and admin Next.js apps are strict and allow G
     assert.match(adminCsp, /frame-ancestors 'none'/);
     assert.match(adminCsp, /frame-src 'none'/);
     assert.match(adminCsp, /object-src 'none'/);
-    assert.match(adminCsp, /res\.cloudinary\.com/);
+    assert.doesNotMatch(adminCsp, /res\.cloudinary\.com/);
     assert.match(adminCsp, /api\.kathgolapitoursandtravels\.com/);
     assert.match(adminCsp, /upgrade-insecure-requests/);
     assert.doesNotMatch(adminCsp, /'unsafe-eval'/);

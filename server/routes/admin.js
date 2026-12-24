@@ -10,7 +10,6 @@ import {
   MAX_IMAGE_BYTES,
   saveUploadedImage,
 } from '../config/storage.js';
-import { deleteImageByPublicId } from '../config/cloudinary.js';
 import {
   requireAdmin,
   requireOwner,
@@ -189,7 +188,7 @@ router.get('/dashboard', async (_req, res, next) => {
   }
 });
 
-// Admin image upload (local disk by default, or Cloudinary when IMAGE_STORAGE=cloudinary)
+// Admin image upload (local disk storage)
 // Validates real file bytes (magic numbers), JPG/PNG/WebP, max 5 MB
 router.post('/upload', uploadLimiter, upload.single('image'), async (req, res, next) => {
   try {
@@ -197,12 +196,12 @@ router.post('/upload', uploadLimiter, upload.single('image'), async (req, res, n
       return res.status(400).json({ error: 'Upload a valid JPG, PNG, or WebP image under 5 MB.' });
     }
     const folder = typeof req.body?.folder === 'string' ? req.body.folder : 'general';
-    const asset = await saveUploadedImage(req.file, folder);
+    const asset = await saveUploadedImage(req.file);
     await writeAuditLog(
       req,
       'upload',
-      asset.storage || env.imageStorage,
-      asset.path || asset.publicId || asset.url,
+      asset.storage || 'local',
+      asset.path || asset.url,
       `Uploaded image to ${folder}`
     );
     res.status(201).json(asset);
@@ -216,7 +215,6 @@ router.post('/upload', uploadLimiter, upload.single('image'), async (req, res, n
 
 router.delete('/upload', requireRecentReauth, async (req, res, next) => {
   try {
-    const publicId = typeof req.body?.publicId === 'string' ? req.body.publicId.trim() : '';
     const relPath = typeof req.body?.path === 'string' ? req.body.path.trim() : '';
     const url = typeof req.body?.url === 'string' ? req.body.url.trim() : '';
 
@@ -230,12 +228,7 @@ router.delete('/upload', requireRecentReauth, async (req, res, next) => {
       return res.json({ ok: true });
     }
 
-    if (!publicId || publicId.length > 240) {
-      return res.status(400).json({ error: 'Valid image path or publicId is required.' });
-    }
-    await deleteImageByPublicId(publicId);
-    await writeAuditLog(req, 'delete', 'cloudinary', publicId, 'Deleted image asset');
-    res.json({ ok: true });
+    return res.status(400).json({ error: 'Valid uploaded image path is required.' });
   } catch (err) {
     next(err);
   }

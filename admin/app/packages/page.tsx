@@ -12,7 +12,20 @@ import type {
   ItineraryDay,
   PackageType,
   TourPackage,
+  TravelerType,
 } from '@/lib/types';
+
+const TRAVELER_TYPE_OPTIONS: Array<{ value: TravelerType; label: string }> = [
+  { value: 'individual', label: 'Individual' },
+  { value: 'couple', label: 'Couple' },
+  { value: 'group', label: 'Group' },
+];
+
+const TRAVELER_TYPE_LABELS: Record<TravelerType, string> = {
+  individual: 'Individual',
+  couple: 'Couple',
+  group: 'Group',
+};
 
 interface PackageFormState {
   title: string;
@@ -22,6 +35,7 @@ interface PackageFormState {
   routeBn: string;
   scope: 'domestic' | 'international' | '';
   packageType: PackageType;
+  travelerTypes: TravelerType[];
   destinationSlug: string;
   destinationName: string;
   destinationNameBn: string;
@@ -59,6 +73,7 @@ const EMPTY_FORM: PackageFormState = {
   routeBn: '',
   scope: '',
   packageType: 'tour',
+  travelerTypes: [],
   destinationSlug: '',
   destinationName: '',
   destinationNameBn: '',
@@ -179,6 +194,7 @@ export default function AdminPackagesPage() {
       routeBn: pkg.routeBn || '',
       scope: pkg.scope === 'domestic' || pkg.scope === 'international' ? pkg.scope : '',
       packageType: pkg.packageType === 'hajj' ? 'umrah' : (pkg.packageType || 'tour'),
+      travelerTypes: Array.isArray(pkg.travelerTypes) ? pkg.travelerTypes : [],
       destinationSlug: pkg.destinationSlug || '',
       destinationName: pkg.destinationName || '',
       destinationNameBn: pkg.destinationNameBn || '',
@@ -286,6 +302,7 @@ export default function AdminPackagesPage() {
       routeBn: form.routeBn.trim(),
       scope: form.scope,
       packageType: form.packageType,
+      travelerTypes: form.travelerTypes,
       destinationSlug: form.destinationSlugs[0] || form.destinationSlug.trim(),
       destinationName: form.destinationNames[0] || form.destinationName.trim(),
       destinationNameBn: form.destinationNamesBn[0] || form.destinationNameBn.trim(),
@@ -454,6 +471,11 @@ export default function AdminPackagesPage() {
                       <dd className="text-[#0F172A] font-medium">
                         {PACKAGE_TYPE_LABELS[pkg.packageType || 'tour']} ·{' '}
                         {pkg.scope === 'domestic' ? 'Bangladesh' : 'International'}
+                        {pkg.travelerTypes && pkg.travelerTypes.length > 0 && (
+                          <span className="block text-[11px] text-[#2B6CB0] mt-0.5">
+                            {pkg.travelerTypes.map((t) => TRAVELER_TYPE_LABELS[t] || t).join(' / ')}
+                          </span>
+                        )}
                       </dd>
                     </div>
                     <div>
@@ -504,6 +526,18 @@ export default function AdminPackagesPage() {
                           {PACKAGE_TYPE_LABELS[pkg.packageType || 'tour']}
                         </span>
                         {pkg.scope === 'domestic' ? 'Bangladesh' : 'International'}
+                        {pkg.travelerTypes && pkg.travelerTypes.length > 0 && (
+                          <div className="flex flex-wrap gap-1 mt-1">
+                            {pkg.travelerTypes.map((t) => (
+                              <span
+                                key={t}
+                                className="inline-block px-1.5 py-0.5 rounded text-[10px] font-medium bg-pink-50 text-[#D81B60]"
+                              >
+                                {TRAVELER_TYPE_LABELS[t] || t}
+                              </span>
+                            ))}
+                          </div>
+                        )}
                       </td>
                       <td className="px-5 py-3.5 tabular-nums whitespace-nowrap">
                         {pkg.days}D / {pkg.nights}N
@@ -679,6 +713,41 @@ export default function AdminPackagesPage() {
                     <option value="tour">Tour Package</option>
                     <option value="umrah">Umrah Package</option>
                   </select>
+                </div>
+                <div>
+                  <span className="block text-xs font-semibold text-[#12306B] mb-1.5">
+                    Travel Style (select one or more)
+                  </span>
+                  <div className="flex flex-wrap gap-2 min-h-[44px] items-center">
+                    {TRAVELER_TYPE_OPTIONS.map((opt) => {
+                      const checked = form.travelerTypes.includes(opt.value);
+                      return (
+                        <label
+                          key={opt.value}
+                          className={`min-h-[40px] inline-flex items-center gap-2 px-3.5 py-1.5 rounded-[8px] border text-xs font-semibold cursor-pointer transition-colors ${
+                            checked
+                              ? 'bg-[#D81B60] text-white border-[#D81B60]'
+                              : 'bg-white text-[#12306B] border-slate-200 hover:border-[#D81B60]'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={(e) => {
+                              setForm((prev) => ({
+                                ...prev,
+                                travelerTypes: e.target.checked
+                                  ? Array.from(new Set([...prev.travelerTypes, opt.value]))
+                                  : prev.travelerTypes.filter((v) => v !== opt.value),
+                              }));
+                            }}
+                            className="sr-only"
+                          />
+                          {opt.label}
+                        </label>
+                      );
+                    })}
+                  </div>
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-[#12306B] mb-1.5">Route</label>

@@ -57,7 +57,6 @@ function resolveUploadDir(raw) {
     : path.resolve(serverRoot, trimmed);
 }
 
-const rawImageStorage = String(process.env.IMAGE_STORAGE || 'local').trim().toLowerCase();
 const adminOrigin = normalizeOrigin(
   process.env.ADMIN_ORIGIN,
   isProd ? PROD_ADMIN_ORIGIN : 'http://localhost:3001'
@@ -100,13 +99,8 @@ export const env = {
   firebasePrivateKey: (process.env.FIREBASE_PRIVATE_KEY || '').replace(/\\n/g, '\n'),
   ownerEmail: (process.env.OWNER_EMAIL || '').trim().toLowerCase(),
   firstAdminEmail: (process.env.FIRST_ADMIN_EMAIL || '').trim().toLowerCase(),
-  imageStorage: rawImageStorage === 'cloudinary' ? 'cloudinary' : 'local',
   uploadDir: resolveUploadDir(process.env.UPLOAD_DIR),
   publicUploadPath: normalizePublicPath(process.env.PUBLIC_UPLOAD_PATH),
-  cloudinaryCloudName: process.env.CLOUDINARY_CLOUD_NAME || '',
-  cloudinaryApiKey: process.env.CLOUDINARY_API_KEY || '',
-  cloudinaryApiSecret: process.env.CLOUDINARY_API_SECRET || '',
-  cloudinaryFolder: process.env.CLOUDINARY_FOLDER || 'kathgolapi',
   captchaProvider: (process.env.CAPTCHA_PROVIDER || 'none').toLowerCase(),
   turnstileSecret: process.env.TURNSTILE_SECRET_KEY || '',
   recaptchaSecret: process.env.RECAPTCHA_SECRET_KEY || '',
@@ -119,10 +113,6 @@ export const env = {
   smtpFrom: (process.env.SMTP_FROM || '').trim(),
   adminNotifyEmail: (process.env.ADMIN_NOTIFY_EMAIL || '').trim(),
 };
-
-export function isCloudinaryConfigured() {
-  return Boolean(env.cloudinaryCloudName && env.cloudinaryApiKey && env.cloudinaryApiSecret);
-}
 
 export function isFirebaseConfigured() {
   return Boolean(env.firebaseProjectId && env.firebaseClientEmail && env.firebasePrivateKey);

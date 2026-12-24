@@ -87,6 +87,11 @@ const en = {
       hajj: 'Umrah',
       umrah: 'Umrah',
     },
+    travelerType: {
+      individual: 'Individual',
+      couple: 'Couple',
+      group: 'Group',
+    },
     serviceType: {
       tour: 'Tour Package',
       'air-ticket': 'Air Ticket',
@@ -257,6 +262,8 @@ const en = {
     searchPlaceholder: 'Search by title, destination, or route...',
     typeLabel: 'Package Type',
     allTypes: 'All Types',
+    travelStyleLabel: 'Travel Style',
+    allTravelStyles: 'All Styles',
     sortLabel: 'Sort by',
     sortFeatured: 'Featured',
     sortNewest: 'Newest',
@@ -471,6 +478,7 @@ const en = {
     checkOut: 'Check-Out Date',
     rooms: 'Rooms',
     hotelCategory: 'Hotel Category',
+    travelStyle: 'Travel Style',
     submitEnquiry: 'Submit Enquiry',
     submitting: 'Submitting...',
     selectedPackage: 'Selected Package:',

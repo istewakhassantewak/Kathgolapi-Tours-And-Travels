@@ -89,6 +89,11 @@ const bn: Dictionary = {
       hajj: 'ওমরাহ',
       umrah: 'ওমরাহ',
     },
+    travelerType: {
+      individual: 'একক',
+      couple: 'কাপল',
+      group: 'গ্রুপ',
+    },
     serviceType: {
       tour: 'ট্যুর প্যাকেজ',
       'air-ticket': 'এয়ার টিকেট',
@@ -259,6 +264,8 @@ const bn: Dictionary = {
     searchPlaceholder: 'নাম, গন্তব্য বা রুট দিয়ে খুঁজুন...',
     typeLabel: 'প্যাকেজের ধরন',
     allTypes: 'সব ধরন',
+    travelStyleLabel: 'ভ্রমণের ধরন',
+    allTravelStyles: 'সব ধরন',
     sortLabel: 'সাজান',
     sortFeatured: 'বিশেষ',
     sortNewest: 'নতুন',
@@ -473,6 +480,7 @@ const bn: Dictionary = {
     checkOut: 'চেক-আউট তারিখ',
     rooms: 'রুম সংখ্যা',
     hotelCategory: 'হোটেল ক্যাটাগরি',
+    travelStyle: 'ভ্রমণের ধরন',
     submitEnquiry: 'এনকোয়ারি জমা দিন',
     submitting: 'জমা দেওয়া হচ্ছে...',
     selectedPackage: 'নির্বাচিত প্যাকেজ:',

@@ -1,10 +1,9 @@
 import crypto from 'crypto';
 import fs from 'fs/promises';
 import path from 'path';
-import { deleteImageByPublicId, MAX_IMAGE_BYTES, uploadImageBuffer } from './cloudinary.js';
 import { env } from './env.js';
 
-export { MAX_IMAGE_BYTES };
+export const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
 
 const MAX_WIDTH = 1920;
 const THUMB_WIDTH = 480;
@@ -108,7 +107,7 @@ function extractLocalRelPath(input) {
   const trimmed = input.trim();
   if (!trimmed) return '';
 
-  // Reject full remote URLs (e.g. legacy Cloudinary URLs)
+  // Reject full remote URLs
   if (/^https?:\/\//i.test(trimmed)) return '';
 
   const prefix = `${env.publicUploadPath}/`;
@@ -152,7 +151,6 @@ export function assetKey(asset) {
     const rel = extractLocalRelPath(asset.path || asset.url);
     return rel ? `local:${rel}` : '';
   }
-  if (asset.publicId) return `cloudinary:${asset.publicId}`;
   return '';
 }
 
@@ -299,7 +297,7 @@ export async function deleteLocalImage(assetOrPath) {
   return deletedAny;
 }
 
-export async function saveUploadedImage(file, subFolder = 'general') {
+export async function saveUploadedImage(file) {
   if (!file || !Buffer.isBuffer(file.buffer)) {
     const err = new Error('Upload a valid JPG, PNG, or WebP image under 5 MB.');
     err.status = 400;
@@ -311,17 +309,6 @@ export async function saveUploadedImage(file, subFolder = 'general') {
     throw err;
   }
 
-  if (env.imageStorage === 'cloudinary') {
-    const result = await uploadImageBuffer(file.buffer, subFolder);
-    return {
-      url: result.url,
-      thumbUrl: result.url,
-      storage: 'cloudinary',
-      path: '',
-      publicId: result.publicId,
-    };
-  }
-
   return saveLocalImage(file.buffer);
 }
 
@@ -329,9 +316,5 @@ export async function deleteStoredImage(asset) {
   if (!asset) return;
   if (isLocalAsset(asset)) {
     await deleteLocalImage(asset);
-    return;
-  }
-  if (asset.publicId) {
-    await deleteImageByPublicId(asset.publicId);
   }
 }

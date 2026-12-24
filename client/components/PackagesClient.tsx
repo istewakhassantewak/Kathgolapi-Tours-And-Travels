@@ -7,7 +7,7 @@ import { PackageCard } from '@/components/PackageCard';
 import { EmptyState, SectionTitle, SkeletonCard } from '@/components/ui';
 import { useLanguage } from '@/context/LanguageContext';
 import { apiRequest } from '@/lib/api';
-import { getPackageTypeLabel, getScopeLabel } from '@/lib/i18n';
+import { getPackageTypeLabel, getScopeLabel, getTravelerTypeLabel } from '@/lib/i18n';
 import type { TourPackage } from '@/lib/types';
 
 function normalizeScope(raw: string | null): '' | 'domestic' | 'international' {
@@ -32,6 +32,7 @@ export function PackagesClient() {
     normalizeScope(params.get('scope'))
   );
   const [packageType, setPackageType] = useState(params.get('packageType') || '');
+  const [travelerType, setTravelerType] = useState(params.get('travelerType') || '');
   const [duration, setDuration] = useState(params.get('duration') || '');
   const [sort, setSort] = useState('');
   const [page, setPage] = useState(1);
@@ -68,6 +69,7 @@ export function PackagesClient() {
       if (q.trim()) qs.set('q', q.trim());
       if (scope) qs.set('scope', scope);
       if (packageType) qs.set('packageType', packageType);
+      if (travelerType) qs.set('travelerType', travelerType);
       if (duration) qs.set('duration', duration);
       if (sort) qs.set('sort', sort);
       qs.set('page', String(page));
@@ -87,7 +89,7 @@ export function PackagesClient() {
     } finally {
       setLoading(false);
     }
-  }, [q, scope, packageType, duration, sort, page, dict.packages.loadErrorTitle]);
+  }, [q, scope, packageType, travelerType, duration, sort, page, dict.packages.loadErrorTitle]);
 
   useEffect(() => {
     void load();
@@ -96,6 +98,7 @@ export function PackagesClient() {
   const reset = () => {
     setQ('');
     setPackageType('');
+    setTravelerType('');
     setDuration('');
     setSort('');
     setPage(1);
@@ -198,6 +201,16 @@ export function PackagesClient() {
                   <option value="">{dict.packages.allTypes}</option>
                   <option value="tour">{getPackageTypeLabel(lang, 'tour')}</option>
                   <option value="umrah">{getPackageTypeLabel(lang, 'umrah')}</option>
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="pkg-filter-traveler-type" className="block text-xs font-semibold text-[#12306B] mb-1">{dict.packages.travelStyleLabel}</label>
+                <select id="pkg-filter-traveler-type" value={travelerType} onChange={(e) => { setTravelerType(e.target.value); setPage(1); }} className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm border border-slate-200 rounded-[10px] bg-white">
+                  <option value="">{dict.packages.allTravelStyles}</option>
+                  <option value="individual">{getTravelerTypeLabel(lang, 'individual')}</option>
+                  <option value="couple">{getTravelerTypeLabel(lang, 'couple')}</option>
+                  <option value="group">{getTravelerTypeLabel(lang, 'group')}</option>
                 </select>
               </div>
 

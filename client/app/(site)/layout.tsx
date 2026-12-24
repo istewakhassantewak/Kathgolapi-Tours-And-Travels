@@ -156,7 +156,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
-      <Header settings={settings} counts={counts} />
+      <Header settings={settings} />
       <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">{children}</main>
       <Footer settings={settings} counts={counts} />
       <FloatingContactButtons settings={settings} />

@@ -5,7 +5,7 @@ const ImageAssetSchema = new Schema(
   {
     url: { type: String, default: '', trim: true, maxlength: 600 },
     thumbUrl: { type: String, default: '', trim: true, maxlength: 600 },
-    storage: { type: String, enum: ['', 'local', 'cloudinary'], default: '' },
+    storage: { type: String, enum: ['', 'local'], default: '' },
     path: { type: String, default: '', trim: true, maxlength: 400 },
     publicId: { type: String, default: '', trim: true, maxlength: 240 },
   },
@@ -32,6 +32,11 @@ const packageSchema = new Schema(
     routeBn: { type: String, default: '', trim: true, maxlength: 220 },
     scope: { type: String, enum: ['domestic', 'international'], required: true, index: true },
     packageType: { type: String, enum: ['tour', 'hajj', 'umrah'], default: 'tour', index: true },
+    travelerTypes: {
+      type: [{ type: String, enum: ['individual', 'couple', 'group'] }],
+      default: [],
+      index: true,
+    },
     destinationSlug: { type: String, default: '', lowercase: true, trim: true, index: true },
     destinationName: { type: String, default: '', trim: true, maxlength: 120 },
     destinationNameBn: { type: String, default: '', trim: true, maxlength: 120 },

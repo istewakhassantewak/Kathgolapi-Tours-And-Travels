@@ -8,7 +8,7 @@ This document explains how this website is protected in simple words.
 
 | Header | What it does | Where it is set |
 |---|---|---|
-| **Content-Security-Policy (CSP)** | Blocks unknown scripts and prevents attackers from putting the site inside another website (`frame-ancestors 'none'`). Allows Firebase Google sign-in on `/client`, email/password Firebase auth on `/admin`, your API images, Cloudinary images, Google Fonts, and Turnstile/reCAPTCHA. | `/client/next.config.mjs`, `/admin/next.config.mjs`, `/server/middleware/security.js` |
+| **Content-Security-Policy (CSP)** | Blocks unknown scripts and prevents attackers from putting the site inside another website (`frame-ancestors 'none'`). Allows Firebase Google sign-in on `/client`, email/password Firebase auth on `/admin`, your API images, Google Fonts, and Turnstile/reCAPTCHA. | `/client/next.config.mjs`, `/admin/next.config.mjs`, `/server/middleware/security.js` |
 | **Strict-Transport-Security (HSTS)** | Tells browsers to always use HTTPS (`max-age=31536000; includeSubDomains; preload`) in production. | `/client/next.config.mjs`, `/admin/next.config.mjs`, `/server/middleware/security.js`, `/deployment/nginx.conf` |
 | **X-Content-Type-Options: nosniff** | Stops browsers from guessing file types (helps stop script attacks). | All 3 apps + Nginx |
 | **Referrer-Policy: strict-origin-when-cross-origin** | Shares less page URL info when clicking external links. | All 3 apps + Nginx |

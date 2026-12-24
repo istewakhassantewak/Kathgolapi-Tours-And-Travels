@@ -15,7 +15,6 @@ function getApiOrigin() {
 
 function buildRemotePatterns() {
   const patterns = [
-    { protocol: 'https', hostname: 'res.cloudinary.com' },
     { protocol: 'https', hostname: 'api.kathgolapitoursandtravels.com' },
     { protocol: 'http', hostname: 'localhost', port: '5000' },
   ];
@@ -59,7 +58,6 @@ function buildAdminCspHeader() {
       'blob:',
       apiOrigin,
       'https://api.kathgolapitoursandtravels.com',
-      'https://res.cloudinary.com',
     ])
   );
 

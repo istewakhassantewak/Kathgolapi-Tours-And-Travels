@@ -34,8 +34,7 @@ export function normalizeImageAsset(asset?: Partial<ImageAsset> | null): ImageAs
   return {
     url: asset.url.trim(),
     thumbUrl: typeof asset.thumbUrl === 'string' ? asset.thumbUrl.trim() : '',
-    storage:
-      asset.storage === 'local' || asset.storage === 'cloudinary' ? asset.storage : '',
+    storage: asset.storage === 'local' ? 'local' : '',
     path: typeof asset.path === 'string' ? asset.path.trim() : '',
     publicId: typeof asset.publicId === 'string' ? asset.publicId.trim() : '',
   };

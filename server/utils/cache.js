@@ -15,11 +15,6 @@ export function clearPublicCache() {
   store.clear();
 }
 
-export function getPublicCacheStats() {
-  pruneExpired(Date.now());
-  return { size: store.size, maxEntries: MAX_CACHE_ENTRIES };
-}
-
 export function publicCacheMiddleware(ttlMs = DEFAULT_TTL_MS) {
   return (req, res, next) => {
     if (req.method !== 'GET') return next();

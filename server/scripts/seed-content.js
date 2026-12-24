@@ -306,7 +306,7 @@ async function main() {
   );
 
   await mongoose.connect(env.mongodbUri);
-  console.log(`[INFO] Connected to MongoDB. Storage mode: ${env.imageStorage}`);
+  console.log('[INFO] Connected to MongoDB. Storage mode: local');
 
   const existingV2 = await SeedMeta.findOne({ key: SEED_KEY }).lean();
   if (existingV2) {

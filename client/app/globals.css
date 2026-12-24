@@ -196,30 +196,6 @@
   color: transparent;
 }
 
-.text-blue-gradient {
-  background-image: linear-gradient(
-    180deg,
-    #0a2152 0%,
-    #16428e 52%,
-    #2563eb 100%
-  );
-  background-size: 100% 1.25em;
-  background-size: 100% 1lh;
-  background-repeat: repeat-y;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-a.text-blue-gradient:hover,
-button.text-blue-gradient:hover,
-.group:hover .text-blue-gradient {
-  background-image: none;
-  -webkit-background-clip: border-box;
-  background-clip: border-box;
-  color: #d81b60;
-}
-
 main :is(h1, h2, h3, h4)[class*="text-[#12306B]"]:not([class*="text-white"]),
 main :is(h1, h2, h3, h4)[class*="text-[#0F172A]"]:not([class*="text-white"]),
 main :is(h1, h2, h3, h4)[class*="text-[#0C2250]"]:not([class*="text-white"]) {
@@ -296,8 +272,7 @@ a[class*="bg-[#2B6CB0]"]:not(.fixed):not(.absolute)::after {
   }
   .text-shine,
   .text-shine-dark,
-  .text-shine-pink,
-  .text-blue-gradient {
+  .text-shine-pink {
     animation: none;
     background-image: none;
     -webkit-background-clip: border-box;
@@ -311,9 +286,6 @@ a[class*="bg-[#2B6CB0]"]:not(.fixed):not(.absolute)::after {
   }
   .text-shine-pink {
     color: #2b6cb0;
-  }
-  .text-blue-gradient {
-    color: #12306b;
   }
   main :is(h1, h2, h3, h4)[class*="text-[#12306B]"]:not([class*="text-white"]),
   main :is(h1, h2, h3, h4)[class*="text-[#0F172A]"]:not([class*="text-white"]),

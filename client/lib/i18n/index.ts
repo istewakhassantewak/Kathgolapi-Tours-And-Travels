@@ -54,6 +54,12 @@ export function getPackageTypeLabel(lang: Lang, type?: string): string {
   return dict.enums.packageType.tour;
 }
 
+export function getTravelerTypeLabel(lang: Lang, type?: string): string {
+  const dict = getDictionary(lang);
+  const map = dict.enums.travelerType as Record<string, string>;
+  return (type && map[type]) || '';
+}
+
 export function getServiceTypeLabel(lang: Lang, type?: string): string {
   const dict = getDictionary(lang);
   const map = dict.enums.serviceType as Record<string, string>;
