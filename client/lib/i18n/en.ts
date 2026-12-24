@@ -228,7 +228,7 @@ const en = {
     routesEyebrow: 'Flight Connections',
     routesTitle: 'Popular Routes',
     routesSubtitle: 'Frequently requested domestic and international air ticket routes from Dhaka.',
-    routesRequestBtn: 'Request Fare',
+    routesRequestBtn: 'Request Details',
     visaEyebrow: 'Visa Assistance',
     visaTitle: 'Visa Processing',
     visaSubtitle: 'Support for student visas and international visa applications.',

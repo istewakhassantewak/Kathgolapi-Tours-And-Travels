@@ -230,7 +230,7 @@ const bn: Dictionary = {
     routesEyebrow: 'ফ্লাইট সংযোগ',
     routesTitle: 'জনপ্রিয় রুটসমূহ',
     routesSubtitle: 'ঢাকা থেকে সর্বাধিক অনুরোধকৃত দেশীয় ও আন্তর্জাতিক ফ্লাইট রুট।',
-    routesRequestBtn: 'ভাড়া জানুন',
+    routesRequestBtn: 'বিস্তারিত জানুন',
     visaEyebrow: 'ভিসা সহায়তা',
     visaTitle: 'ভিসা প্রসেসিং',
     visaSubtitle: 'স্টুডেন্ট ভিসা ও আন্তর্জাতিক ভিসা আবেদনে সহায়তা।',

@@ -12,7 +12,6 @@ const COMMON_PASSWORDS = new Set([
   '123456789012',
   'qwerty123456',
   'bangladesh123',
-  'kathgolapi123',
 ]);
 const SIMPLE_SEQUENCES = ['0123456789', '1234567890', 'abcdefghij', 'qwertyuiop', 'asdfghjkl'];
 
@@ -28,7 +27,8 @@ function validateStrongPassword(password, email) {
     /^(.)\1{5,}$/.test(password) ||
     SIMPLE_SEQUENCES.some((seq) => lower.includes(seq)) ||
     /^password\d*[!@#$%^&*]*$/i.test(password) ||
-    /^bangladesh\d*[!@#$%^&*]*$/i.test(password)
+    /^bangladesh\d*[!@#$%^&*]*$/i.test(password) ||
+    lower.includes('kathgolapi')
   ) {
     return { ok: false, reason: 'common' };
   }
@@ -56,6 +56,8 @@ test('customer password policy: enforces 12+ chars, mixed case, number, symbol, 
   assert.equal(validateStrongPassword('NoSymbolsHere123').ok, false);
   assert.equal(validateStrongPassword('Password1234!').ok, false);
   assert.equal(validateStrongPassword('Bangladesh2026!').ok, false);
+  assert.equal(validateStrongPassword('MyBrandKathgolapi#99').ok, false);
+  assert.equal(validateStrongPassword('travel-kathgolapi!2026').ok, false);
   assert.equal(validateStrongPassword('RahimTravel@2026', 'rahim@example.com').ok, false);
   assert.equal(validateStrongPassword('K@thgolapiTrip#92', 'alice@example.com').ok, true);
 });

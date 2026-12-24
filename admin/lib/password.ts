@@ -60,7 +60,6 @@ const COMMON_PASSWORDS = new Set([
   'dhaka1234567',
   'dhaka@123456',
   'kathgolapi12',
-  'kathgolapi123',
   'kathgolapi@1',
   'changeme123!',
   'test12345678',
@@ -85,7 +84,7 @@ function isCommonOrPredictable(password: string, email?: string): {
     /^qwerty\d*[!@#$%^&*]*$/i.test(password) ||
     /^admin\d*[!@#$%^&*]*$/i.test(password) ||
     /^bangladesh\d*[!@#$%^&*]*$/i.test(password) ||
-    /^kathgolapi\d*[!@#$%^&*]*$/i.test(password) ||
+    lower.includes('kathgolapi') ||
     /^12345678\d*[!@#$%^&*]*$/.test(password);
 
   let notEmailPart = true;
