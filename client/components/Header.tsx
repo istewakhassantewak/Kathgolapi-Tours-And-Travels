@@ -183,11 +183,10 @@ export function Header({ settings }: { settings: SiteSettings }) {
             aria-label={brandLabel}
           >
             <BrandLogo
-              src={settings.logo?.url}
               alt={brandLabel}
-              width={138}
-              height={92}
-              className="h-[52px] sm:h-[56px] lg:h-[60px] w-auto object-contain mix-blend-multiply scale-[1.06] sm:scale-[1.08] lg:scale-[1.08] translate-y-[1px]"
+              width={122}
+              height={100}
+              className="h-[46px] sm:h-[50px] lg:h-[54px] w-auto object-contain"
               priority
             />
           </Link>

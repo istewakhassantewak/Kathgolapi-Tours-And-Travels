@@ -19,12 +19,11 @@ export function Footer({ settings }: { settings: SiteSettings; counts?: NavCount
       <div className="max-w-7xl mx-auto pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-6 lg:px-8 pt-12 sm:pt-14 pb-[max(6.5rem,env(safe-area-inset-bottom))] sm:pb-[max(2.5rem,env(safe-area-inset-bottom))]">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10">
           <div>
-            <Link href="/" className="inline-flex items-center bg-white rounded-[12px] px-4 py-2.5 shadow-sm">
+            <Link href="/" className="inline-flex items-center bg-white rounded-[12px] px-3.5 py-2 shadow-sm">
               <BrandLogo
-                src={settings.logo?.url}
                 alt={brandName}
-                width={84}
-                height={56}
+                width={97}
+                height={80}
                 className="h-12 sm:h-14 w-auto object-contain"
               />
             </Link>

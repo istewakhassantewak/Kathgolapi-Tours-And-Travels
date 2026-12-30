@@ -33,6 +33,14 @@ export const metadata: Metadata = {
     template: '%s | Kathgolapi Admin',
   },
   description: 'Private admin panel for Kathgolapi Tours and Travels.',
+  icons: {
+    icon: [
+      { url: '/favicon.ico?v=2', sizes: 'any' },
+      { url: '/favicon-32x32.png?v=2', type: 'image/png', sizes: '32x32' },
+      { url: '/icon-192.png?v=2', type: 'image/png', sizes: '192x192' },
+    ],
+    apple: [{ url: '/apple-touch-icon.png?v=2', sizes: '180x180', type: 'image/png' }],
+  },
   robots: {
     index: false,
     follow: false,

@@ -188,7 +188,7 @@ export default function AdminSettingsPage() {
             label="Website Logo"
             folder="branding"
             value={form.logo}
-            helperText="Shown in the header and footer. Transparent PNG works best. Leave empty to use the built-in logo."
+            helperText="Stored for reference only. The built-in Kathgolapi logo is currently used in the header, footer, admin panel, and favicon."
             onChange={(logo) => setForm((p) => ({ ...p, logo }))}
           />
           <ImageUploader

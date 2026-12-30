@@ -106,13 +106,24 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const sidebarContent = (
     <div className="flex flex-col h-full bg-gradient-to-b from-[#0A1B42] via-[#12306B] to-[#1E5499] text-white shadow-[4px_0_24px_rgba(12,34,80,0.18)]">
       <div className="px-5 py-5 border-b border-white/15 flex items-center justify-between">
-        <Link href="/" className="block">
-          <p className="font-display text-base font-bold tracking-tight leading-tight">
-            Kathgolapi
-          </p>
-          <p className="text-[11px] text-sky-200 uppercase tracking-[0.12em]">
-            Admin Panel
-          </p>
+        <Link href="/" className="flex items-center gap-2.5 min-w-0">
+          <span className="inline-flex items-center justify-center bg-white rounded-[10px] px-1.5 py-1 shadow-sm shrink-0">
+            <img
+              src="/logo-header.png"
+              alt="Kathgolapi Tours and Travels"
+              width={48}
+              height={40}
+              className="h-9 w-auto object-contain"
+            />
+          </span>
+          <div className="min-w-0">
+            <p className="font-display text-base font-bold tracking-tight leading-tight truncate">
+              Kathgolapi
+            </p>
+            <p className="text-[11px] text-sky-200 uppercase tracking-[0.12em]">
+              Admin Panel
+            </p>
+          </div>
         </Link>
         <button
           type="button"

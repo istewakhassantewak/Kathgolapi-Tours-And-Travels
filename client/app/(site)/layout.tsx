@@ -41,10 +41,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   const sameAs = [settings.facebookUrl, settings.instagramUrl, settings.tiktokUrl, settings.youtubeUrl]
     .map((u) => (u || '').trim())
     .filter((u) => u && isSafeUrl(u));
-  const logoUrl =
-    settings.logo?.url && isSafeUrl(settings.logo.url)
-      ? assetUrl(settings.logo.url)
-      : `${SITE_URL}/logo-header.png`;
+  const logoUrl = `${SITE_URL}/logo.png`;
   const imageUrl =
     settings.heroImage?.url && isSafeUrl(settings.heroImage.url)
       ? assetUrl(settings.heroImage.url)

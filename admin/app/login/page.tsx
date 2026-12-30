@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Loader2, Lock } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { useAdminAuth } from '@/context/AdminAuthContext';
 import { isFirebaseConfigured } from '@/lib/firebase';
 
@@ -48,9 +48,13 @@ export default function LoginPage() {
     <div className="min-h-screen bg-gradient-to-br from-[#0A1B42] via-[#12306B] to-[#1E5499] flex items-center justify-center p-4">
       <div className="w-full max-w-md bg-white rounded-[20px] shadow-2xl p-6 sm:p-8 space-y-6">
         <div className="text-center space-y-2">
-          <div className="w-12 h-12 mx-auto rounded-[12px] bg-[#E8F1FB] text-[#12306B] flex items-center justify-center">
-            <Lock className="w-6 h-6" />
-          </div>
+          <img
+            src="/logo-header.png"
+            alt="Kathgolapi Tours and Travels"
+            width={116}
+            height={96}
+            className="h-24 w-auto mx-auto object-contain"
+          />
           <h1 className="font-display text-2xl font-bold text-[#12306B]">
             Admin Sign In
           </h1>
